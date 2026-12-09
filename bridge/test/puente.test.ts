@@ -145,6 +145,11 @@ test("memoria: estructura, estados, rutas seguras y contexto aprobado", async ()
   const lista = await memoria.listar("lecciones/vertical", raiz);
   assert.deepEqual(lista.map((e) => e.estado).sort(), ["aprobada", "propuesta"]);
   assert.equal((await memoria.buscar("cierre", ".", raiz)).length, 1);
+  // Obsidian guarda su configuración en .obsidian: no tiene que aparecer
+  await fs.mkdir(path.join(raiz, ".obsidian"), { recursive: true });
+  await fs.writeFile(path.join(raiz, ".obsidian", "nota.md"), "cierre");
+  assert.ok(!(await memoria.listar(".", raiz, true)).some((e) => e.ruta.startsWith(".obsidian")));
+  assert.equal((await memoria.buscar("cierre", ".", raiz)).length, 1);
 });
 
 test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async () => {

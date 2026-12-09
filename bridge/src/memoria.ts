@@ -85,6 +85,8 @@ export async function listar(relativa = ".", raiz = config.memoriaDir, recursivo
   const out: Entrada[] = [];
   const recorrer = async (dir: string) => {
     for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+      // Carpetas y archivos ocultos (.obsidian, .DS_Store...) no son parte de la memoria.
+      if (e.name.startsWith(".")) continue;
       const abs = path.join(dir, e.name);
       const rel = path.relative(raiz, abs).split(path.sep).join("/");
       if (e.isDirectory()) {
