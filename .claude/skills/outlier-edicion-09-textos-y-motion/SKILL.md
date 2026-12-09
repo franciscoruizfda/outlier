@@ -16,8 +16,15 @@ description: Paso 9 de la edición: patrones de texto y motion graphics. Ganchos
 Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesional.
 
 ## Cómo
-1. Por cada texto del mapa de escenas decidí: **MOGRT** del inventario (rápido, se edita en Premiere) o **motion a
-   medida** en HyperFrames (gancho especial, gráfico, dato animado, algo que no existe en los packs).
+1. Por cada texto o pantalla del mapa de escenas, elegí el camino como lo hace Ger:
+   - **Premiere (la gran mayoría):** pantallas, textos y gráficos que Ger arma en Premiere con sus MOGRTs, presets
+     y la forma que enseña en sus tutoriales. Van en `textos[]` con `mogrt` y, si hace falta, una marca que explique
+     cómo armarla. Es la opción por defecto.
+   - **After Effects (solo animación compleja):** cámara 3D, profundidad, tracking o algo que en Premiere no se
+     puede. No lo armás vos: dejalo como marca en Premiere con la descripción para que Ger lo haga en After, y
+     anotalo en `notas`.
+   - **HyperFrames (motion a medida que hace el agente):** cuando no hay MOGRT que sirva y no hace falta After
+     (dato animado, gráfico, gancho especial). Sale con fondo transparente y Ger lo puede retocar.
 2. Cada texto entra **con su palabra** (±0,1 s, usá los tiempos de la transcripción) y sale antes de tapar lo
    siguiente.
 3. Estilos simples en el plan (`textos[]` con `estilo`: gancho, enfasis, cta, titulo, dato) y `mogrt` con el nombre
