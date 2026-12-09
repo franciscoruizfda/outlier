@@ -39,20 +39,22 @@ export function Boton({
 export const campo =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900";
 
-const ESTADOS: Record<EstadoNodo, { texto: string; clase: string }> = {
+const ESTADOS: Record<EstadoNodo | "externo-cola", { texto: string; clase: string }> = {
+  "externo-cola": { texto: "En edición", clase: "bg-violet-100 text-violet-700" },
   "no-aplica": { texto: "No aplica", clase: "bg-zinc-100 text-zinc-400" },
   "sin-razonamiento": { texto: "Por escribir", clase: "bg-zinc-100 text-zinc-500" },
   externo: { texto: "Edición externa · listo para enviar", clase: "bg-violet-100 text-violet-700" },
   bloqueado: { texto: "Esperando insumos", clase: "bg-zinc-100 text-zinc-600" },
   disponible: { texto: "Listo para correr", clase: "bg-sky-100 text-sky-700" },
   corriendo: { texto: "Trabajando…", clase: "bg-amber-100 text-amber-700" },
+  "en-cola": { texto: "Esperando a Claude", clase: "bg-amber-100 text-amber-700" },
   pendiente: { texto: "Pendiente de aprobación", clase: "bg-orange-100 text-orange-700" },
   aprobada: { texto: "Aprobada", clase: "bg-emerald-100 text-emerald-700" },
   devuelta: { texto: "Devuelta", clase: "bg-rose-100 text-rose-700" },
   error: { texto: "Error", clase: "bg-red-100 text-red-700" },
 };
 
-export function Estado({ estado }: { estado: EstadoNodo }) {
+export function Estado({ estado }: { estado: EstadoNodo | "externo-cola" }) {
   const e = ESTADOS[estado];
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${e.clase}`}>{e.texto}</span>;
 }

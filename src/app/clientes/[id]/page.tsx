@@ -26,7 +26,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
     .orderBy(desc(schema.materiales.creadoEn));
   const estratega = ciclo.find((n) => n.agente.id === "estratega");
   const fichaAprobada = estratega?.ultima?.estado === "aprobada" ? (estratega.ultima.salida as { ficha: unknown }).ficha : null;
-  const hayCorriendo = ciclo.some((n) => n.estado === "corriendo");
+  const hayCorriendo = ciclo.some((n) => n.estado === "corriendo" || n.estado === "en-cola");
 
   return (
     <div className="max-w-6xl">
@@ -134,13 +134,13 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
 
 function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }) {
   const { agente: a, estado, ultima, faltan } = nodo;
-  const sePuedeCorrer = a.estado !== "pendiente" && faltan.length === 0 && estado !== "corriendo" && estado !== "pendiente";
+  const sePuedeCorrer = a.estado !== "pendiente" && faltan.length === 0 && estado !== "corriendo" && estado !== "en-cola" && estado !== "pendiente";
   const verbo = a.estado === "externo" ? "Enviar a edición" : ultima ? "Correr de nuevo" : "Correr";
   return (
     <Tarjeta className="p-3">
       <div className="text-sm font-medium leading-snug">{a.nombre}</div>
       <div className="mt-1.5">
-        <Estado estado={estado} />
+        <Estado estado={estado === "en-cola" && a.estado === "externo" ? "externo-cola" : estado} />
       </div>
       {estado === "bloqueado" && (
         <p className="mt-1.5 text-xs text-zinc-500">Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</p>

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { decidir, ejecutar, iniciarEntrega } from "@/engine/motor";
+import { decidir, ejecutar, entregarResultado, iniciarEntrega } from "@/engine/motor";
 
 // TODO(auth): todavía no hay login. Antes de publicar la app hay que verificar la sesión
 // en cada acción (las Server Actions se pueden llamar directo por POST).
@@ -69,10 +69,10 @@ export async function correrAgente(fd: FormData) {
   } catch (err) {
     redirect(`/clientes/${clienteId}?error=${encodeURIComponent(mensaje(err))}`);
   }
-  const { id, entrada, def } = r;
+  const { id, entrada, def, ejecutor } = r;
   // El agente trabaja después de responder: la página muestra "corriendo" y se actualiza sola.
   // Los de edición son externos: quedan en la cola hasta que el puente de edición entrega.
-  if (def.estado === "listo") after(() => ejecutar(id, def, entrada));
+  if (ejecutor === "api") after(() => ejecutar(id, def, entrada));
   redirect(`/clientes/${clienteId}/entregas/${id}`);
 }
 
@@ -88,4 +88,18 @@ export async function decidirEntrega(fd: FormData) {
   }
   revalidatePath(`/clientes/${e.clienteId}`);
   redirect(`/clientes/${e.clienteId}/entregas/${entregaId}`);
+}
+
+/** Modo manual: la persona pega la respuesta de Claude (claude.ai) para una entrega en cola. */
+export async function pegarResultado(fd: FormData) {
+  const entregaId = texto(fd, "entregaId");
+  const clienteId = texto(fd, "clienteId");
+  const r = await entregarResultado(entregaId, texto(fd, "respuesta"), "claude.ai (pegado a mano)");
+  const destino = `/clientes/${clienteId}/entregas/${entregaId}`;
+  if (!r.ok) {
+    const det = "detalle" in r && r.detalle ? `\n${r.detalle.join("\n")}` : "";
+    redirect(`${destino}?error=${encodeURIComponent(r.error + det)}`);
+  }
+  revalidatePath(`/clientes/${clienteId}`);
+  redirect(destino);
 }

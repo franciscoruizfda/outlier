@@ -8,6 +8,8 @@ export const clientes = pgTable("clientes", {
   nicho: text("nicho").notNull().default(""),
   descripcion: text("descripcion").notNull().default(""),
   /** Plataformas y cuentas: [{ plataforma, cuenta }] */
+  /** Quién razona: Claude con la suscripción (cola + skill / copiar y pegar) o la API. */
+  razonamiento: text("razonamiento", { enum: ["suscripcion", "api"] }).notNull().default("suscripcion"),
   canales: jsonb("canales").$type<{ plataforma: string; cuenta: string }[]>().notNull().default([]),
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -39,6 +41,8 @@ export const entregas = pgTable("entregas", {
   agenteId: text("agente_id").notNull(),
   version: integer("version").notNull().default(1),
   estado: text("estado", { enum: ["corriendo", "pendiente", "aprobada", "devuelta", "error"] }).notNull(),
+  /** api: la app llama a Claude. cola: espera que Claude (skill o copiar/pegar) o el puente de edición entregue. */
+  ejecutor: text("ejecutor", { enum: ["api", "cola"] }).notNull().default("api"),
   indicaciones: text("indicaciones").notNull().default(""),
   entrada: json("entrada"),
   salida: json("salida"),

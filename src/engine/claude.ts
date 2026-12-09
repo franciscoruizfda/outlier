@@ -6,6 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { AgentDef } from "@/core/types";
 import { PRINCIPIOS } from "@/agents/principios";
+import { INTRO_ENTRADA } from "./prompt";
 
 export const MODELO_POR_DEFECTO = "claude-opus-5-5";
 
@@ -46,8 +47,7 @@ export async function correrConClaude(def: AgentDef, entrada: unknown): Promise<
     {
       role: "user",
       content:
-        "Este es tu insumo para esta entrega (JSON). Trabajá sobre él siguiendo tu método y respondé con la salida pedida.\n\n" +
-        JSON.stringify(entrada, null, 2),
+`${INTRO_ENTRADA}\n\n${JSON.stringify(entrada, null, 2)}`,
     },
   ];
 

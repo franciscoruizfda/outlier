@@ -6,6 +6,7 @@ import { AGENTES, agente } from "@/agents/registry";
 import type { AgentDef } from "@/core/types";
 import { validarEvidencia } from "@/core/evidencia";
 import { correrConClaude } from "./claude";
+import { armarPrompt } from "./prompt";
 import {
   AGENTE_POR_FORMATO,
   SalidaEdicion,
@@ -24,7 +25,8 @@ export type EstadoNodo =
   | "externo" // Edición (German)
   | "bloqueado" // faltan insumos aprobados
   | "disponible" // se puede correr
-  | "corriendo"
+  | "corriendo" // la app está llamando a la API
+  | "en-cola" // espera a Claude (skill / copiar y pegar) o al puente de edición
   | "pendiente"
   | "aprobada"
   | "devuelta"
@@ -72,8 +74,8 @@ export async function estadoDelCiclo(clienteId: string): Promise<NodoCiclo[]> {
     let estado: EstadoNodo;
     if (!a.modos.includes(cliente.modo)) estado = "no-aplica";
     else if (a.estado === "pendiente") estado = "sin-razonamiento";
-    else if (ultima?.estado === "corriendo" || ultima?.estado === "pendiente" || ultima?.estado === "aprobada")
-      estado = ultima.estado;
+    else if (ultima?.estado === "corriendo") estado = ultima.ejecutor === "cola" ? "en-cola" : "corriendo";
+    else if (ultima?.estado === "pendiente" || ultima?.estado === "aprobada") estado = ultima.estado;
     else if (faltan.length) estado = "bloqueado";
     else if (!ultima) estado = a.estado === "externo" ? "externo" : "disponible";
     else estado = ultima.estado;
@@ -143,6 +145,8 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
   const base = await armarEntrada(clienteId, def, indicaciones);
   const formato = Object.entries(AGENTE_POR_FORMATO).find(([, id]) => id === def.id)?.[0] as FormatoEdicion | undefined;
   const entrada = formato ? entradaEdicion(formato, base) : base;
+  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  const ejecutor: "api" | "cola" = def.estado === "listo" && cliente.razonamiento === "api" ? "api" : "cola";
   const previas = await d
     .select({ version: schema.entregas.version })
     .from(schema.entregas)
@@ -156,36 +160,101 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
       agenteId,
       version: (previas[0]?.version ?? 0) + 1,
       estado: "corriendo",
+      ejecutor,
       indicaciones,
       entrada,
     })
     .returning({ id: schema.entregas.id });
-  return { id: e.id, entrada, def };
+  return { id: e.id, entrada, def, ejecutor };
 }
 
 export async function ejecutar(entregaId: string, def: AgentDef, entrada: unknown) {
   const d = await db();
   try {
     const r = await correrConClaude(def, entrada);
-    const problemas = validarEvidencia(r.salida);
-    await d
-      .update(schema.entregas)
-      .set({
-        estado: problemas.length ? "error" : "pendiente",
-        salida: r.salida,
-        modelo: r.modelo,
-        uso: r.uso,
-        error: problemas.length
-          ? "No pasó la regla de respaldo:\n" + problemas.map((p) => `• ${p.ruta}: ${p.problema}`).join("\n")
-          : null,
-      })
-      .where(eq(schema.entregas.id, entregaId));
+    await guardarSalida(entregaId, r.salida, r.modelo, r.uso);
   } catch (err) {
     await d
       .update(schema.entregas)
       .set({ estado: "error", error: err instanceof Error ? err.message : String(err) })
       .where(eq(schema.entregas.id, entregaId));
   }
+}
+
+async function guardarSalida(entregaId: string, salida: unknown, modelo: string, uso?: unknown) {
+  const d = await db();
+  const problemas = validarEvidencia(salida);
+  await d
+    .update(schema.entregas)
+    .set({
+      estado: problemas.length ? "error" : "pendiente",
+      salida,
+      modelo,
+      uso: uso ?? null,
+      error: problemas.length
+        ? "No pasó la regla de respaldo:\n" + problemas.map((p) => `• ${p.ruta}: ${p.problema}`).join("\n")
+        : null,
+    })
+    .where(eq(schema.entregas.id, entregaId));
+  return problemas;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cola para Claude con suscripción (skill de Outlier o copiar/pegar)  */
+/* ------------------------------------------------------------------ */
+
+export async function trabajosClaude() {
+  const d = await db();
+  const filas = await d
+    .select()
+    .from(schema.entregas)
+    .where(and(eq(schema.entregas.estado, "corriendo"), eq(schema.entregas.ejecutor, "cola")))
+    .orderBy(asc(schema.entregas.creadaEn));
+  return filas
+    .filter((e) => agente(e.agenteId).estado === "listo")
+    .map((e) => {
+      const def = agente(e.agenteId);
+      return {
+        entregaId: e.id,
+        agente: { id: def.id, nombre: def.nombre },
+        version: e.version,
+        ...armarPrompt(def, e.entrada),
+      };
+    });
+}
+
+/**
+ * Recibe la salida de un agente que razonó fuera de la app (skill o copiar/pegar). Acepta el
+ * objeto o el texto JSON tal cual lo devolvió Claude.
+ */
+export async function entregarResultado(entregaId: string, salidaCruda: unknown, origen: string) {
+  const d = await db();
+  const [e] = await d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId));
+  if (!e) return { ok: false as const, status: 404, error: "Entrega no encontrada" };
+  if (e.estado !== "corriendo" || e.ejecutor !== "cola")
+    return { ok: false as const, status: 409, error: `La entrega no está esperando resultado (estado ${e.estado}).` };
+  const def = agente(e.agenteId);
+  if (!def.salida) return { ok: false as const, status: 400, error: "Este agente no recibe resultados por acá." };
+
+  let valor = salidaCruda;
+  if (typeof valor === "string") {
+    const texto = valor.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    try {
+      valor = JSON.parse(texto);
+    } catch {
+      return { ok: false as const, status: 400, error: "La respuesta no es un JSON válido." };
+    }
+  }
+  const r = def.salida.safeParse(valor);
+  if (!r.success)
+    return {
+      ok: false as const,
+      status: 400,
+      error: "La respuesta no cumple el formato del agente.",
+      detalle: r.error.issues.slice(0, 10).map((i) => `${i.path.join(".")}: ${i.message}`),
+    };
+  const problemas = await guardarSalida(entregaId, r.data, origen);
+  return { ok: true as const, status: 200, estado: problemas.length ? "error" : "pendiente", problemas };
 }
 
 export async function decidir(entregaId: string, aprobada: boolean, comentarios: string, quien: string) {

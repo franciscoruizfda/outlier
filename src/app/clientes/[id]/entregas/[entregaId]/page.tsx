@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { agente } from "@/agents/registry";
-import { decidirEntrega } from "@/app/acciones";
+import { decidirEntrega, pegarResultado } from "@/app/acciones";
+import { promptParaCopiar } from "@/engine/prompt";
+import { BotonCopiar } from "./copiar";
 import { Boton, campo, Estado, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { AvisoError } from "@/app/ui";
 import { Refrescar } from "../../refrescar";
@@ -31,7 +33,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
         {a.nombre} · v{e.version}
       </Titulo>
       <div className="mb-6 flex items-center gap-3 text-sm">
-        <Estado estado={e.estado} />
+        <Estado estado={e.estado === "corriendo" && e.ejecutor === "cola" ? (a.estado === "externo" ? "externo-cola" : "en-cola") : e.estado} />
         {e.decididaPor && (
           <span className="text-zinc-500">
             {e.estado === "aprobada" ? "Aprobó" : "Devolvió"} {e.decididaPor}
@@ -54,7 +56,13 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
         <Tarjeta className="mb-4 whitespace-pre-wrap border-red-200 bg-red-50 text-sm text-red-800">{e.error}</Tarjeta>
       )}
 
-      {e.estado === "corriendo" ? (
+      {e.estado === "corriendo" && e.ejecutor === "cola" && a.estado === "listo" ? (
+        <EsperandoAClaude entregaId={e.id} clienteId={id} prompt={promptParaCopiar(a, e.entrada)} />
+      ) : e.estado === "corriendo" && a.estado === "externo" ? (
+        <Tarjeta className="text-sm text-zinc-600">
+          En la cola de edición. Cuando el puente de edición entregue el video, aparece acá para revisar.
+        </Tarjeta>
+      ) : e.estado === "corriendo" ? (
         <Tarjeta className="text-sm text-zinc-600">
           El agente está trabajando. Esta página se actualiza sola cuando termina.
         </Tarjeta>
@@ -101,6 +109,37 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
           {JSON.stringify(e.entrada, null, 2)}
         </pre>
       </details>
+    </div>
+  );
+}
+
+function EsperandoAClaude({ entregaId, clienteId, prompt }: { entregaId: string; clienteId: string; prompt: string }) {
+  return (
+    <div className="space-y-4">
+      <Tarjeta className="text-sm">
+        <p className="font-medium">Esperando a Claude</p>
+        <p className="mt-1 text-zinc-600">
+          Con la skill de Outlier: en Claude Code o Cowork pedí <b>“procesá la cola de Outlier”</b>. Toma este trabajo y
+          los demás que estén esperando, razona con tu suscripción y los devuelve acá. La página se actualiza sola.
+        </p>
+      </Tarjeta>
+      <Tarjeta className="text-sm">
+        <p className="font-medium">O a mano, en claude.ai</p>
+        <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-zinc-600">
+          <li>Copiá el prompt y pegalo en un chat nuevo de claude.ai (con búsqueda web activada si el agente la usa).</li>
+          <li>Copiá la respuesta completa (el JSON) y pegala abajo.</li>
+        </ol>
+        <div className="mt-3 flex items-center gap-3">
+          <BotonCopiar texto={prompt} />
+          <span className="text-xs text-zinc-400">{Math.round(prompt.length / 1000)} mil caracteres</span>
+        </div>
+        <form action={pegarResultado} className="mt-4 space-y-2">
+          <input type="hidden" name="entregaId" value={entregaId} />
+          <input type="hidden" name="clienteId" value={clienteId} />
+          <textarea name="respuesta" rows={8} required placeholder="Pegá acá la respuesta de Claude" className={`${campo} font-mono text-xs`} />
+          <Boton type="submit">Cargar respuesta</Boton>
+        </form>
+      </Tarjeta>
     </div>
   );
 }
