@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pasar-a-la-nube": "node scripts/pasar-a-la-nube.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

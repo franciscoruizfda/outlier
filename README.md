@@ -33,6 +33,23 @@ aprobación. Si algún día se quiere que corra solo, el código para la API de 
 Si la app se publica en internet, definí `OUTLIER_TOKEN` y `EDICION_TOKEN`: sin token, las rutas
 `/api/*` solo aceptan pedidos desde la misma máquina.
 
+## Publicarla en internet (Neon + Netlify)
+
+Los datos van a una base Postgres en [Neon](https://neon.com) (plan gratis: 1 GB, se despierta sola) y la app
+se publica en [Netlify](https://www.netlify.com) (plan gratis, permite uso comercial; cada publicación consume
+créditos del mes).
+
+1. **Neon:** crear un proyecto en la región AWS US East 2 (Ohio), cerca de donde Netlify corre la app.
+   Copiar la *connection string* con pooling (la que tiene `-pooler` en el host).
+2. **Pasar los datos locales (opcional):** frenar la app, poner `DATABASE_URL=<connection string>` en
+   `.env.local` y correr `npm run pasar-a-la-nube`. Se puede repetir sin duplicar nada.
+   Desde ese momento la app local también usa Neon.
+3. **Netlify:** importar el repo desde GitHub (rama `main`) y cargar en *Environment variables*:
+   `DATABASE_URL`, `OUTLIER_CLAVE` (clave de Ger y Fran), `OUTLIER_TOKEN` y `EDICION_TOKEN`
+   (textos largos al azar). Netlify detecta Next.js solo. Las tablas se crean al primer arranque.
+4. **Skill de la cola:** en la PC donde corre Claude, definir `OUTLIER_URL=https://<tu-sitio>.netlify.app`
+   y el mismo `OUTLIER_TOKEN`.
+
 ## Quién ve qué
 
 - **Ger y Fran** ven todo el proceso y son los únicos que aprueban o devuelven entregas de clientes de agencia.
