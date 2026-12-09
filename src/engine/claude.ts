@@ -1,0 +1,83 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import type { AgentDef } from "@/core/types";
+import { PRINCIPIOS } from "@/agents/principios";
+
+export const MODELO_POR_DEFECTO = "claude-opus-5-5";
+
+let cliente: Anthropic | null = null;
+function anthropic() {
+  cliente ??= new Anthropic();
+  return cliente;
+}
+
+export function hayCredenciales() {
+  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+}
+
+export interface ResultadoClaude {
+  salida: unknown;
+  modelo: string;
+  uso: unknown;
+}
+
+/**
+ * Corre un agente: un pedido a Claude con los principios + las instrucciones del agente como
+ * sistema, la entrada armada por el motor como mensaje, y salida estructurada con el esquema
+ * del agente. Si el agente usa la web, maneja las pausas de la búsqueda (pause_turn).
+ */
+export async function correrConClaude(def: AgentDef, entrada: unknown): Promise<ResultadoClaude> {
+  if (!def.salida || !def.instrucciones) throw new Error(`El agente ${def.id} todavía no tiene razonamiento escrito.`);
+
+  if (!hayCredenciales()) throw new Error("Falta configurar ANTHROPIC_API_KEY en .env.local para que los agentes trabajen.");
+
+  const modelo = def.modelo ?? MODELO_POR_DEFECTO;
+  const messages: Anthropic.Beta.BetaMessageParam[] = [
+    {
+      role: "user",
+      content:
+        "Este es tu insumo para esta entrega (JSON). Trabajá sobre él siguiendo tu método y respondé con la salida pedida.\n\n" +
+        JSON.stringify(entrada, null, 2),
+    },
+  ];
+
+  for (let vuelta = 0; vuelta < 6; vuelta++) {
+    const stream = anthropic().beta.messages.stream({
+      model: modelo,
+      max_tokens: 64000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      thinking: { type: "adaptive" },
+      output_config: {
+        effort: def.esfuerzo ?? "high",
+        format: zodOutputFormat(def.salida),
+      },
+      system: [
+        { type: "text", text: PRINCIPIOS },
+        { type: "text", text: def.instrucciones, cache_control: { type: "ephemeral" } },
+      ],
+      tools: def.web ? [{ type: "web_search_20260318", name: "web_search", max_uses: 15 }] : undefined,
+      messages,
+    });
+    const msg = await stream.finalMessage();
+
+    if (msg.stop_reason === "pause_turn") {
+      messages.push({ role: "assistant", content: msg.content as Anthropic.Beta.BetaContentBlockParam[] });
+      continue;
+    }
+    if (msg.stop_reason === "refusal") {
+      throw new Error(`Claude no quiso hacer esta entrega (${msg.stop_details?.category ?? "sin categoría"}).`);
+    }
+    if (msg.stop_reason === "max_tokens") {
+      throw new Error("La salida quedó cortada por longitud. Probá con indicaciones más acotadas.");
+    }
+    const texto = msg.content
+      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+    const salida = def.salida.parse(JSON.parse(texto));
+    return { salida, modelo: msg.model, uso: msg.usage };
+  }
+  throw new Error("La búsqueda web no terminó después de varias pausas.");
+}
