@@ -4,6 +4,18 @@ Puntaje de 1 a 5 por criterio. El crítico la usa antes de mostrar; Ger la usa a
 Se aprueba con todos los criterios en 4 o más. Ger puede cambiar los criterios en
 `criterio/vertical.md` de la memoria; si hay diferencias, manda la memoria.
 
+## Controles que no se negocian
+Se revisan primero, con `hoja_de_contactos` y `ver_fotogramas`. Si falla uno, se corrige antes de puntuar.
+
+- Ningún texto cortado, fuera de pantalla ni en la zona de la interfaz (15 % de abajo, bordes, columna de botones a la derecha).
+- Nada tapa el CTA ni la cara del que habla en el momento clave.
+- Cada texto y cada resaltado aparecen con su palabra (±0,1 s), no antes ni después.
+- Nada queda visualmente quieto más de 2 s en modo venta (en storytelling, solo si es una pausa buscada y anotada).
+- Movimiento: lo grande entra lento y lo chico rápido; nada aparece o desaparece de golpe salvo un corte buscado.
+- Sin silencios muertos ni muletillas que no aporten; sonoridad final -14 LUFS.
+
+## Puntaje
+
 | Criterio | 5 | 3 | 1 |
 | --- | --- | --- | --- |
 | Gancho (0 a 2 s) | Imagen + frase + texto que obligan a quedarse | Se entiende pero no genera tensión | Saludo, logo o silencio al inicio |

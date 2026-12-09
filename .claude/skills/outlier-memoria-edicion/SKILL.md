@@ -25,6 +25,8 @@ manejás con las herramientas `memoria_*` del servidor `outlier-edicion`. Si no 
    (hasta 12 por llamada; en videos largos, muestreá).
    Para transiciones, zooms y animaciones de texto usá `hoja_de_contactos` en tramos cortos (0,5 a 3 s)
    alrededor de cada corte; para el ritmo general, una hoja por cada 10 a 15 s.
+   Primero describila segundo a segundo en una tabla (Seg. · qué se ve · cómo entra o se mueve · texto con tipografía,
+   color y posición · sonido) y guardala en la ficha: es la base de todo lo demás.
 2. Desarmalo: gancho (qué pasa en 0 a 2 s), estructura por tramos con tiempos, duración media de plano, cada
    cuánto cambia algo en pantalla, estilo de subtítulos y textos, uso de B-roll, zooms, música y SFX, CTA.
 3. Preguntale a Ger lo que no se ve: por qué le gusta, de qué cuenta es, números (vistas, retención) si los tiene.
@@ -53,7 +55,8 @@ Anotalos en `recursos/inventario.md` (nombre exacto, para qué sirve, campos edi
 a `recursos/`. Los MOGRTs los usa el agente por su nombre exacto.
 
 ## Aprender de una corrección
-Cuando Ger cambia una edición, preguntá qué cambió y por qué (o compará el plan con lo que cuenta). Proponé de 1 a
+Las correcciones de Ger se piden con el formato **segundo · elemento · qué cambiar · por qué**. Cuando Ger cambia
+una edición, preguntá qué cambió y por qué (o compará el plan con lo que cuenta). Proponé de 1 a
 3 lecciones en `lecciones/<formato>/` o, si es propio de un cliente, en `lecciones/clientes/<cliente>/`:
 
 ```
