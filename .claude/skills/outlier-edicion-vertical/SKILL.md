@@ -26,6 +26,9 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
   sin licencia.
 - **La memoria manda:** el criterio y las lecciones aprobadas de `memoria_contexto` están por encima de tus gustos
   y de la base de cada skill de paso.
+- **El resultado de Ger es la vara; el método puede ser mejor.** Lo que Ger enseña define cómo tiene que verse y
+  sonar. Si encontrás una forma más eficiente de llegar al mismo resultado (o a uno mejor), usala y contale a Ger
+  en 1 línea qué hiciste distinto y por qué, para que la apruebe como lección.
 - **Ger aprueba:** no entregues a Outlier sin su visto bueno explícito en esta conversación.
 
 ## Antes de los pasos
