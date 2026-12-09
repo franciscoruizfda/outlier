@@ -64,8 +64,8 @@ Escribí el plan siguiendo [plan.md](plan.md). En orden:
 - `renderizar_borrador` → borrador `.mp4`, subtítulos `.srt` y `secuencia-premiere.xml`.
 
 ### 7. Crítico
-- Mirá el borrador: `analizar_material` sobre el `borrador.mp4` (con transcripción) y `ver_fotogramas` en
-  0,5 s, 1,5 s, cada cambio de tramo y el final.
+- Mirá el borrador: `analizar_material` sobre el `borrador.mp4` (con transcripción), `hoja_de_contactos` de los
+  primeros 3 s (el gancho) y de cada cambio de tramo, y `ver_fotogramas` en el final.
 - Puntuá con [rubrica.md](rubrica.md). Si algún criterio queda debajo de 4, corregí el plan y volvé al paso 6.
   Máximo 2 vueltas; después mostrale a Ger lo que falta.
 

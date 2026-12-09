@@ -23,6 +23,8 @@ manejás con las herramientas `memoria_*` del servidor `outlier-edicion`. Si no 
 ### Video de referencia (cómo queremos que quede)
 1. `analizar_material` (trabajo `memoria`) con transcripción y `ver_fotogramas` en los cambios de plano
    (hasta 12 por llamada; en videos largos, muestreá).
+   Para transiciones, zooms y animaciones de texto usá `hoja_de_contactos` en tramos cortos (0,5 a 3 s)
+   alrededor de cada corte; para el ritmo general, una hoja por cada 10 a 15 s.
 2. Desarmalo: gancho (qué pasa en 0 a 2 s), estructura por tramos con tiempos, duración media de plano, cada
    cuánto cambia algo en pantalla, estilo de subtítulos y textos, uso de B-roll, zooms, música y SFX, CTA.
 3. Preguntale a Ger lo que no se ve: por qué le gusta, de qué cuenta es, números (vistas, retención) si los tiene.
