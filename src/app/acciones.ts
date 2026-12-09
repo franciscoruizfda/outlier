@@ -2,13 +2,49 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { decidir, ejecutar, entregarResultado, iniciarEntrega } from "@/engine/motor";
+import { claveCorrecta, claveEquipo, COOKIE_SESION, esMiembro, firmarSesion, leerSesion, type Miembro } from "@/core/sesion";
 
-// TODO(auth): todavía no hay login. Antes de publicar la app hay que verificar la sesión
-// en cada acción (las Server Actions se pueden llamar directo por POST).
+/**
+ * Quién del equipo está usando la app. Las Server Actions se pueden llamar directo por POST,
+ * así que cada una lo verifica (además del proxy).
+ * Sin OUTLIER_CLAVE (uso local) no hay ingreso y devuelve null.
+ */
+async function miembroActual(): Promise<Miembro | null> {
+  const clave = claveEquipo();
+  if (!clave) return null;
+  const m = await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave);
+  if (!m) redirect("/ingresar");
+  return m;
+}
+
+export async function ingresar(fd: FormData) {
+  const clave = claveEquipo();
+  const volver = texto(fd, "volver");
+  const destino = volver.startsWith("/") && !volver.startsWith("//") ? volver : "/";
+  if (!clave) redirect(destino);
+  const nombre = texto(fd, "quien");
+  if (!esMiembro(nombre) || !(await claveCorrecta(texto(fd, "clave"), clave))) {
+    redirect(`/ingresar?error=1${volver ? `&volver=${encodeURIComponent(volver)}` : ""}`);
+  }
+  (await cookies()).set(COOKIE_SESION, await firmarSesion(nombre, clave), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  redirect(destino);
+}
+
+export async function salir() {
+  (await cookies()).delete(COOKIE_SESION);
+  redirect("/ingresar");
+}
 
 function mensaje(err: unknown) {
   return err instanceof Error ? err.message : String(err);
@@ -19,6 +55,7 @@ function texto(fd: FormData, k: string) {
 }
 
 export async function crearCliente(fd: FormData) {
+  await miembroActual();
   const nombre = texto(fd, "nombre");
   if (!nombre) throw new Error("Falta el nombre");
   const modo = texto(fd, "modo") === "usuario" ? "usuario" : "agencia";
@@ -40,6 +77,7 @@ export async function crearCliente(fd: FormData) {
 }
 
 export async function agregarMaterial(fd: FormData) {
+  await miembroActual();
   const clienteId = texto(fd, "clienteId");
   const contenido = texto(fd, "contenido");
   if (!contenido) return;
@@ -54,6 +92,7 @@ export async function agregarMaterial(fd: FormData) {
 }
 
 export async function borrarMaterial(fd: FormData) {
+  await miembroActual();
   const id = texto(fd, "id");
   const clienteId = texto(fd, "clienteId");
   const d = await db();
@@ -62,6 +101,7 @@ export async function borrarMaterial(fd: FormData) {
 }
 
 export async function correrAgente(fd: FormData) {
+  await miembroActual();
   const clienteId = texto(fd, "clienteId");
   let r: Awaited<ReturnType<typeof iniciarEntrega>>;
   try {
@@ -80,9 +120,18 @@ export async function decidirEntrega(fd: FormData) {
   const entregaId = texto(fd, "entregaId");
   const aprobada = texto(fd, "decision") === "aprobar";
   const clienteId = texto(fd, "clienteId");
+  const miembro = await miembroActual();
   let e: Awaited<ReturnType<typeof decidir>>;
   try {
-    e = await decidir(entregaId, aprobada, texto(fd, "comentarios"), texto(fd, "quien") || "Sin nombre");
+    const d = await db();
+    const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+    if (!cliente) throw new Error("Cliente no encontrado");
+    const [entrega] = await d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId));
+    if (!entrega || entrega.clienteId !== clienteId) throw new Error("La entrega no es de este cliente.");
+    // En clientes de agencia solo aprueban Ger o Fran. Con ingreso activo, firma quien ingresó.
+    const quien = cliente.modo === "agencia" ? (miembro ?? texto(fd, "quien")) : texto(fd, "quien") || "Usuario";
+    if (cliente.modo === "agencia" && !esMiembro(quien)) throw new Error("Solo Ger o Fran pueden aprobar o devolver.");
+    e = await decidir(entregaId, aprobada, texto(fd, "comentarios"), quien);
   } catch (err) {
     redirect(`/clientes/${clienteId}/entregas/${entregaId}?error=${encodeURIComponent(mensaje(err))}`);
   }
@@ -92,6 +141,7 @@ export async function decidirEntrega(fd: FormData) {
 
 /** Modo manual: la persona pega la respuesta de Claude (claude.ai) para una entrega en cola. */
 export async function pegarResultado(fd: FormData) {
+  await miembroActual();
   const entregaId = texto(fd, "entregaId");
   const clienteId = texto(fd, "clienteId");
   const r = await entregarResultado(entregaId, texto(fd, "respuesta"), "claude.ai (pegado a mano)");
@@ -102,4 +152,14 @@ export async function pegarResultado(fd: FormData) {
   }
   revalidatePath(`/clientes/${clienteId}`);
   redirect(destino);
+}
+
+/** Cambia el link privado del cliente: el anterior deja de funcionar. */
+export async function regenerarPortal(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const d = await db();
+  await d.update(schema.clientes).set({ portal: crypto.randomUUID() }).where(eq(schema.clientes.id, clienteId));
+  revalidatePath(`/clientes/${clienteId}`);
+  redirect(`/clientes/${clienteId}`);
 }

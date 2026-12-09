@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { ArrowRight, FileText, Lock, Play, Plus, Send, Target, Trash2 } from "lucide-react";
+import { ArrowRight, Eye, FileText, Lock, Play, Plus, RefreshCw, Send, Target, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
-import { agregarMaterial, borrarMaterial, correrAgente } from "@/app/acciones";
+import { agregarMaterial, borrarMaterial, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
+import { LinkPortal } from "./link-portal";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,30 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
           {cliente.nombre}
         </span>
       </Titulo>
+
+      {cliente.modo === "agencia" && (
+        <div className="mb-10 flex flex-wrap items-center gap-4 rounded-2xl border border-marca/30 bg-gradient-to-r from-marca/15 via-panel to-panel p-4">
+          <span className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-marca to-fuchsia-500 shadow-lg shadow-marca/30">
+              <Eye className="size-5 text-white" />
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-texto">Vista del cliente</span>
+              <span className="block text-xs text-suave">Ve solo lo que ustedes aprueban. Nada del proceso.</span>
+            </span>
+          </span>
+          <LinkPortal ruta={`/portal/${cliente.portal}`} />
+          <form action={regenerarPortal}>
+            <input type="hidden" name="clienteId" value={id} />
+            <button
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2 py-2 text-xs text-tenue transition hover:text-texto"
+              title="El link anterior deja de funcionar"
+            >
+              <RefreshCw className="size-3.5" /> Cambiar link
+            </button>
+          </form>
+        </div>
+      )}
 
       <Seccion titulo="Ciclo">
         <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-5">

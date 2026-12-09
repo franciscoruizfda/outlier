@@ -56,7 +56,7 @@ export default function NuevoCliente() {
           <div>
             <span className={etiqueta}>Modo</span>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Opcion name="modo" value="agencia" titulo="Agencia" ayuda="Cliente nuestro: aprueban Ger o Fran." icono={Briefcase} color="bg-comercial" defecto />
+              <Opcion name="modo" value="agencia" titulo="Agencia" ayuda="Cliente nuestro: aprueban solo Ger o Fran. El cliente ve los resultados aprobados con un link." icono={Briefcase} color="bg-comercial" defecto />
               <Opcion name="modo" value="usuario" titulo="Usuario de la app" ayuda="Aprueba el propio usuario." icono={User} color="bg-inteligencia" />
             </div>
           </div>

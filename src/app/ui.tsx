@@ -218,9 +218,19 @@ function Respaldos({ items }: { items: RespaldoVista[] }) {
   );
 }
 
-export function Valor({ valor, nivel = 0 }: { valor: unknown; nivel?: number }): ReactNode {
+/**
+ * Muestra cualquier salida de agente. `ocultar` saca claves en todos los niveles
+ * (la vista del cliente oculta respaldos y descartes, que son parte del proceso interno).
+ */
+export function Valor({ valor, nivel = 0, ocultar }: { valor: unknown; nivel?: number; ocultar?: string[] }): ReactNode {
   if (valor === null || valor === undefined || valor === "") return <span className="text-tenue">—</span>;
   if (typeof valor === "boolean") return <span>{valor ? "Sí" : "No"}</span>;
+  if (typeof valor === "string" && /^https?:\/\/\S+$/.test(valor.trim()))
+    return (
+      <a href={valor.trim()} target="_blank" rel="noreferrer" className="break-all font-medium text-marca hover:text-fuchsia-400">
+        {valor.trim()}
+      </a>
+    );
   if (typeof valor === "string" || typeof valor === "number")
     return <span className="whitespace-pre-wrap">{String(valor)}</span>;
   if (Array.isArray(valor)) {
@@ -240,7 +250,7 @@ export function Valor({ valor, nivel = 0 }: { valor: unknown; nivel?: number }):
       <div className="space-y-3">
         {valor.map((v, i) => (
           <div key={i} className="rounded-xl border border-borde bg-panel-2/60 p-4">
-            <Valor valor={v} nivel={nivel + 1} />
+            <Valor valor={v} nivel={nivel + 1} ocultar={ocultar} />
           </div>
         ))}
       </div>
@@ -249,7 +259,9 @@ export function Valor({ valor, nivel = 0 }: { valor: unknown; nivel?: number }):
   const obj = valor as Record<string, unknown>;
   return (
     <dl className={nivel === 0 ? "space-y-7" : "space-y-3"}>
-      {Object.entries(obj).map(([k, v]) => (
+      {Object.entries(obj)
+        .filter(([k]) => !ocultar?.includes(k))
+        .map(([k, v]) => (
         <div key={k}>
           <dt
             className={
@@ -264,7 +276,7 @@ export function Valor({ valor, nivel = 0 }: { valor: unknown; nivel?: number }):
             {k === "respaldo" || k === "casoQueLaRespalda" ? (
               <Respaldos items={v as RespaldoVista[]} />
             ) : (
-              <Valor valor={v} nivel={nivel + 1} />
+              <Valor valor={v} nivel={nivel + 1} ocultar={ocultar} />
             )}
           </dd>
         </div>

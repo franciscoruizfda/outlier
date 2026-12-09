@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { ArrowRight, CheckCircle2, Clock3, Hourglass, Plus, Users, type LucideIcon } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente } from "@/agents/registry";
-import { AREA_ESTILO, IconoArea, Pildora, Seccion, Tarjeta, Titulo } from "./ui";
+import { AREA_ESTILO, IconoArea, Pildora, Seccion, Tarjeta, Titulo } from "@/app/ui";
 
 export const dynamic = "force-dynamic";
 

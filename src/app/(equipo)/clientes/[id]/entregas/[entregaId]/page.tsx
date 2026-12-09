@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { claveEquipo, COOKIE_SESION, EQUIPO, leerSesion } from "@/core/sesion";
 import { eq } from "drizzle-orm";
-import { ArrowLeft, Bot, Check, ClipboardPaste, Clapperboard, Code2, Loader2, MessageSquare, Terminal, Undo2, XCircle } from "lucide-react";
+import { ArrowLeft, Bot, Check, Eye, ClipboardPaste, Clapperboard, Code2, Loader2, MessageSquare, Terminal, Undo2, XCircle } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente } from "@/agents/registry";
 import { AREAS } from "@/core/types";
@@ -22,7 +24,10 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
   const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
   const a = agente(e.agenteId);
   const E = AREA_ESTILO[a.area];
-  const aprobadores = cliente.modo === "agencia" ? ["Ger", "Fran"] : ["Usuario"];
+  const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
+  const clave = claveEquipo();
+  const miembro = clave ? await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave) : null;
+  const visibleParaCliente = cliente.modo === "agencia" && (a.area !== "comercial" || a.id === "gestor-cuenta");
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -110,17 +115,28 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-orange-200">
             <Check className="size-4" /> Tu revisión
           </div>
+          {visibleParaCliente && (
+            <p className="-mt-1 mb-3 flex items-center gap-1.5 text-xs text-tenue">
+              <Eye className="size-3.5" /> Si la aprobás, el cliente la ve en su vista (sin respaldos ni descartes).
+            </p>
+          )}
           <form action={decidirEntrega} className="space-y-3">
             <input type="hidden" name="entregaId" value={e.id} />
             <input type="hidden" name="clienteId" value={id} />
-            <div className="flex items-center gap-3 text-sm">
-              <span className="text-suave">Revisa</span>
-              <select name="quien" className={`${campo} !w-40`}>
-                {aprobadores.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </div>
+            {miembro && cliente.modo === "agencia" ? (
+              <p className="text-sm text-suave">
+                Firmás como <b className="text-texto">{miembro}</b>.
+              </p>
+            ) : (
+              <div className="flex items-center gap-3 text-sm">
+                <span className="text-suave">Revisa</span>
+                <select name="quien" className={`${campo} !w-40`}>
+                  {aprobadores.map((p) => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <textarea
               name="comentarios"
               rows={3}
