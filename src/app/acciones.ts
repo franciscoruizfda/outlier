@@ -164,3 +164,14 @@ export async function regenerarPortal(fd: FormData) {
   revalidatePath(`/clientes/${clienteId}`);
   redirect(`/clientes/${clienteId}`);
 }
+
+/** Cambia el foco del cliente. Los agentes que corran desde ahora lo toman. */
+export async function cambiarFoco(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const foco = texto(fd, "foco") === "comunidad" ? "comunidad" : "ventas";
+  const d = await db();
+  await d.update(schema.clientes).set({ foco }).where(eq(schema.clientes.id, clienteId));
+  revalidatePath(`/clientes/${clienteId}`);
+  redirect(`/clientes/${clienteId}`);
+}

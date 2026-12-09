@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
-import { ArrowRight, Eye, FileText, Lock, Play, Plus, RefreshCw, Send, Target, Trash2 } from "lucide-react";
+import { and, desc, eq } from "drizzle-orm";
+import { AlertTriangle, ArrowRight, Eye, FileText, HeartHandshake, Lock, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
-import { agregarMaterial, borrarMaterial, correrAgente, regenerarPortal } from "@/app/acciones";
+import { agregarMaterial, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
 import { LinkPortal } from "./link-portal";
+import { Borrador } from "@/app/borrador";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,18 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
     .where(eq(schema.materiales.clienteId, id))
     .orderBy(desc(schema.materiales.creadoEn));
   const estratega = ciclo.find((n) => n.agente.id === "estratega");
-  const fichaAprobada = estratega?.ultima?.estado === "aprobada" ? (estratega.ultima.salida as { ficha: unknown }).ficha : null;
+  // La última ficha aprobada sigue vigente aunque el Estratega esté rehaciéndola.
+  const [ultimaFicha] = await d
+    .select({ salida: schema.entregas.salida })
+    .from(schema.entregas)
+    .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, "estratega"), eq(schema.entregas.estado, "aprobada")))
+    .orderBy(desc(schema.entregas.decididaEn))
+    .limit(1);
+  const fichaAprobada = ultimaFicha ? (ultimaFicha.salida as { ficha: unknown }).ficha : null;
+  const fichaFoco = (fichaAprobada as { objetivo?: { foco?: string } } | null)?.objetivo?.foco;
+  const focoDesfasado = !!fichaFoco && fichaFoco !== cliente.foco;
+  const estrategaOcupado = ["corriendo", "en-cola", "pendiente"].includes(estratega?.estado ?? "");
+  const NOMBRE_FOCO = { ventas: "aumentar ventas", comunidad: "aumentar comunidad" } as Record<string, string>;
   const hayCorriendo = ciclo.some((n) => n.estado === "corriendo" || n.estado === "en-cola");
 
   const activos = ciclo.filter((n) => n.estado !== "no-aplica");
@@ -47,15 +59,32 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
         }
         sub={
           <span className="flex flex-wrap gap-2">
-            <Pildora
-              className={
-                cliente.foco === "ventas"
-                  ? "border-comercial/40 bg-comercial/10 text-comercial"
-                  : "border-growth/40 bg-growth/10 text-growth"
-              }
-            >
-              <Target className="size-3" /> Foco: {cliente.foco}
-            </Pildora>
+            <form action={cambiarFoco} className="inline-flex items-center gap-1 rounded-full border border-borde bg-panel-2 p-0.5 text-xs">
+              <input type="hidden" name="clienteId" value={id} />
+              <span className="px-2 text-tenue">Foco</span>
+              {(
+                [
+                  { valor: "ventas", texto: "Ventas", icono: ShoppingBag, activo: "bg-comercial/20 text-comercial ring-1 ring-comercial/40" },
+                  { valor: "comunidad", texto: "Comunidad", icono: HeartHandshake, activo: "bg-growth/20 text-growth ring-1 ring-growth/40" },
+                ] as const
+              ).map(({ valor, texto, icono: I, activo }) =>
+                cliente.foco === valor ? (
+                  <span key={valor} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${activo}`}>
+                    <I className="size-3" /> {texto}
+                  </span>
+                ) : (
+                  <button
+                    key={valor}
+                    name="foco"
+                    value={valor}
+                    title={`Cambiar el foco a ${texto.toLowerCase()}`}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-tenue transition hover:bg-panel hover:text-texto"
+                  >
+                    <I className="size-3" /> {texto}
+                  </button>
+                ),
+              )}
+            </form>
             {cliente.nicho && <Pildora>{cliente.nicho}</Pildora>}
             {cliente.canales.map((c, i) => (
               <Pildora key={i}>
@@ -89,6 +118,33 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
           {cliente.nombre}
         </span>
       </Titulo>
+
+      {focoDesfasado && (
+        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+          <AlertTriangle className="size-5 shrink-0 text-amber-300" />
+          <p className="min-w-0 flex-1 text-sm text-amber-100">
+            El foco ahora es <b>{NOMBRE_FOCO[cliente.foco]}</b>, pero la ficha del Estratega está armada para{" "}
+            <b>{NOMBRE_FOCO[fichaFoco!] ?? fichaFoco}</b>. Los agentes ya siguen el foco nuevo; conviene rehacer la ficha para
+            que el objetivo, los KPI y los pilares acompañen.
+          </p>
+          {estrategaOcupado ? (
+            <span className="text-xs text-amber-200">El Estratega ya está trabajando o espera revisión.</span>
+          ) : (
+            <form action={correrAgente}>
+              <input type="hidden" name="clienteId" value={id} />
+              <input type="hidden" name="agenteId" value="estratega" />
+              <input
+                type="hidden"
+                name="indicaciones"
+                value={`El foco del cliente cambió de ${NOMBRE_FOCO[fichaFoco!] ?? fichaFoco} a ${NOMBRE_FOCO[cliente.foco]}. Rehacé la ficha para el foco nuevo: objetivo, KPI, pilares y formatos.`}
+              />
+              <Boton type="submit">
+                <RefreshCw className="size-4" /> Rehacer la ficha con el Estratega
+              </Boton>
+            </form>
+          )}
+        </div>
+      )}
 
       {cliente.modo === "agencia" && (
         <div className="mb-10 flex flex-wrap items-center gap-4 rounded-2xl border border-marca/30 bg-gradient-to-r from-marca/15 via-panel to-panel p-4">
@@ -166,9 +222,12 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                 placeholder="Pegá acá estadísticas exportadas, comentarios, cuentas de competencia con números, etc."
                 className={campo}
               />
-              <Boton type="submit" variante="secundario">
-                <Plus className="size-4" /> Agregar material
-              </Boton>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Boton type="submit" variante="secundario">
+                  <Plus className="size-4" /> Agregar material
+                </Boton>
+                <Borrador clave={`material-${id}`} />
+              </div>
             </form>
           </Tarjeta>
           <div className="space-y-2">

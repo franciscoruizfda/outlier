@@ -1,6 +1,7 @@
 import { HeartHandshake, ShoppingBag, type LucideIcon } from "lucide-react";
 import { crearCliente } from "@/app/acciones";
 import { Boton, campo, Tarjeta, Titulo } from "@/app/ui";
+import { Borrador } from "@/app/borrador";
 
 function Opcion({
   name,
@@ -76,6 +77,9 @@ export default function NuevoCliente() {
           <Boton type="submit" className="w-full py-3">
             Crear cliente
           </Boton>
+          <div className="text-center">
+            <Borrador clave="nuevo-cliente" />
+          </div>
         </form>
       </Tarjeta>
     </div>

@@ -10,6 +10,7 @@ import { AREAS } from "@/core/types";
 import { decidirEntrega, pegarResultado } from "@/app/acciones";
 import { promptParaCopiar } from "@/engine/prompt";
 import { BotonCopiar } from "./copiar";
+import { Borrador } from "@/app/borrador";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Tarjeta, Valor } from "@/app/ui";
 import { Refrescar } from "../../refrescar";
 
@@ -150,6 +151,9 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
               <Boton type="submit" name="decision" value="devolver" variante="peligro">
                 <Undo2 className="size-4" /> Devolver con comentarios
               </Boton>
+              <span className="ml-auto self-center">
+                <Borrador clave={`revision-${e.id}`} />
+              </span>
             </div>
           </form>
         </div>
@@ -227,9 +231,12 @@ function EsperandoAClaude({ entregaId, clienteId, prompt }: { entregaId: string;
             placeholder="Pegá acá la respuesta de Claude"
             className={`${campo} font-mono text-xs`}
           />
-          <Boton type="submit">
-            <ClipboardPaste className="size-4" /> Cargar respuesta
-          </Boton>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Boton type="submit">
+              <ClipboardPaste className="size-4" /> Cargar respuesta
+            </Boton>
+            <Borrador clave={`respuesta-${entregaId}`} />
+          </div>
         </form>
       </Tarjeta>
     </div>
