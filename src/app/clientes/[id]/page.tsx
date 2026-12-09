@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
+import { ArrowRight, FileText, Lock, Play, Plus, Send, Target, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
 import { agregarMaterial, borrarMaterial, correrAgente } from "@/app/acciones";
-import { Boton, campo, Estado, Pildora, Tarjeta, Titulo, Valor } from "@/app/ui";
-import { AvisoError } from "@/app/ui";
+import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
 
 export const dynamic = "force-dynamic";
@@ -28,15 +28,34 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   const fichaAprobada = estratega?.ultima?.estado === "aprobada" ? (estratega.ultima.salida as { ficha: unknown }).ficha : null;
   const hayCorriendo = ciclo.some((n) => n.estado === "corriendo" || n.estado === "en-cola");
 
+  const activos = ciclo.filter((n) => n.estado !== "no-aplica");
+  const aprobados = activos.filter((n) => n.estado === "aprobada").length;
+  const avance = activos.length ? Math.round((aprobados / activos.length) * 100) : 0;
+  const inicial = cliente.nombre.trim().charAt(0).toUpperCase() || "?";
+
   return (
-    <div className="max-w-6xl">
+    <div className="mx-auto max-w-7xl">
       {hayCorriendo && <Refrescar />}
       <AvisoError error={error} />
+
       <Titulo
+        eyebrow={
+          <Link href="/" className="hover:text-suave">
+            Clientes
+          </Link>
+        }
         sub={
           <span className="flex flex-wrap gap-2">
             <Pildora>{cliente.modo === "agencia" ? "Agencia" : "Usuario"}</Pildora>
-            <Pildora>Foco: {cliente.foco}</Pildora>
+            <Pildora
+              className={
+                cliente.foco === "ventas"
+                  ? "border-comercial/40 bg-comercial/10 text-comercial"
+                  : "border-growth/40 bg-growth/10 text-growth"
+              }
+            >
+              <Target className="size-3" /> Foco: {cliente.foco}
+            </Pildora>
             {cliente.nicho && <Pildora>{cliente.nicho}</Pildora>}
             {cliente.canales.map((c, i) => (
               <Pildora key={i}>
@@ -45,31 +64,65 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
             ))}
           </span>
         }
+        accion={
+          <div className="w-64 rounded-2xl border border-borde bg-panel/80 p-4">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium uppercase tracking-wider text-tenue">Avance del ciclo</span>
+              <span className="font-semibold tabular-nums text-texto">{avance}%</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-panel-2">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-comercial via-produccion to-growth"
+                style={{ width: `${avance}%` }}
+              />
+            </div>
+            <div className="mt-2 text-xs text-tenue">
+              {aprobados} de {activos.length} agentes aprobados
+            </div>
+          </div>
+        }
       >
-        {cliente.nombre}
+        <span className="flex items-center gap-4">
+          <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-marca via-fuchsia-500 to-marca-2 text-xl font-bold text-white shadow-lg shadow-marca/30">
+            {inicial}
+          </span>
+          {cliente.nombre}
+        </span>
       </Titulo>
 
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">Ciclo</h2>
-      <div className="grid gap-4 lg:grid-cols-5">
-        {ORDEN_CICLO.map((areaId) => {
-          const nodos = ciclo.filter((n) => n.agente.area === areaId && n.estado !== "no-aplica");
-          if (!nodos.length) return null;
-          return (
-            <div key={areaId}>
-              <h3 className="mb-2 text-sm font-semibold">{AREAS.find((a) => a.id === areaId)!.nombre}</h3>
-              <div className="space-y-2">
-                {nodos.map((n) => (
-                  <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
-                ))}
+      <Seccion titulo="Ciclo">
+        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-5">
+          {ORDEN_CICLO.map((areaId) => {
+            const nodos = ciclo.filter((n) => n.agente.area === areaId && n.estado !== "no-aplica");
+            if (!nodos.length) return null;
+            const E = AREA_ESTILO[areaId];
+            const hechos = nodos.filter((n) => n.estado === "aprobada").length;
+            return (
+              <div key={areaId} className={`rounded-2xl border ${E.borde} ${E.fondo} p-3`}>
+                <div className="mb-3 flex items-center justify-between px-1">
+                  <span className="flex items-center gap-2">
+                    <span className={`grid size-7 place-items-center rounded-lg border ${E.borde} bg-fondo/60`}>
+                      <IconoArea area={areaId} className="size-4" />
+                    </span>
+                    <span className={`text-sm font-semibold ${E.texto}`}>{AREAS.find((a) => a.id === areaId)!.nombre}</span>
+                  </span>
+                  <span className="text-xs tabular-nums text-tenue">
+                    {hechos}/{nodos.length}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {nodos.map((n) => (
+                    <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </Seccion>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">Material del cliente</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Seccion titulo={`Material del cliente · ${materiales.length}`}>
           <Tarjeta className="mb-3">
             <form action={agregarMaterial} className="space-y-3">
               <input type="hidden" name="clienteId" value={id} />
@@ -90,43 +143,55 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                 className={campo}
               />
               <Boton type="submit" variante="secundario">
-                Agregar material
+                <Plus className="size-4" /> Agregar material
               </Boton>
             </form>
           </Tarjeta>
           <div className="space-y-2">
             {materiales.map((m) => (
-              <Tarjeta key={m.id} className="text-sm">
+              <Tarjeta key={m.id} className="p-4 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span>
-                    <Pildora>{TIPOS_MATERIAL.find((t) => t.id === m.tipo)?.nombre ?? m.tipo}</Pildora>{" "}
-                    <b>{m.titulo}</b>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-inteligencia/15">
+                      <FileText className="size-3.5 text-inteligencia" />
+                    </span>
+                    <span className="truncate font-medium text-texto">{m.titulo || "Sin título"}</span>
+                    <Pildora>{TIPOS_MATERIAL.find((t) => t.id === m.tipo)?.nombre ?? m.tipo}</Pildora>
                   </span>
                   <form action={borrarMaterial}>
                     <input type="hidden" name="id" value={m.id} />
                     <input type="hidden" name="clienteId" value={id} />
-                    <button className="text-xs text-zinc-400 hover:text-red-600">Borrar</button>
+                    <button
+                      className="grid size-7 cursor-pointer place-items-center rounded-lg text-tenue transition hover:bg-rose-500/10 hover:text-rose-300"
+                      title="Borrar"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
                   </form>
                 </div>
-                <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-xs text-zinc-500">{m.contenido}</p>
+                <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-xs text-tenue">{m.contenido}</p>
               </Tarjeta>
             ))}
           </div>
-        </section>
+        </Seccion>
 
-        <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">Ficha del Estratega</h2>
-          <Tarjeta>
+        <Seccion titulo="Ficha del Estratega">
+          <Tarjeta className={fichaAprobada ? "border-inteligencia/30" : ""}>
             {fichaAprobada ? (
               <Valor valor={fichaAprobada} />
             ) : (
-              <p className="text-sm text-zinc-500">
-                Todavía no hay ficha aprobada. Se arma al terminar Inteligencia y la consultan todos los agentes de
-                Producción.
-              </p>
+              <div className="flex gap-3 text-sm text-suave">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-inteligencia/15">
+                  <IconoArea area="inteligencia" />
+                </span>
+                <p>
+                  Todavía no hay ficha aprobada. Se arma al terminar Inteligencia y la consultan todos los agentes de
+                  Producción.
+                </p>
+              </div>
             )}
           </Tarjeta>
-        </section>
+        </Seccion>
       </div>
     </div>
   );
@@ -134,40 +199,53 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
 
 function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }) {
   const { agente: a, estado, ultima, faltan } = nodo;
-  const sePuedeCorrer = a.estado !== "pendiente" && faltan.length === 0 && estado !== "corriendo" && estado !== "en-cola" && estado !== "pendiente";
-  const verbo = a.estado === "externo" ? "Enviar a edición" : ultima ? "Correr de nuevo" : "Correr";
+  const E = AREA_ESTILO[a.area];
+  const sePuedeCorrer =
+    a.estado !== "pendiente" && faltan.length === 0 && estado !== "corriendo" && estado !== "en-cola" && estado !== "pendiente";
+  const externo = a.estado === "externo";
+  const verbo = externo ? "Enviar a edición" : ultima ? "Correr de nuevo" : "Correr";
+  const IconoVerbo = externo ? Send : Play;
+  const apagado = estado === "bloqueado" || estado === "sin-razonamiento";
   return (
-    <Tarjeta className="p-3">
-      <div className="text-sm font-medium leading-snug">{a.nombre}</div>
-      <div className="mt-1.5">
-        <Estado estado={estado === "en-cola" && a.estado === "externo" ? "externo-cola" : estado} />
+    <div
+      className={`relative overflow-hidden rounded-xl border border-borde bg-panel/90 p-3 pl-4 transition hover:border-borde-fuerte ${
+        apagado ? "opacity-60" : ""
+      }`}
+    >
+      <span className={`absolute inset-y-0 left-0 w-1 ${E.barra} ${apagado ? "opacity-30" : ""}`} />
+      <div className="text-sm font-medium leading-snug text-texto">{a.nombre}</div>
+      <div className="mt-2">
+        <Estado estado={estado === "en-cola" && externo ? "externo-cola" : estado} />
       </div>
       {estado === "bloqueado" && (
-        <p className="mt-1.5 text-xs text-zinc-500">Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</p>
+        <p className="mt-2 flex gap-1.5 text-xs text-tenue">
+          <Lock className="mt-0.5 size-3 shrink-0" />
+          <span>Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</span>
+        </p>
       )}
       {ultima && (
         <Link
           href={`/clientes/${clienteId}/entregas/${ultima.id}`}
-          className="mt-2 block text-xs font-medium underline underline-offset-2"
+          className={`mt-2.5 inline-flex items-center gap-1 text-xs font-medium ${E.texto} hover:underline`}
         >
-          Ver entrega v{ultima.version}
+          Ver entrega v{ultima.version} <ArrowRight className="size-3" />
         </Link>
       )}
       {sePuedeCorrer && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-xs font-medium text-sky-700">
-            {verbo}
+        <details className="group mt-2.5">
+          <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-marca/40 bg-marca/10 px-2.5 py-1 text-xs font-medium text-violet-200 transition hover:bg-marca/20">
+            <IconoVerbo className="size-3" /> {verbo}
           </summary>
           <form action={correrAgente} className="mt-2 space-y-2">
             <input type="hidden" name="clienteId" value={clienteId} />
             <input type="hidden" name="agenteId" value={a.id} />
             <textarea name="indicaciones" rows={2} placeholder="Indicaciones (opcional)" className={`${campo} text-xs`} />
             <Boton type="submit" className="w-full">
-              {verbo}
+              <IconoVerbo className="size-4" /> {verbo}
             </Boton>
           </form>
         </details>
       )}
-    </Tarjeta>
+    </div>
   );
 }

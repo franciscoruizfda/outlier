@@ -1,35 +1,109 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  BarChart3,
+  Brain,
+  Briefcase,
+  CheckCircle2,
+  CircleDashed,
+  Clapperboard,
+  Clock3,
+  Hourglass,
+  Loader2,
+  Lock,
+  Megaphone,
+  PenLine,
+  Play,
+  Send,
+  Sparkles,
+  Undo2,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { NIVELES } from "@/core/evidencia";
+import type { AreaId } from "@/core/types";
 import type { EstadoNodo } from "@/engine/motor";
+import { ETIQUETAS } from "./etiquetas";
 
-export function Titulo({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
+/* ------------------------------------------------------------------ */
+/* Áreas: color e ícono (igual que el Figma)                           */
+/* ------------------------------------------------------------------ */
+
+export const AREA_ESTILO: Record<
+  AreaId,
+  { icono: LucideIcon; texto: string; fondo: string; borde: string; barra: string }
+> = {
+  comercial: { icono: Briefcase, texto: "text-comercial", fondo: "bg-comercial/10", borde: "border-comercial/40", barra: "bg-comercial" },
+  inteligencia: { icono: Brain, texto: "text-inteligencia", fondo: "bg-inteligencia/10", borde: "border-inteligencia/40", barra: "bg-inteligencia" },
+  produccion: { icono: Clapperboard, texto: "text-produccion", fondo: "bg-produccion/10", borde: "border-produccion/40", barra: "bg-produccion" },
+  publicacion: { icono: Megaphone, texto: "text-publicacion", fondo: "bg-publicacion/10", borde: "border-publicacion/30", barra: "bg-publicacion" },
+  growth: { icono: BarChart3, texto: "text-growth", fondo: "bg-growth/10", borde: "border-growth/40", barra: "bg-growth" },
+};
+
+export function IconoArea({ area, className = "size-4" }: { area: AreaId; className?: string }) {
+  const E = AREA_ESTILO[area];
+  const I = E.icono;
+  return <I className={`${className} ${E.texto}`} />;
+}
+
+/* ------------------------------------------------------------------ */
+/* Básicos                                                             */
+/* ------------------------------------------------------------------ */
+
+export function Titulo({
+  children,
+  sub,
+  eyebrow,
+  accion,
+}: {
+  children: ReactNode;
+  sub?: ReactNode;
+  eyebrow?: ReactNode;
+  accion?: ReactNode;
+}) {
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>
-      {sub && <p className="mt-1 text-sm text-zinc-500">{sub}</p>}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        {eyebrow && <div className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-tenue">{eyebrow}</div>}
+        <h1 className="text-3xl font-semibold tracking-tight text-texto">{children}</h1>
+        {sub && <div className="mt-2 max-w-3xl text-sm text-suave">{sub}</div>}
+      </div>
+      {accion}
     </div>
   );
 }
 
+export function Seccion({ titulo, children, accion }: { titulo: ReactNode; children: ReactNode; accion?: ReactNode }) {
+  return (
+    <section className="mb-10">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-tenue">{titulo}</h2>
+        {accion}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function Tarjeta({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-zinc-200 bg-white p-4 ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-borde bg-panel/80 p-5 backdrop-blur ${className}`}>{children}</div>;
 }
 
 export function Boton({
   children,
   variante = "primario",
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: "primario" | "secundario" | "peligro" }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: "primario" | "secundario" | "peligro" | "exito" }) {
   const estilos = {
-    primario: "bg-zinc-900 text-white hover:bg-zinc-700",
-    secundario: "border border-zinc-300 bg-white hover:bg-zinc-50",
-    peligro: "border border-red-300 bg-white text-red-700 hover:bg-red-50",
+    primario: "bg-gradient-to-r from-marca to-fuchsia-500 text-white shadow-lg shadow-marca/25 hover:brightness-110",
+    exito: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:brightness-110",
+    secundario: "border border-borde-fuerte bg-panel-2 text-texto hover:border-suave/50",
+    peligro: "border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
   }[variante];
   return (
     <button
       {...props}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-40 ${estilos} ${props.className ?? ""}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:opacity-40 ${estilos} ${props.className ?? ""}`}
     >
       {children}
     </button>
@@ -37,163 +111,80 @@ export function Boton({
 }
 
 export const campo =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-900";
+  "w-full rounded-xl border border-borde bg-fondo/60 px-3 py-2.5 text-sm text-texto placeholder:text-tenue outline-none transition focus:border-marca focus:ring-2 focus:ring-marca/20";
 
-const ESTADOS: Record<EstadoNodo | "externo-cola", { texto: string; clase: string }> = {
-  "externo-cola": { texto: "En edición", clase: "bg-violet-100 text-violet-700" },
-  "no-aplica": { texto: "No aplica", clase: "bg-zinc-100 text-zinc-400" },
-  "sin-razonamiento": { texto: "Por escribir", clase: "bg-zinc-100 text-zinc-500" },
-  externo: { texto: "Edición externa · listo para enviar", clase: "bg-violet-100 text-violet-700" },
-  bloqueado: { texto: "Esperando insumos", clase: "bg-zinc-100 text-zinc-600" },
-  disponible: { texto: "Listo para correr", clase: "bg-sky-100 text-sky-700" },
-  corriendo: { texto: "Trabajando…", clase: "bg-amber-100 text-amber-700" },
-  "en-cola": { texto: "Esperando a Claude", clase: "bg-amber-100 text-amber-700" },
-  pendiente: { texto: "Pendiente de aprobación", clase: "bg-orange-100 text-orange-700" },
-  aprobada: { texto: "Aprobada", clase: "bg-emerald-100 text-emerald-700" },
-  devuelta: { texto: "Devuelta", clase: "bg-rose-100 text-rose-700" },
-  error: { texto: "Error", clase: "bg-red-100 text-red-700" },
-};
-
-export function Estado({ estado }: { estado: EstadoNodo | "externo-cola" }) {
-  const e = ESTADOS[estado];
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${e.clase}`}>{e.texto}</span>;
-}
-
-export function Pildora({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700">{children}</span>;
+export function Pildora({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full border border-borde bg-panel-2 px-2.5 py-0.5 text-xs text-suave ${className}`}>
+      {children}
+    </span>
+  );
 }
 
 export function Enlace({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="text-sm font-medium text-zinc-900 underline underline-offset-4 hover:text-zinc-600">
+    <Link href={href} className="text-sm font-medium text-marca hover:text-fuchsia-400">
       {children}
     </Link>
+  );
+}
+
+export function AvisoError({ error }: { error?: string | string[] }) {
+  if (!error) return null;
+  return (
+    <div className="mb-6 flex gap-3 whitespace-pre-wrap rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+      <XCircle className="mt-0.5 size-4 shrink-0" />
+      {Array.isArray(error) ? error[0] : error}
+    </div>
+  );
+}
+
+export function Logo() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-marca via-fuchsia-500 to-marca-2 shadow-lg shadow-marca/30">
+        <Sparkles className="size-5 text-white" />
+      </span>
+      <span className="text-lg font-bold tracking-tight text-texto">Outlier</span>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Estados                                                             */
+/* ------------------------------------------------------------------ */
+
+export type EstadoVista = EstadoNodo | "externo-cola";
+
+const ESTADOS: Record<EstadoVista, { texto: string; clase: string; icono: LucideIcon; gira?: boolean }> = {
+  "no-aplica": { texto: "No aplica", clase: "text-tenue bg-panel-2 border-borde", icono: CircleDashed },
+  "sin-razonamiento": { texto: "Por escribir", clase: "text-tenue bg-panel-2 border-borde", icono: PenLine },
+  externo: { texto: "Listo para edición", clase: "text-violet-300 bg-violet-500/10 border-violet-500/30", icono: Send },
+  "externo-cola": { texto: "En edición", clase: "text-violet-300 bg-violet-500/10 border-violet-500/30", icono: Clapperboard },
+  bloqueado: { texto: "Esperando insumos", clase: "text-tenue bg-panel-2 border-borde", icono: Lock },
+  disponible: { texto: "Listo para correr", clase: "text-sky-300 bg-sky-500/10 border-sky-500/30", icono: Play },
+  corriendo: { texto: "Trabajando", clase: "text-amber-300 bg-amber-500/10 border-amber-500/30", icono: Loader2, gira: true },
+  "en-cola": { texto: "Esperando a Claude", clase: "text-amber-300 bg-amber-500/10 border-amber-500/30", icono: Hourglass },
+  pendiente: { texto: "Para aprobar", clase: "text-orange-300 bg-orange-500/10 border-orange-500/40", icono: Clock3 },
+  aprobada: { texto: "Aprobada", clase: "text-emerald-300 bg-emerald-500/10 border-emerald-500/30", icono: CheckCircle2 },
+  devuelta: { texto: "Devuelta", clase: "text-rose-300 bg-rose-500/10 border-rose-500/30", icono: Undo2 },
+  error: { texto: "Error", clase: "text-red-300 bg-red-500/10 border-red-500/30", icono: XCircle },
+};
+
+export function Estado({ estado }: { estado: EstadoVista }) {
+  const e = ESTADOS[estado];
+  const I = e.icono;
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${e.clase}`}>
+      <I className={`size-3.5 ${e.gira ? "animate-spin" : ""}`} />
+      {e.texto}
+    </span>
   );
 }
 
 /* ------------------------------------------------------------------ */
 /* Visor genérico de salidas de agentes                                */
 /* ------------------------------------------------------------------ */
-
-const ETIQUETAS: Record<string, string> = {
-  publicoNuevo: "Público nuevo",
-  senalesDelAlgoritmo: "Señales del algoritmo",
-  senal: "Señal",
-  queLosAtrae: "Qué los atrae",
-  quienes: "Quiénes",
-  piezasQueLosTraen: "Piezas que los traen",
-  preguntasFrecuentes: "Preguntas frecuentes",
-  faltaDeDatos: "Falta de datos",
-  patronesDelNicho: "Patrones del nicho",
-  patron: "Patrón",
-  diferenciarnos: "Cómo diferenciarnos",
-  tamano: "Tamaño",
-  porQue: "Por qué",
-  porQueFunciona: "Por qué funciona",
-  lineaBase: "Línea base",
-  metrica: "Métrica",
-  metricasQueImportan: "Métricas que importan",
-  diagnostico: "Diagnóstico",
-  descripcion: "Descripción",
-  encajeConElCliente: "Encaje con el cliente",
-  publico: "Público",
-  rolEnElEmbudo: "Rol en el embudo",
-  si: "Sí",
-  kpis: "KPI",
-  apuestasAProbar: "Apuestas a probar",
-  hipotesis: "Hipótesis",
-  metricaDeExito: "Métrica de éxito",
-  cambiosRespectoALaAnterior: "Cambios respecto a la anterior",
-  estetica: "Estética",
-  videoUrl: "Video",
-  proyectoUrl: "Proyecto de edición",
-  duracionSegundos: "Duración (segundos)",
-  notasDeEdicion: "Notas de edición",
-  musica: "Música",
-  decision: "Decisión",
-  conceptoDelPeriodo: "Concepto del período",
-  angulo: "Ángulo",
-  mensajeCentral: "Mensaje central",
-  porSubarea: "Por subárea",
-  diseno: "Diseño",
-  edicion: "Edición",
-  fechasClave: "Fechas clave",
-  conceptoMiniatura: "Concepto de miniatura",
-  textoEnMiniatura: "Texto en miniatura",
-  relacionConElTitulo: "Relación con el título",
-  ganchoDeApertura: "Gancho de apertura",
-  promesaACumplir: "Promesa a cumplir",
-  tituloElegido: "Título elegido",
-  buclesAbiertos: "Bucles abiertos",
-  seccion: "Sección",
-  funcionDeRetencion: "Función de retención",
-  notasParaEdicion: "Notas para edición",
-  ganchoPropuesto: "Gancho propuesto",
-  ideasDeCarrusel: "Ideas de carrusel",
-  composicion: "Composición",
-  promptDeImagen: "Prompt de imagen",
-  legibleEnChico: "Legible en chico",
-  identidadVisual: "Identidad visual",
-  tipografias: "Tipografías",
-  primeraLinea: "Primera línea",
-  revision: "Revisión",
-  porQueEseHorario: "Por qué ese horario",
-  capitulos: "Capítulos",
-  descripcionDelVideo: "Descripción",
-  urlConUtm: "URL con UTM",
-  pendientesParaLaPersona: "Pendientes para la persona",
-  conversion: "Conversión",
-  vsLineaBase: "Contra la línea base",
-  diagnosticoDePieza: "Diagnóstico",
-  causaProbable: "Causa probable",
-  contraElAntes: "Contra el “antes”",
-  hipotesisParaProbar: "Hipótesis para probar",
-  casoQueLaRespalda: "Caso que la respalda",
-  varianteA: "Variante A",
-  varianteB: "Variante B",
-  criterioDeExito: "Criterio de éxito",
-  duracion: "Duración",
-  como: "Cómo",
-  resultadosDePruebasAnteriores: "Resultados de pruebas anteriores",
-  recomendacionesParaDireccion: "Recomendaciones para Dirección creativa",
-  recomendacionesParaElEstratega: "Recomendaciones para el Estratega",
-  manualDeLoQueFunciona: "Manual de lo que funciona",
-  ambito: "Ámbito",
-  respuestaSugerida: "Respuesta sugerida",
-  preguntasQuePuedenSerContenido: "Preguntas que pueden ser contenido",
-  vecesQueAparece: "Veces que aparece",
-  ideaDeContenido: "Idea de contenido",
-  posiblesCompradores: "Posibles compradores",
-  recursoGratis: "Recurso gratis",
-  secuenciaDeDMs: "Secuencia de DMs",
-  cuando: "Cuándo",
-  contenidoParaCompradores: "Contenido para compradores",
-  reactivacion: "Reactivación",
-  metricas: "Métricas",
-  plataformaYCuenta: "Plataforma y cuenta",
-  numeros: "Números",
-  problemaVisible: "Problema visible",
-  ganchoDeContacto: "Gancho de contacto",
-  queFunciona: "Qué funciona",
-  queFrena: "Qué frena",
-  mensajeDeApertura: "Mensaje de apertura",
-  inversion: "Inversión",
-  porQueNosotros: "Por qué nosotros",
-  siguientePaso: "Siguiente paso",
-  resumenDelCliente: "Resumen del cliente",
-  quienEs: "Quién es",
-  queVende: "Qué vende",
-  aQuien: "A quién",
-  pedidosAlCliente: "Pedidos al cliente",
-  listoParaInteligencia: "Listo para Inteligencia",
-  paraQueAgente: "Para qué agente",
-  resumenEjecutivo: "Resumen ejecutivo",
-  proximoMes: "Próximo mes",
-  saludDeLaCuenta: "Salud de la cuenta",
-  renovacionYExtras: "Renovación y extras",
-  mensajeAlCliente: "Mensaje al cliente",
-  carruselesPropuestosPorReutilizacion: "Carruseles propuestos por Reutilización",
-};
 
 function etiqueta(clave: string) {
   if (ETIQUETAS[clave]) return ETIQUETAS[clave];
@@ -203,22 +194,24 @@ function etiqueta(clave: string) {
 
 type RespaldoVista = { nivel: 1 | 2 | 3; fuente: string; datos: string; adaptacion?: string; probarConExperimento?: boolean };
 
+const NIVEL_CLASE: Record<number, string> = {
+  1: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  2: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  3: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+};
+
 function Respaldos({ items }: { items: RespaldoVista[] }) {
-  if (!items?.length) return <p className="text-xs font-medium text-red-600">Sin respaldo</p>;
+  if (!items?.length) return <p className="text-xs font-medium text-red-400">Sin respaldo</p>;
   return (
-    <ul className="mt-1 space-y-1">
+    <ul className="mt-1 space-y-1.5">
       {items.map((r, i) => (
-        <li key={i} className="rounded-md bg-zinc-50 px-2 py-1 text-xs text-zinc-700">
-          <span
-            className={`mr-2 rounded px-1.5 py-0.5 font-semibold ${
-              r.nivel === 1 ? "bg-emerald-100 text-emerald-800" : r.nivel === 2 ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"
-            }`}
-          >
+        <li key={i} className="rounded-lg border border-borde bg-fondo/50 px-3 py-2 text-xs text-suave">
+          <span className={`mr-2 rounded-md border px-1.5 py-0.5 font-semibold ${NIVEL_CLASE[r.nivel] ?? ""}`}>
             {NIVELES[r.nivel]?.corto ?? `N${r.nivel}`}
           </span>
-          {r.fuente} — <span className="text-zinc-500">{r.datos}</span>
-          {r.adaptacion ? <span className="block pl-1 text-zinc-500">Adaptación: {r.adaptacion}</span> : null}
-          {r.probarConExperimento ? <span className="ml-1 text-amber-700">· probar con A/B</span> : null}
+          <span className="text-texto">{r.fuente}</span> · {r.datos}
+          {r.adaptacion ? <span className="mt-1 block text-tenue">Adaptación: {r.adaptacion}</span> : null}
+          {r.probarConExperimento ? <span className="ml-1 text-amber-300">· probar con A/B</span> : null}
         </li>
       ))}
     </ul>
@@ -226,24 +219,27 @@ function Respaldos({ items }: { items: RespaldoVista[] }) {
 }
 
 export function Valor({ valor, nivel = 0 }: { valor: unknown; nivel?: number }): ReactNode {
-  if (valor === null || valor === undefined || valor === "") return <span className="text-zinc-400">—</span>;
+  if (valor === null || valor === undefined || valor === "") return <span className="text-tenue">—</span>;
   if (typeof valor === "boolean") return <span>{valor ? "Sí" : "No"}</span>;
   if (typeof valor === "string" || typeof valor === "number")
     return <span className="whitespace-pre-wrap">{String(valor)}</span>;
   if (Array.isArray(valor)) {
-    if (!valor.length) return <span className="text-zinc-400">—</span>;
+    if (!valor.length) return <span className="text-tenue">—</span>;
     if (valor.every((v) => typeof v === "string"))
       return (
-        <ul className="list-disc space-y-0.5 pl-5">
+        <ul className="space-y-1">
           {valor.map((v, i) => (
-            <li key={i}>{v as string}</li>
+            <li key={i} className="flex gap-2">
+              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-marca" />
+              <span>{v as string}</span>
+            </li>
           ))}
         </ul>
       );
     return (
-      <div className="space-y-2">
+      <div className="space-y-3">
         {valor.map((v, i) => (
-          <div key={i} className="rounded-lg border border-zinc-200 p-3">
+          <div key={i} className="rounded-xl border border-borde bg-panel-2/60 p-4">
             <Valor valor={v} nivel={nivel + 1} />
           </div>
         ))}
@@ -252,26 +248,27 @@ export function Valor({ valor, nivel = 0 }: { valor: unknown; nivel?: number }):
   }
   const obj = valor as Record<string, unknown>;
   return (
-    <dl className={nivel === 0 ? "space-y-5" : "space-y-2"}>
+    <dl className={nivel === 0 ? "space-y-7" : "space-y-3"}>
       {Object.entries(obj).map(([k, v]) => (
         <div key={k}>
-          <dt className={nivel === 0 ? "mb-1 text-sm font-semibold" : "text-xs font-medium uppercase tracking-wide text-zinc-500"}>
+          <dt
+            className={
+              nivel === 0
+                ? "mb-2 flex items-center gap-2 text-sm font-semibold text-texto before:h-4 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-marca before:to-marca-2"
+                : "mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-tenue"
+            }
+          >
             {etiqueta(k)}
           </dt>
-          <dd className="text-sm text-zinc-800">
-            {k === "respaldo" ? <Respaldos items={v as RespaldoVista[]} /> : <Valor valor={v} nivel={nivel + 1} />}
+          <dd className="text-sm leading-relaxed text-suave">
+            {k === "respaldo" || k === "casoQueLaRespalda" ? (
+              <Respaldos items={v as RespaldoVista[]} />
+            ) : (
+              <Valor valor={v} nivel={nivel + 1} />
+            )}
           </dd>
         </div>
       ))}
     </dl>
-  );
-}
-
-export function AvisoError({ error }: { error?: string | string[] }) {
-  if (!error) return null;
-  return (
-    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-      {Array.isArray(error) ? error[0] : error}
-    </div>
   );
 }

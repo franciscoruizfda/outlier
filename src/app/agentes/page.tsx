@@ -1,56 +1,85 @@
+import { Globe } from "lucide-react";
 import { AGENTES, agente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS } from "@/core/types";
-import { Pildora, Tarjeta, Titulo } from "@/app/ui";
-
-const ESTADO = {
-  listo: { t: "Razonamiento listo", c: "bg-emerald-100 text-emerald-700" },
-  pendiente: { t: "Por escribir", c: "bg-zinc-100 text-zinc-500" },
-  externo: { t: "German", c: "bg-violet-100 text-violet-700" },
-};
+import { AREA_ESTILO, Pildora, Titulo } from "@/app/ui";
 
 export default function Agentes() {
   const listos = AGENTES.filter((a) => a.estado === "listo").length;
   return (
-    <div className="max-w-5xl">
-      <Titulo sub={`${AGENTES.length} agentes · ${listos} con razonamiento escrito · Edición la desarrolla German`}>
+    <div className="mx-auto max-w-[1400px]">
+      <Titulo
+        eyebrow="Equipo"
+        sub={`${AGENTES.length} agentes · ${listos} con razonamiento escrito · los 2 de Edición los desarrolla German`}
+      >
         Agentes
       </Titulo>
-      <div className="space-y-10">
+      <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-5">
         {ORDEN_CICLO.map((areaId) => {
           const area = AREAS.find((a) => a.id === areaId)!;
+          const E = AREA_ESTILO[areaId];
+          const I = E.icono;
+          const agentes = AGENTES.filter((a) => a.area === areaId);
+          let subarea: string | undefined;
           return (
-            <section key={areaId}>
-              <h2 className="text-lg font-semibold">{area.nombre}</h2>
-              <p className="mb-3 text-sm text-zinc-500">{area.descripcion}</p>
-              <div className="space-y-3">
-                {AGENTES.filter((a) => a.area === areaId).map((a) => (
-                  <Tarjeta key={a.id}>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium">{a.nombre}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO[a.estado].c}`}>
-                        {ESTADO[a.estado].t}
-                      </span>
-                      {a.subarea && <Pildora>{a.subarea}</Pildora>}
-                      {a.web && <Pildora>Busca en la web</Pildora>}
-                    </div>
-                    <p className="mt-1 text-sm text-zinc-600">{a.resumen}</p>
-                    <p className="mt-2 text-xs text-zinc-500">
-                      Recibe: {a.insumos.length ? a.insumos.map((i) => agente(i).nombre).join(", ") : "—"}
-                      {a.insumosOpcionales?.length
-                        ? ` (si hay: ${a.insumosOpcionales.map((i) => agente(i).nombre).join(", ")})`
-                        : ""}
-                      {" · "}Pasa a: {a.siguientes.length ? a.siguientes.map((i) => agente(i).nombre).join(", ") : "—"}
-                    </p>
-                    {a.instrucciones && (
-                      <details className="mt-2">
-                        <summary className="cursor-pointer text-xs font-medium text-zinc-700">Ver razonamiento</summary>
-                        <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-zinc-50 p-3 font-sans text-xs text-zinc-700">
-                          {a.instrucciones}
-                        </pre>
+            <section key={areaId} className={`rounded-2xl border ${E.borde} bg-panel/80 p-4`}>
+              <div className="mb-1 flex items-center gap-2">
+                <span className={`grid size-8 place-items-center rounded-lg ${E.fondo}`}>
+                  <I className={`size-4 ${E.texto}`} />
+                </span>
+                <h2 className={`font-semibold ${E.texto}`}>{area.nombre}</h2>
+              </div>
+              <p className="mb-4 text-xs text-tenue">{area.descripcion}</p>
+              <div className="space-y-2">
+                {agentes.map((a) => {
+                  const cabecera = a.subarea && a.subarea !== subarea ? a.subarea : null;
+                  subarea = a.subarea;
+                  return (
+                    <div key={a.id}>
+                      {cabecera && (
+                        <div className={`mb-2 mt-4 text-[10px] font-semibold uppercase tracking-[0.18em] ${E.texto}`}>{cabecera}</div>
+                      )}
+                      <details className="group rounded-xl border border-borde bg-fondo/50 p-3 transition open:border-borde-fuerte hover:border-borde-fuerte">
+                        <summary className="cursor-pointer">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-sm font-medium text-texto">{a.nombre}</span>
+                            {a.estado === "externo" ? (
+                              <span className="shrink-0 rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-medium text-violet-300">German</span>
+                            ) : a.estado === "listo" ? (
+                              <span className={`mt-1.5 size-2 shrink-0 rounded-full ${E.barra}`} title="Razonamiento listo" />
+                            ) : null}
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-suave">{a.resumen}</p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {a.modos.length === 1 && <Pildora>Solo agencia</Pildora>}
+                            {a.web && (
+                              <Pildora>
+                                <Globe className="size-3" /> Web
+                              </Pildora>
+                            )}
+                          </div>
+                        </summary>
+                        <div className="mt-3 space-y-2 border-t border-borde pt-3 text-xs text-suave">
+                          <p>
+                            <span className="text-tenue">Recibe: </span>
+                            {a.insumos.length ? a.insumos.map((i) => agente(i).nombre).join(", ") : "—"}
+                            {a.insumosOpcionales?.length
+                              ? ` · si hay: ${a.insumosOpcionales.map((i) => agente(i).nombre).join(", ")}`
+                              : ""}
+                          </p>
+                          <p>
+                            <span className="text-tenue">Pasa a: </span>
+                            {a.siguientes.length ? a.siguientes.map((i) => agente(i).nombre).join(", ") : "—"}
+                          </p>
+                          {a.instrucciones && (
+                            <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-panel-2 p-3 font-sans text-[11px] leading-relaxed text-suave">
+                              {a.instrucciones}
+                            </pre>
+                          )}
+                        </div>
                       </details>
-                    )}
-                  </Tarjeta>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           );
