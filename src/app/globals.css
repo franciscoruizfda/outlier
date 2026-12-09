@@ -4,3 +4,53 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
+
+/* Paleta de Outlier: base oscura (como el Figma) y un color por área. */
+@theme {
+  --color-fondo: #0b0b0f;
+  --color-panel: #131318;
+  --color-panel-2: #1a1a21;
+  --color-borde: #26262f;
+  --color-borde-fuerte: #34343f;
+  --color-texto: #ececf1;
+  --color-suave: #a1a1ad;
+  --color-tenue: #6b6b78;
+
+  --color-marca: #8b5cf6;
+  --color-marca-2: #f97316;
+
+  --color-comercial: #fb923c;
+  --color-inteligencia: #60a5fa;
+  --color-produccion: #34d399;
+  --color-publicacion: #e5e7eb;
+  --color-growth: #c084fc;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(139 92 246 / 0.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(249 115 22 / 0.08), transparent 60%),
+    var(--color-fondo);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgb(139 92 246 / 0.4);
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Scrollbars discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #34343f transparent;
+}

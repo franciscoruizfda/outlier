@@ -33,6 +33,34 @@ aprobación. Si algún día se quiere que corra solo, el código para la API de 
 Si la app se publica en internet, definí `OUTLIER_TOKEN` y `EDICION_TOKEN`: sin token, las rutas
 `/api/*` solo aceptan pedidos desde la misma máquina.
 
+## Publicarla en internet (Neon + Netlify)
+
+Los datos van a una base Postgres en [Neon](https://neon.com) (plan gratis: 1 GB, se despierta sola) y la app
+se publica en [Netlify](https://www.netlify.com) (plan gratis, permite uso comercial; cada publicación consume
+créditos del mes).
+
+1. **Neon:** crear un proyecto en la región AWS US East 2 (Ohio), cerca de donde Netlify corre la app.
+   Copiar la *connection string* con pooling (la que tiene `-pooler` en el host).
+2. **Pasar los datos locales (opcional):** frenar la app, poner `DATABASE_URL=<connection string>` en
+   `.env.local` y correr `npm run pasar-a-la-nube`. Se puede repetir sin duplicar nada.
+   Desde ese momento la app local también usa Neon.
+3. **Netlify:** importar el repo desde GitHub (rama `main`) y cargar en *Environment variables*:
+   `DATABASE_URL`, `OUTLIER_CLAVE` (clave de Ger y Fran), `OUTLIER_TOKEN` y `EDICION_TOKEN`
+   (textos largos al azar). Netlify detecta Next.js solo. Las tablas se crean al primer arranque.
+4. **Skill de la cola:** en la PC donde corre Claude, definir `OUTLIER_URL=https://<tu-sitio>.netlify.app`
+   y el mismo `OUTLIER_TOKEN`.
+
+## Quién ve qué
+
+- **Ger y Fran** ven todo el proceso y son los únicos que aprueban o devuelven entregas de clientes de agencia.
+  Con `OUTLIER_CLAVE` definida, la app pide ingresar (nombre + clave del equipo) y cada aprobación queda
+  firmada con quien ingresó. Sin `OUTLIER_CLAVE` (uso local en tu PC) no pide ingreso, pero igual solo
+  acepta Ger o Fran como aprobadores. **Antes de publicar la app en internet, definí `OUTLIER_CLAVE`.**
+- **El cliente** entra con su link privado (`/portal/<link>`, se copia desde la página del cliente) y ve
+  solo la última versión aprobada de cada agente: estrategia, guiones, videos, miniaturas, publicaciones,
+  pruebas y reportes. No ve pendientes, devoluciones, comentarios, prompts, respaldos ni descartes.
+  Comercial queda afuera, salvo el reporte del Gestor de cuenta. "Cambiar link" invalida el anterior.
+
 ## Cómo está armada
 
 | Carpeta | Qué hay |
@@ -43,7 +71,9 @@ Si la app se publica en internet, definí `OUTLIER_TOKEN` y `EDICION_TOKEN`: sin
 | `src/agents/catalogo.ts` | Agentes del Figma que todavía no tienen razonamiento escrito: ya ocupan su lugar en el ciclo. |
 | `src/agents/edicion/contrato.ts` | El enchufe para los agentes de Edición (ver abajo). |
 | `src/engine/` | El motor: arma la entrada de cada agente con los insumos aprobados, corre a Claude, valida el respaldo y maneja aprobar/devolver. |
-| `src/app/` | Interfaz (Next.js): inicio con lo pendiente, ficha de cada cliente con su ciclo y su material, vista de cada entrega, catálogo de agentes. |
+| `src/app/(equipo)/` | Interfaz del equipo (Next.js): inicio con lo pendiente, ficha de cada cliente con su ciclo y su material, vista de cada entrega, catálogo de agentes. |
+| `src/app/portal/` | Vista del cliente: solo resultados aprobados. |
+| `src/core/sesion.ts`, `src/proxy.ts` | Ingreso del equipo y protección de la app interna. |
 
 ### Reglas que impone el motor
 

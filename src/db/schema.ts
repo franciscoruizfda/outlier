@@ -10,6 +10,8 @@ export const clientes = pgTable("clientes", {
   /** Plataformas y cuentas: [{ plataforma, cuenta }] */
   /** Quién razona: Claude con la suscripción (cola + skill / copiar y pegar) o la API. */
   razonamiento: text("razonamiento", { enum: ["suscripcion", "api"] }).notNull().default("suscripcion"),
+  /** Link privado de la vista del cliente (/portal/<portal>). Se puede regenerar. */
+  portal: uuid("portal").notNull().defaultRandom().unique(),
   canales: jsonb("canales").$type<{ plataforma: string; cuenta: string }[]>().notNull().default([]),
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 });

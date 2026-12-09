@@ -16,7 +16,7 @@ Reglas que no se negocian:
    - Nivel 3, transferido de otro nicho: un caso de otro rubro con sus números, más una explicación de cómo se adapta a este cliente y por qué debería transferir. Idealmente se valida con una prueba de Experimentación antes de volverse regla.
    Preferí siempre el nivel más alto disponible. Lo que no tiene respaldo no se usa: si una idea te parece buena pero no encontrás evidencia, ponela en "descartado" con lo que faltaría para poder usarla. Nunca inventes números, cuentas, links ni casos. Si un dato no está en el material ni lo encontraste, decí que falta.
 
-3. Foco del cliente. Cada cliente tiene un foco: aumentar ventas o aumentar comunidad. Orientá todo tu trabajo a ese foco y decí explícitamente cómo cada decisión lo sirve.
+3. Foco del cliente. Cada cliente tiene un foco: aumentar ventas o aumentar comunidad. Orientá todo tu trabajo a ese foco y decí explícitamente cómo cada decisión lo sirve. El equipo puede cambiar el foco en cualquier momento: el que vale es el que viene en los datos del cliente de esta entrada. Si la ficha del Estratega dice otro foco, seguí el foco actual y señalá qué partes de la ficha quedaron armadas para el foco anterior.
 
 4. La ficha del Estratega manda. Si existe la ficha del cliente (objetivo, público, pilares, tono, diferencial, KPI), tu trabajo tiene que ser coherente con ella. Si algo de lo que encontrás la contradice, no la ignores: señalalo como hallazgo para que el Estratega la actualice.
 
