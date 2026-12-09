@@ -257,6 +257,29 @@ export async function entregarResultado(entregaId: string, salidaCruda: unknown,
   return { ok: true as const, status: 200, estado: problemas.length ? "error" : "pendiente", problemas };
 }
 
+/**
+ * Agentes que se encadenan solos: después de aprobar una entrega, los agentes que la
+ * usan como insumo y ya tienen todo aprobado (y nunca corrieron) pasan a trabajar.
+ */
+export function quienesSeDesbloquean(ciclo: NodoCiclo[], aprobadoId: string) {
+  return ciclo.filter(
+    (n) =>
+      !n.ultima &&
+      n.agente.estado !== "pendiente" &&
+      n.estado !== "no-aplica" &&
+      n.agente.insumos.includes(aprobadoId) &&
+      n.faltan.every((f) => f === aprobadoId),
+  );
+}
+
+export async function encolarDesbloqueados(clienteId: string, aprobadoId: string) {
+  const ciclo = await estadoDelCiclo(clienteId);
+  const listos = ciclo.filter((n) => (n.estado === "disponible" || n.estado === "externo") && quienesSeDesbloquean(ciclo, aprobadoId).includes(n));
+  const iniciadas = [];
+  for (const n of listos) iniciadas.push(await iniciarEntrega(clienteId, n.agente.id, ""));
+  return iniciadas;
+}
+
 export async function decidir(entregaId: string, aprobada: boolean, comentarios: string, quien: string) {
   const d = await db();
   const [e] = await d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId));
