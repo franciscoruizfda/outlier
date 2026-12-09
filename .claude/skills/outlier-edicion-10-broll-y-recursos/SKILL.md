@@ -21,7 +21,9 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
 2. Overlays y transiciones (glitch, light leaks, film burn, wipes): solo en cambios de tramo o para enfatizar; anotá
    el nombre exacto del inventario en `broll[].nota` o en `notas` para Premiere.
 3. `conAudio: false` salvo que el sonido del B-roll sume.
-4. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
+4. Si falta material para ilustrar una idea, no lo rellenes con cualquier cosa: anotá en `notas` el segundo exacto
+   y qué haría falta (por ejemplo "0:12 · falta toma del producto en uso"), para que Ger lo pida al cliente.
+5. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
 
 ## En el plan
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).

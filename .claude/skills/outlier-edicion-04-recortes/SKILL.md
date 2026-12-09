@@ -22,7 +22,13 @@ Una pista principal sin aire muerto, con el ritmo del modo.
    storytelling, anotala).
 3. Tomas repetidas: usá la elegida en el paso 2.
 4. Orden: el del mapa de escenas (el gancho puede venir de más adelante del bruto).
-5. Revisá que la duración total quede cerca de `duracionObjetivo`.
+5. **Clips sacados de un video largo (podcast, entrevista, vivo):** no publiques el fragmento tal cual, armalo.
+   Buscá un problema que se discuta (no "momentos buenos") y armá dos bloques: **problema** (gancho con un problema
+   que el público no sabe que tiene + por qué pasa) y **solución** (la salida + CTA opcional, por ejemplo ver el
+   episodio completo). Reordená para que lo más persuasivo vaya primero, aunque en el original esté al final, y
+   revisá que se entienda sin haber visto el resto. Fuente: guía "Clips virales para podcasts" (Universidad de
+   Edición), que se apoya en los niveles de conciencia de Eugene Schwartz.
+6. Revisá que la duración total quede cerca de `duracionObjetivo`.
 
 ## En el plan
 `segmentos[]` (id, fuente, entrada, salida, nota), `estructura[]`, `duracionObjetivo`.
