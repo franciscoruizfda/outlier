@@ -6,7 +6,7 @@ import { db, schema } from "@/db";
 import { agente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
-import { agregarMaterial, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
+import { agregarMaterial, borrarCliente, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
 import { LinkPortal } from "./link-portal";
@@ -276,6 +276,26 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
           </Tarjeta>
         </Seccion>
       </div>
+
+      <details className="mt-4 rounded-2xl border border-rose-500/20 bg-rose-500/5">
+        <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 text-sm text-rose-300/80 transition hover:text-rose-200">
+          <Trash2 className="size-4" /> Borrar cliente
+        </summary>
+        <form action={borrarCliente} className="space-y-3 border-t border-rose-500/20 px-5 py-4">
+          <input type="hidden" name="clienteId" value={id} />
+          <p className="text-sm text-suave">
+            Se borran el cliente, su material y todas sus entregas, y su link deja de funcionar.{" "}
+            <b className="text-rose-200">No se puede deshacer.</b> Para confirmar, escribí{" "}
+            <b className="text-texto">{cliente.nombre}</b>.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <input name="confirmacion" required autoComplete="off" placeholder={cliente.nombre} className={`${campo} max-w-sm`} />
+            <Boton type="submit" variante="peligro">
+              <Trash2 className="size-4" /> Borrar para siempre
+            </Boton>
+          </div>
+        </form>
+      </details>
     </div>
   );
 }

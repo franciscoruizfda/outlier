@@ -175,3 +175,18 @@ export async function cambiarFoco(fd: FormData) {
   revalidatePath(`/clientes/${clienteId}`);
   redirect(`/clientes/${clienteId}`);
 }
+
+/** Borra el cliente con su material y sus entregas (en cascada). Pide escribir el nombre para confirmar. */
+export async function borrarCliente(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const d = await db();
+  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  if (!cliente) redirect("/");
+  if (texto(fd, "confirmacion") !== cliente.nombre.trim()) {
+    redirect(`/clientes/${clienteId}?error=${encodeURIComponent("Para borrar el cliente escribí su nombre exacto.")}`);
+  }
+  await d.delete(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  revalidatePath("/");
+  redirect("/");
+}
