@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { claveEquipo, COOKIE_SESION, EQUIPO, leerSesion } from "@/core/sesion";
 import { eq } from "drizzle-orm";
-import { ArrowLeft, Bot, Check, Eye, ClipboardPaste, Clapperboard, Code2, Loader2, MessageSquare, Terminal, Undo2, XCircle } from "lucide-react";
+import { ArrowLeft, Bot, Check, Eye, Zap, ClipboardPaste, Clapperboard, Code2, Loader2, MessageSquare, Terminal, Undo2, XCircle } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente } from "@/agents/registry";
 import { AREAS } from "@/core/types";
 import { decidirEntrega, pegarResultado } from "@/app/acciones";
 import { promptParaCopiar } from "@/engine/prompt";
+import { estadoDelCiclo, quienesSeDesbloquean } from "@/engine/motor";
 import { BotonCopiar } from "./copiar";
 import { Borrador } from "@/app/borrador";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Tarjeta, Valor } from "@/app/ui";
@@ -28,6 +29,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
   const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
   const clave = claveEquipo();
   const miembro = clave ? await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave) : null;
+  const siguientes = e.estado === "pendiente" ? quienesSeDesbloquean(await estadoDelCiclo(id), a.id).map((n) => n.agente.nombre) : [];
   const visibleParaCliente = cliente.modo === "agencia" && (a.area !== "comercial" || a.id === "gestor-cuenta");
 
   return (
@@ -116,6 +118,11 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-orange-200">
             <Check className="size-4" /> Tu revisión
           </div>
+          {siguientes.length > 0 && (
+            <p className="-mt-1 mb-2 flex items-center gap-1.5 text-xs text-sky-300">
+              <Zap className="size-3.5" /> Al aprobar arrancan solos: {siguientes.join(", ")}.
+            </p>
+          )}
           {visibleParaCliente && (
             <p className="-mt-1 mb-3 flex items-center gap-1.5 text-xs text-tenue">
               <Eye className="size-3.5" /> Si la aprobás, el cliente la ve en su vista (sin respaldos ni descartes).
