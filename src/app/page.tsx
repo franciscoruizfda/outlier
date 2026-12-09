@@ -25,8 +25,8 @@ export default async function Inicio() {
 
       {!hayCredenciales() && (
         <Tarjeta className="mb-6 border-amber-300 bg-amber-50 text-sm">
-          Falta la credencial de Claude: agregá <code>ANTHROPIC_API_KEY</code> en <code>.env.local</code> para que los
-          agentes puedan trabajar.
+          Falta conectar Claude para que los agentes trabajen: corré <code>ant auth login</code> en la terminal, o
+          agregá <code>ANTHROPIC_API_KEY</code> en <code>.env.local</code>.
         </Tarjeta>
       )}
 

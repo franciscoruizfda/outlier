@@ -1,15 +1,34 @@
 import type { AgentDef, AreaId } from "@/core/types";
-import { PENDIENTES } from "./catalogo";
+import { EXTERNOS } from "./catalogo";
 import { AGENTES_INTELIGENCIA } from "./inteligencia";
+import { AGENTES_PRODUCCION } from "./produccion";
+import { AGENTES_PUBLICACION_GROWTH } from "./publicacion-growth";
+import { AGENTES_COMERCIAL } from "./comercial";
 
-/** Todos los agentes de Outlier. Los "listo" sobrescriben su entrada del catálogo. */
-const LISTOS: AgentDef[] = [...AGENTES_INTELIGENCIA] as AgentDef[];
+/** Orden en que se muestran (sigue el Figma, Versión 2). */
+const ORDEN = [
+  "prospeccion", "diagnostico", "propuesta", "onboarding", "captacion", "contacto", "retencion", "gestor-cuenta",
+  "audiencia", "competencia", "estadisticas", "tendencias", "estratega",
+  "direccion-creativa", "planificador", "titulos", "guion-horizontal", "guion-vertical",
+  "edicion-horizontal", "edicion-vertical", "reutilizacion", "miniaturas", "rrss", "branding", "copywriter", "control-calidad",
+  "publicador",
+  "medicion", "rendimiento", "experimentacion", "optimizacion", "comunidad",
+];
 
-const porId = new Map<string, AgentDef>();
-for (const a of PENDIENTES) porId.set(a.id, a);
-for (const a of LISTOS) porId.set(a.id, a);
+const TODOS: AgentDef[] = [
+  ...AGENTES_COMERCIAL,
+  ...AGENTES_INTELIGENCIA,
+  ...AGENTES_PRODUCCION,
+  ...AGENTES_PUBLICACION_GROWTH,
+  ...EXTERNOS,
+] as AgentDef[];
 
-export const AGENTES: AgentDef[] = [...porId.values()];
+const porId = new Map(TODOS.map((a) => [a.id, a]));
+
+export const AGENTES: AgentDef[] = [
+  ...ORDEN.filter((id) => porId.has(id)).map((id) => porId.get(id)!),
+  ...TODOS.filter((a) => !ORDEN.includes(a.id)),
+];
 
 export function agente(id: string): AgentDef {
   const a = porId.get(id);

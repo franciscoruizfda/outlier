@@ -10,9 +10,16 @@ La lista de agentes sale del Figma de Mortal (bloque "Agentes · Versión 2").
 
 ```bash
 npm install
-cp .env.example .env.local   # completar ANTHROPIC_API_KEY
+ant auth login               # o poner ANTHROPIC_API_KEY en .env.local
 npm run dev                  # http://localhost:3000
 ```
+
+Los agentes usan Claude por la API de Anthropic, que se paga por uso desde la consola
+(platform.claude.com), aparte de la suscripción de claude.ai. `ant auth login` abre el navegador
+y deja la sesión guardada; la app la toma sola, sin copiar claves.
+
+> Si Claude Code te avisa que su `/login` está por vencer o venció, corré `/login` antes de seguir:
+> si no, Claude Code puede pasarse a esta sesión de la consola sin preguntar y cobrarle la conversación.
 
 Sin `DATABASE_URL` usa PGlite (Postgres embebido) en `./.data`, así no hace falta instalar nada.
 Para producción se apunta `DATABASE_URL` a Supabase; las migraciones (`./drizzle`) se aplican solas.
@@ -61,13 +68,19 @@ Autenticación: `Authorization: Bearer $EDICION_TOKEN`.
 
 ## Estado
 
-| Área | Agentes | Razonamiento |
-|---|---|---|
-| Inteligencia y estrategia | Audiencia, Competencia, Estadísticas, Tendencias, Estratega | Listo |
-| Producción creativa | 13 (2 de Edición externos) | Por escribir |
-| Publicación | Publicador | Por escribir |
-| Growth y analítica | 5 | Por escribir |
-| Comercial y clientes | 8 | Por escribir |
+Los 32 agentes del Figma están definidos. 30 tienen su razonamiento escrito; los 2 de Edición son externos.
 
-Pendiente también: login (hoy cualquiera con acceso a la app puede aprobar) y conexión directa con
-las APIs de YouTube / Instagram / TikTok (hoy las estadísticas se pegan como material).
+| Área | Agentes | Archivo |
+|---|---|---|
+| Comercial y clientes | Prospección, Diagnóstico, Propuestas, Onboarding (solo agencia); Captación, Contacto, Retención (los dos modos); Gestor de cuenta (solo agencia) | `src/agents/comercial/` |
+| Inteligencia y estrategia | Audiencia, Competencia, Estadísticas, Tendencias, Estratega | `src/agents/inteligencia/` |
+| Producción creativa | Dirección creativa, Planificador, Títulos, Guion horizontal y vertical, Reutilización, Miniaturas, RRSS, Branding, Copywriter, Control de calidad | `src/agents/produccion/` |
+| Publicación y Growth | Publicador, Medición, Rendimiento, Experimentación, Optimización, Comunidad | `src/agents/publicacion-growth/` |
+| Edición | Horizontal y vertical (externos) | `src/agents/edicion/contrato.ts` |
+
+Pendiente:
+- Probar cada agente con casos reales y ajustar prompts (hace falta `ANTHROPIC_API_KEY`).
+- Login (hoy cualquiera con acceso a la app puede aprobar).
+- Que Dirección creativa revise el trabajo de cada subárea antes de que llegue a Ger o Fran (hoy la revisión humana es directa).
+- Trabajar por pieza (hoy cada agente entrega un lote por período).
+- Conexión directa con las APIs de YouTube / Instagram / TikTok (hoy las estadísticas se pegan como material).

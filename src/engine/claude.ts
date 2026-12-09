@@ -1,4 +1,7 @@
 import "server-only";
+import { existsSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { AgentDef } from "@/core/types";
@@ -12,8 +15,14 @@ function anthropic() {
   return cliente;
 }
 
+/**
+ * Credenciales de Claude: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN o la sesión de `ant auth login`
+ * (perfil guardado en ~/.config/anthropic). El SDK las encuentra solo, en ese orden.
+ */
 export function hayCredenciales() {
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.ANTHROPIC_PROFILE) return true;
+  const base = process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), ".config");
+  return existsSync(path.join(base, "anthropic"));
 }
 
 export interface ResultadoClaude {
@@ -30,7 +39,7 @@ export interface ResultadoClaude {
 export async function correrConClaude(def: AgentDef, entrada: unknown): Promise<ResultadoClaude> {
   if (!def.salida || !def.instrucciones) throw new Error(`El agente ${def.id} todavía no tiene razonamiento escrito.`);
 
-  if (!hayCredenciales()) throw new Error("Falta configurar ANTHROPIC_API_KEY en .env.local para que los agentes trabajen.");
+  if (!hayCredenciales()) throw new Error("Falta conectar Claude: corré `ant auth login` o poné ANTHROPIC_API_KEY en .env.local.");
 
   const modelo = def.modelo ?? MODELO_POR_DEFECTO;
   const messages: Anthropic.Beta.BetaMessageParam[] = [
