@@ -1,0 +1,383 @@
+/**
+ * PUENTE DE EDICIÓN DE OUTLIER: servidor MCP local.
+ *
+ * Corre en la PC de edición. Claude Code (con la suscripción, sin API aparte) lo usa a
+ * través de las skills de .claude/skills/outlier-edicion-*: toma trabajos de la cola de
+ * Outlier, analiza el material, guarda el plan, renderiza el borrador, arma el XML para
+ * Premiere y entrega. También maneja la memoria de edición.
+ */
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { config, correrOFallar } from "./config.ts";
+import { analizarArchivo, extraerFotogramas, resumenParaAgente, type AnalisisArchivo } from "./analisis.ts";
+import { PlanEdicion, revisarPlan, duracionTotal } from "./plan.ts";
+import { palabrasEnLinea, generarAss, generarSrt } from "./subtitulos.ts";
+import { argumentosBorrador } from "./render.ts";
+import { generarXmlPremiere } from "./premiere-xml.ts";
+import * as memoria from "./memoria.ts";
+import * as outlier from "./outlier.ts";
+
+const aqui = path.dirname(fileURLToPath(import.meta.url));
+const servidor = new McpServer({ name: "outlier-edicion", version: "0.1.0" });
+
+const texto = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+const json = (v: unknown) => texto(JSON.stringify(v, null, 2));
+const error = (e: unknown) => ({ isError: true, ...texto(e instanceof Error ? e.message : String(e)) });
+
+function carpetaTrabajo(trabajo: string): string {
+  const limpio = trabajo.replace(/[^\w.-]/g, "_");
+  return path.join(config.trabajosDir, limpio);
+}
+
+async function leerJson<T>(archivo: string): Promise<T> {
+  return JSON.parse(await fs.readFile(archivo, "utf8")) as T;
+}
+
+// ---------- Cola de Outlier ----------
+
+servidor.registerTool(
+  "trabajos_pendientes",
+  {
+    description:
+      "Trae los trabajos de edición que esperan en Outlier (aprobados y enviados a edición). Guarda cada uno en su carpeta de trabajo y devuelve un resumen.",
+    inputSchema: { formato: z.enum(["vertical", "horizontal"]).optional() },
+  },
+  async ({ formato }) => {
+    try {
+      const trabajos = await outlier.trabajosPendientes(formato);
+      for (const t of trabajos) {
+        const dir = carpetaTrabajo(`${t.entregaId}-v${t.version}`);
+        await fs.mkdir(dir, { recursive: true });
+        await fs.writeFile(path.join(dir, "trabajo.json"), JSON.stringify(t, null, 2), "utf8");
+      }
+      return json(
+        trabajos.map((t) => ({
+          trabajo: `${t.entregaId}-v${t.version}`,
+          entregaId: t.entregaId,
+          formato: t.entrada.formato,
+          cliente: t.entrada.cliente.nombre,
+          creadaEn: t.creadaEn,
+          devuelta: Boolean(t.entrada.versionDevuelta),
+        })),
+      );
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "trabajo_ver",
+  {
+    description: "Muestra la entrada completa de un trabajo (guion, brief, ficha, materiales, indicaciones y, si fue devuelto, los comentarios).",
+    inputSchema: { trabajo: z.string().describe("Nombre de la carpeta de trabajo, por ejemplo <entregaId>-v1") },
+  },
+  async ({ trabajo }) => {
+    try {
+      return texto(await fs.readFile(path.join(carpetaTrabajo(trabajo), "trabajo.json"), "utf8"));
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+// ---------- Análisis ----------
+
+servidor.registerTool(
+  "analizar_material",
+  {
+    description:
+      "Analiza archivos de video o audio con FFmpeg y Whisper: duración, formato, cambios de plano, silencios, sonoridad, transcripción palabra por palabra y muletillas. Guarda el análisis en la carpeta del trabajo y devuelve un resumen con la transcripción con tiempos.",
+    inputSchema: {
+      trabajo: z.string().describe("Carpeta de trabajo (un trabajo de Outlier o un nombre libre para pruebas)."),
+      archivos: z.array(z.string()).min(1).describe("Rutas absolutas en la PC."),
+      transcribir: z.boolean().default(true).describe("false para B-roll o música (más rápido)."),
+    },
+  },
+  async ({ trabajo, archivos, transcribir }) => {
+    try {
+      const dir = carpetaTrabajo(trabajo);
+      await fs.mkdir(dir, { recursive: true });
+      const ruta = path.join(dir, "analisis.json");
+      let previo: Record<string, AnalisisArchivo> = {};
+      try {
+        previo = await leerJson(ruta);
+      } catch {
+        /* primer análisis */
+      }
+      const resumenes: string[] = [];
+      for (const a of archivos) {
+        const analisis = await analizarArchivo(a, dir, { transcribir });
+        previo[a] = analisis;
+        resumenes.push(resumenParaAgente(analisis));
+      }
+      await fs.writeFile(ruta, JSON.stringify(previo, null, 2), "utf8");
+      return texto(resumenes.join("\n\n---\n\n"));
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "ver_fotogramas",
+  {
+    description: "Devuelve fotogramas de un video en los segundos pedidos (máximo 12 por llamada), para mirar tomas, encuadres y B-roll.",
+    inputSchema: {
+      archivo: z.string(),
+      segundos: z.array(z.number().min(0)).min(1).max(12),
+      ancho: z.number().int().min(160).max(960).default(480),
+    },
+  },
+  async ({ archivo, segundos, ancho }) => {
+    try {
+      const rutas = await extraerFotogramas(archivo, segundos, path.join(config.trabajosDir, "_fotogramas"), ancho);
+      const content = [];
+      for (let i = 0; i < rutas.length; i++) {
+        content.push({ type: "text" as const, text: `${archivo} @ ${segundos[i]} s` });
+        content.push({ type: "image" as const, data: (await fs.readFile(rutas[i])).toString("base64"), mimeType: "image/jpeg" });
+      }
+      return { content };
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+// ---------- Plan y render ----------
+
+servidor.registerTool(
+  "guardar_plan",
+  {
+    description:
+      "Valida y guarda el plan de edición del trabajo (esquema PlanEdicion, ver .claude/skills/outlier-edicion-vertical/plan.md). Devuelve los problemas encontrados; si hay, corregí y volvé a guardar.",
+    inputSchema: { trabajo: z.string(), plan: z.unknown().describe("El plan de edición en JSON.") },
+  },
+  async ({ trabajo, plan }) => {
+    try {
+      const r = PlanEdicion.safeParse(typeof plan === "string" ? JSON.parse(plan) : plan);
+      if (!r.success) return error(`El plan no cumple el esquema:\n${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n")}`);
+      const problemas = revisarPlan(r.data);
+      const dir = carpetaTrabajo(trabajo);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, "plan.json"), JSON.stringify(r.data, null, 2), "utf8");
+      return json({ guardado: path.join(dir, "plan.json"), duracion: duracionTotal(r.data), problemas });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "renderizar_borrador",
+  {
+    description:
+      "Con el plan y el análisis del trabajo, genera: subtítulos (.ass y .srt), el XML de la secuencia para importar en Premiere y un borrador .mp4 renderizado con FFmpeg. Todos los archivos del plan tienen que estar analizados antes.",
+    inputSchema: {
+      trabajo: z.string(),
+      renderizar: z.boolean().default(true).describe("false para generar solo subtítulos y XML."),
+      gpu: z.boolean().default(true).describe("Usar la placa NVIDIA (h264_nvenc) para exportar."),
+    },
+  },
+  async ({ trabajo, renderizar, gpu }) => {
+    try {
+      const dir = carpetaTrabajo(trabajo);
+      const plan = PlanEdicion.parse(await leerJson(path.join(dir, "plan.json")));
+      const analisis = await leerJson<Record<string, AnalisisArchivo>>(path.join(dir, "analisis.json"));
+      const usados = [...plan.segmentos.map((s) => s.fuente), ...plan.broll.map((b) => b.fuente), ...plan.musica.flatMap((m) => (m.archivo ? [m.archivo] : [])), ...plan.sfx.flatMap((s) => (s.archivo ? [s.archivo] : []))];
+      const faltan = [...new Set(usados)].filter((a) => !analisis[a]);
+      if (faltan.length) return error(`Primero analizá estos archivos (con transcribir=false si no tienen voz):\n${faltan.join("\n")}`);
+      const sondeos = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.sondeo]));
+      const transcripciones = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.transcripcion]));
+      const palabras = palabrasEnLinea(plan, transcripciones);
+      await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras), "utf8");
+      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas), "utf8");
+      const xml = path.join(dir, "secuencia-premiere.xml");
+      await fs.writeFile(xml, generarXmlPremiere(plan, sondeos, `Outlier ${trabajo}`), "utf8");
+      const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan) };
+      if (renderizar) {
+        const args = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4", codecVideo: gpu ? "h264_nvenc" : "libx264" });
+        try {
+          await correrOFallar(config.ffmpeg, args, { cwd: dir });
+        } catch (e) {
+          if (!gpu) throw e;
+          await correrOFallar(config.ffmpeg, argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4" }), { cwd: dir });
+        }
+        salida.borrador = path.join(dir, "borrador.mp4");
+      }
+      return json(salida);
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+// ---------- Entrega ----------
+
+servidor.registerTool(
+  "entregar",
+  {
+    description:
+      "Entrega el trabajo en Outlier: queda pendiente de aprobación. Toma las decisiones del plan guardado. Solo usarlo cuando el crítico aprobó y Ger dio el visto bueno.",
+    inputSchema: {
+      trabajo: z.string(),
+      entregaId: z.string(),
+      videoUrl: z.string().url().describe("Link al video exportado (Drive compartido o file:///...)."),
+      proyectoUrl: z.string().url().optional(),
+      notasDeEdicion: z.string(),
+      marcas: z.array(z.object({ segundo: z.number(), etiqueta: z.string() })).default([]),
+    },
+  },
+  async ({ trabajo, entregaId, videoUrl, proyectoUrl, notasDeEdicion, marcas }) => {
+    try {
+      const plan = PlanEdicion.parse(await leerJson(path.join(carpetaTrabajo(trabajo), "plan.json")));
+      const r = await outlier.entregar(entregaId, {
+        videoUrl,
+        proyectoUrl,
+        duracionSegundos: duracionTotal(plan),
+        notasDeEdicion,
+        decisiones: plan.decisiones,
+        marcas,
+        musica: plan.musica.map((m) => ({ tema: m.link ? `${m.tema} (${m.link})` : m.tema, licencia: m.licencia })),
+      });
+      return json(r);
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "reportar_error",
+  {
+    description: "Avisa a Outlier que el trabajo no se puede editar (falta material, archivo roto, etc.), con el motivo.",
+    inputSchema: { entregaId: z.string(), motivo: z.string() },
+  },
+  async ({ entregaId, motivo }) => {
+    try {
+      return json(await outlier.reportarError(entregaId, motivo));
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+// ---------- Memoria ----------
+
+async function plantillas(): Promise<Record<string, string>> {
+  const dir = path.join(aqui, "..", "plantillas");
+  const out: Record<string, string> = {};
+  const recorrer = async (d: string) => {
+    for (const e of await fs.readdir(d, { withFileTypes: true })) {
+      const abs = path.join(d, e.name);
+      if (e.isDirectory()) await recorrer(abs);
+      else out[path.relative(dir, abs).split(path.sep).join("/")] = await fs.readFile(abs, "utf8");
+    }
+  };
+  await recorrer(dir);
+  return out;
+}
+
+servidor.registerTool(
+  "memoria_preparar",
+  { description: "Crea la carpeta de la memoria de edición con su estructura y las plantillas base (no pisa lo que ya existe).", inputSchema: {} },
+  async () => {
+    try {
+      const creadas = await memoria.preparar(config.memoriaDir, await plantillas());
+      return json({ memoria: config.memoriaDir, carpetas: memoria.CARPETAS, plantillasCreadas: creadas });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "memoria_listar",
+  {
+    description: "Lista archivos de la memoria (rutas relativas). Usar 'entrada' para ver la bandeja de lo que Ger dejó para procesar.",
+    inputSchema: { carpeta: z.string().default("."), recursivo: z.boolean().default(false) },
+  },
+  async ({ carpeta, recursivo }) => {
+    try {
+      return json({ raiz: config.memoriaDir, entradas: await memoria.listar(carpeta, config.memoriaDir, recursivo) });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "memoria_leer",
+  { description: "Lee una nota .md de la memoria.", inputSchema: { ruta: z.string() } },
+  async ({ ruta }) => {
+    try {
+      return texto(await memoria.leer(ruta));
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "memoria_guardar",
+  {
+    description:
+      "Guarda una nota .md en la memoria (ficha de referencia, resumen de formación, lección, inventario). Lo nuevo va con 'estado: propuesta' en el encabezado hasta que Ger lo apruebe.",
+    inputSchema: { ruta: z.string(), contenido: z.string(), pisar: z.boolean().default(false) },
+  },
+  async ({ ruta, contenido, pisar }) => {
+    try {
+      return json({ guardado: await memoria.guardar(ruta, contenido, config.memoriaDir, pisar) });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "memoria_mover",
+  {
+    description: "Mueve un archivo dentro de la memoria (por ejemplo, un video de la bandeja 'entrada' a 'referencias/vertical' una vez procesado).",
+    inputSchema: { de: z.string(), a: z.string() },
+  },
+  async ({ de, a }) => {
+    try {
+      return json({ movido: await memoria.mover(de, a) });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "memoria_buscar",
+  { description: "Busca un texto en todas las notas de la memoria.", inputSchema: { texto: z.string().min(2), carpeta: z.string().default(".") } },
+  async ({ texto: t, carpeta }) => {
+    try {
+      return json(await memoria.buscar(t, carpeta));
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "memoria_contexto",
+  {
+    description: "Devuelve el criterio del formato y todas las lecciones aprobadas (generales, del formato y del cliente). Leerlo antes de planificar cada pieza.",
+    inputSchema: { formato: z.enum(["vertical", "horizontal"]), cliente: z.string().optional() },
+  },
+  async ({ formato, cliente }) => {
+    try {
+      return texto((await memoria.contextoAprobado(formato, cliente)) || "La memoria está vacía. Corré memoria_preparar.");
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+await servidor.connect(new StdioServerTransport());

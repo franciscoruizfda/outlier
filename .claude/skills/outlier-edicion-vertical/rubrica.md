@@ -1,0 +1,24 @@
+# Rúbrica de edición vertical
+
+Puntaje de 1 a 5 por criterio. El crítico la usa antes de mostrar; Ger la usa al aprobar.
+Se aprueba con todos los criterios en 4 o más. Ger puede cambiar los criterios en
+`criterio/vertical.md` de la memoria; si hay diferencias, manda la memoria.
+
+| Criterio | 5 | 3 | 1 |
+| --- | --- | --- | --- |
+| Gancho (0 a 2 s) | Imagen + frase + texto que obligan a quedarse | Se entiende pero no genera tensión | Saludo, logo o silencio al inicio |
+| Claridad del mensaje | Una idea, se entiende sin sonido | Se entiende con esfuerzo | Confuso o con varias ideas |
+| Ritmo | Sin aire muerto, cambios acordes al modo | Algún bache o exceso de cortes | Silencios, muletillas o monotonía |
+| Imagen y reencuadre | Sujeto bien ubicado, cortes que no saltan | Algún encuadre flojo | Cabezas cortadas o sujeto fuera de cuadro |
+| Subtítulos y textos | Legibles, en zona segura, resaltan lo clave | Legibles pero planos o tapan algo | Ilegibles, tapados por la interfaz o con errores |
+| B-roll y recursos | Ilustran lo que se dice, suman | Correctos pero genéricos | Distraen o no tienen que ver |
+| Sonido | Voz limpia y adelante, música y SFX acompañan, -14 LUFS | Algún desbalance | Voz tapada, picos o música sin licencia |
+| CTA y objetivo | CTA claro alineado al foco del cliente | CTA débil | Sin CTA o contradice el foco |
+| Marca del cliente | Tono, colores y estilo de la ficha | Neutro | Va contra la marca |
+
+Formato del informe del crítico:
+
+```
+Gancho 4 · Claridad 5 · Ritmo 3 · Imagen 4 · Subtítulos 4 · B-roll 4 · Sonido 4 · CTA 5 · Marca 4
+Corregir: ritmo, bache de 1,2 s en 0:14 (silencio entre s4 y s5).
+```

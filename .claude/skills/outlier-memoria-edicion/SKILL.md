@@ -1,0 +1,76 @@
+---
+name: outlier-memoria-edicion
+description: Memoria de los agentes de edición de Outlier. Usar cuando Ger quiera enseñarle algo al agente de edición, procesar la bandeja de edición, cargar referencias, videos de formación, presets o MOGRTs, aprobar o revisar lecciones, o guardar lo aprendido de una corrección.
+---
+
+# Memoria de edición de Outlier
+
+Mantenés lo que saben los agentes de edición. Vive en una carpeta de la PC de Ger (ver `LEEME.md` dentro) y la
+manejás con las herramientas `memoria_*` del servidor `outlier-edicion`. Si no existe, corré `memoria_preparar`.
+
+## Principios
+- **Lo que dice Ger es la fuente principal.** No inventes reglas: todo lo que guardes sale de un video, una
+  referencia, una corrección o algo que Ger dijo, y lo citás.
+- **Todo lo nuevo entra como `estado: propuesta`.** Solo Ger lo pasa a `aprobada`. Mostrale lo propuesto en una
+  lista corta para que apruebe, corrija o descarte.
+- **Corto y accionable.** Una lección es una regla que el editor puede aplicar: cuándo, qué hacer y por qué.
+- **Nada de material con derechos dudosos en la memoria compartida:** las referencias de terceros se guardan como
+  ficha (link + análisis), no como copia para usar en clientes.
+
+## Procesar la bandeja (`entrada/`)
+`memoria_listar` con `carpeta: "entrada"`. Para cada archivo:
+
+### Video de referencia (cómo queremos que quede)
+1. `analizar_material` (trabajo `memoria`) con transcripción y `ver_fotogramas` en los cambios de plano
+   (hasta 12 por llamada; en videos largos, muestreá).
+2. Desarmalo: gancho (qué pasa en 0 a 2 s), estructura por tramos con tiempos, duración media de plano, cada
+   cuánto cambia algo en pantalla, estilo de subtítulos y textos, uso de B-roll, zooms, música y SFX, CTA.
+3. Preguntale a Ger lo que no se ve: por qué le gusta, de qué cuenta es, números (vistas, retención) si los tiene.
+4. Guardá la ficha en `referencias/vertical/<slug>.md` (o horizontal) con este encabezado:
+   ```
+   ---
+   estado: propuesta
+   formato: vertical
+   modo: venta | storytelling | correcta
+   nicho: ...
+   cuenta: ...
+   link: ...
+   numeros: ...
+   ---
+   ```
+5. `memoria_mover` el video a `referencias/vertical/videos/`.
+
+### Video o documento de formación (Ger explicando cómo edita)
+1. Transcribilo con `analizar_material`; mirá fotogramas donde muestra la pantalla de Premiere.
+2. Extraé reglas concretas, atajos, flujos, presets que nombra. Una nota en `formacion/<slug>.md` con el resumen
+   y, aparte, cada regla como lección propuesta en `lecciones/vertical|horizontal|general/<slug>.md`.
+3. Si contradice el criterio, señalalo y preguntá cuál vale.
+
+### Presets, MOGRTs, plugins, LUTs
+Anotalos en `recursos/inventario.md` (nombre exacto, para qué sirve, campos editables, ruta) y mové los archivos
+a `recursos/`. Los MOGRTs los usa el agente por su nombre exacto.
+
+## Aprender de una corrección
+Cuando Ger cambia una edición, preguntá qué cambió y por qué (o compará el plan con lo que cuenta). Proponé de 1 a
+3 lecciones en `lecciones/<formato>/` o, si es propio de un cliente, en `lecciones/clientes/<cliente>/`:
+
+```
+---
+estado: propuesta
+formato: vertical
+cliente: (si aplica)
+origen: corrección de Ger en <trabajo>, <fecha>
+---
+# <regla en una línea>
+Cuándo: ...
+Qué hacer: ...
+Por qué: ...
+```
+
+## Aprobar
+Cuando Ger aprueba, leé el archivo, cambiá `estado: propuesta` por `estado: aprobada` y guardalo con `pisar: true`.
+Si descarta, `estado: descartada` (no se borra: sirve para no volver a proponerla).
+
+## Revisar el criterio
+Cada tanto (o si Ger lo pide), juntá las lecciones aprobadas que se repiten y proponé sumarlas a
+`criterio/vertical.md`. Mostrale el cambio antes de guardarlo.

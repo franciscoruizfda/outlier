@@ -1,0 +1,140 @@
+/**
+ * SUBTÍTULOS Y TEXTOS EN PANTALLA (formato ASS, el que entiende FFmpeg/libass).
+ * Lleva la transcripción del archivo fuente a la línea de tiempo del plan y arma bloques
+ * cortos de palabras, como se usan en vertical.
+ */
+import type { Palabra, FraseTranscripta } from "./analisis.ts";
+import { lineaDeTiempo, type PlanEdicion } from "./plan.ts";
+
+export interface PalabraEnLinea extends Palabra {
+  segmentoId: string;
+}
+
+/** Pasa las palabras de cada fuente a tiempos de la línea de tiempo según los segmentos. */
+export function palabrasEnLinea(
+  plan: Pick<PlanEdicion, "segmentos">,
+  transcripciones: Record<string, FraseTranscripta[]>,
+): PalabraEnLinea[] {
+  const out: PalabraEnLinea[] = [];
+  for (const { segmento, inicio } of lineaDeTiempo(plan)) {
+    const frases = transcripciones[segmento.fuente] ?? [];
+    for (const f of frases) {
+      for (const p of f.palabras) {
+        const medio = (p.inicio + p.fin) / 2;
+        if (medio < segmento.entrada || medio > segmento.salida) continue;
+        out.push({
+          palabra: p.palabra,
+          inicio: Math.max(inicio, p.inicio - segmento.entrada + inicio),
+          fin: Math.min(inicio + (segmento.salida - segmento.entrada), p.fin - segmento.entrada + inicio),
+          segmentoId: segmento.id,
+        });
+      }
+    }
+  }
+  return out.sort((a, b) => a.inicio - b.inicio);
+}
+
+export interface Bloque {
+  inicio: number;
+  fin: number;
+  palabras: string[];
+}
+
+/** Agrupa palabras en bloques de N, cortando también en pausas y fines de frase. */
+export function agruparEnBloques(palabras: Palabra[], porBloque: number): Bloque[] {
+  const bloques: Bloque[] = [];
+  let actual: Palabra[] = [];
+  const cerrar = () => {
+    if (!actual.length) return;
+    bloques.push({ inicio: actual[0].inicio, fin: actual[actual.length - 1].fin, palabras: actual.map((p) => p.palabra) });
+    actual = [];
+  };
+  palabras.forEach((p, i) => {
+    const anterior = palabras[i - 1];
+    if (anterior && p.inicio - anterior.fin > 0.6) cerrar();
+    actual.push(p);
+    if (actual.length >= porBloque || /[.!?…]$/.test(p.palabra)) cerrar();
+  });
+  cerrar();
+  // Que un bloque no se pise con el siguiente.
+  for (let i = 0; i < bloques.length - 1; i++) bloques[i].fin = Math.min(bloques[i].fin, bloques[i + 1].inicio);
+  return bloques;
+}
+
+export function tiempoAss(seg: number): string {
+  const cs = Math.max(0, Math.round(seg * 100));
+  const h = Math.floor(cs / 360000);
+  const m = Math.floor((cs % 360000) / 6000);
+  const s = Math.floor((cs % 6000) / 100);
+  const c = cs % 100;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(c).padStart(2, "0")}`;
+}
+
+function escaparAss(t: string): string {
+  return t.replace(/\\/g, "\\\\").replace(/[{}]/g, "").replace(/\r?\n/g, "\\N");
+}
+
+function limpia(p: string): string {
+  return p.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\wñ]/g, "");
+}
+
+/** Arma el archivo .ass completo: subtítulos de la voz + textos del plan. */
+export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
+  const { ancho, alto } = plan.resolucion;
+  const vertical = alto > ancho;
+  const base = Math.round(alto * (vertical ? 0.045 : 0.06));
+  const margenSub = Math.round(alto * (vertical ? 0.3 : 0.08));
+  // Colores ASS: &HAABBGGRR
+  const estilos = [
+    `Style: Sub,Arial Black,${base},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 9)},2,2,60,60,${margenSub},1`,
+    `Style: gancho,Arial Black,${Math.round(base * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,60,60,${Math.round(alto * 0.12)},1`,
+    `Style: enfasis,Arial Black,${Math.round(base * 1.4)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,5,60,60,0,1`,
+    `Style: cta,Arial Black,${Math.round(base * 1.1)},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(base / 4)},0,2,60,60,${Math.round(alto * 0.18)},1`,
+    `Style: titulo,Arial Black,${Math.round(base * 1.2)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},2,8,60,60,${Math.round(alto * 0.08)},1`,
+    `Style: dato,Arial Black,${Math.round(base * 1.6)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,60,60,${Math.round(alto * 0.2)},1`,
+  ];
+  const resaltar = new Set(plan.subtitulos.resaltar.map(limpia));
+  const eventos: string[] = [];
+  if (plan.subtitulos.activar) {
+    for (const b of agruparEnBloques(palabras, plan.subtitulos.palabrasPorBloque)) {
+      const texto = b.palabras
+        .map((p) => {
+          const t = escaparAss(plan.subtitulos.mayusculas ? p.toUpperCase() : p);
+          return resaltar.has(limpia(p)) ? `{\\c&H0000E5FF&}${t}{\\c&H00FFFFFF&}` : t;
+        })
+        .join(" ");
+      eventos.push(`Dialogue: 0,${tiempoAss(b.inicio)},${tiempoAss(b.fin)},Sub,,0,0,0,,{\\fscx90\\fscy90\\t(0,80,\\fscx100\\fscy100)}${texto}`);
+    }
+  }
+  for (const t of plan.textos) {
+    eventos.push(`Dialogue: 1,${tiempoAss(t.desde)},${tiempoAss(t.hasta)},${t.estilo},,0,0,0,,{\\fad(80,80)}${escaparAss(t.texto)}`);
+  }
+  return [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    `PlayResX: ${ancho}`,
+    `PlayResY: ${alto}`,
+    "WrapStyle: 0",
+    "ScaledBorderAndShadow: yes",
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    ...estilos,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ...eventos,
+    "",
+  ].join("\n");
+}
+
+/** Subtítulos en SRT, para importarlos en Premiere como pista de subtítulos. */
+export function generarSrt(palabras: Palabra[], porBloque: number, mayusculas: boolean): string {
+  const t = (s: number) => tiempoAss(s).replace(/^(\d):/, "0$1:").replace(".", ",") + "0";
+  return agruparEnBloques(palabras, porBloque)
+    .map((b, i) => {
+      const texto = b.palabras.join(" ");
+      return `${i + 1}\n${t(b.inicio)} --> ${t(b.fin)}\n${mayusculas ? texto.toUpperCase() : texto}\n`;
+    })
+    .join("\n");
+}

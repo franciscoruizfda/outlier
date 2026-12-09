@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "outlier-edicion": {
+      "command": "node",
+      "args": ["bridge/node_modules/tsx/dist/cli.mjs", "bridge/src/servidor.ts"]
+    }
+  }
+}

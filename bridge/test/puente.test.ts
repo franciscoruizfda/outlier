@@ -1,0 +1,170 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { correrOFallar } from "../src/config.ts";
+import { analizarArchivo, leerSilencios, leerTranscripcion, encontrarMuletillas, type FraseTranscripta } from "../src/analisis.ts";
+import { PlanEdicion, lineaDeTiempo, revisarPlan, duracionTotal } from "../src/plan.ts";
+import { palabrasEnLinea, agruparEnBloques, generarAss, generarSrt, tiempoAss } from "../src/subtitulos.ts";
+import { argumentosBorrador, filtroEncuadre } from "../src/render.ts";
+import { generarXmlPremiere, pathUrl } from "../src/premiere-xml.ts";
+import * as memoria from "../src/memoria.ts";
+import { problemasDeRespaldo } from "../src/contrato.ts";
+
+const decision = {
+  decision: "Abrir con la objeción más fuerte",
+  porQue: "Frena el scroll en el público de ventas",
+  respaldo: [{ nivel: 2 as const, fuente: "Cuenta X del nicho", datos: "3 de 5 reels top abren así, 2,1x vistas", adaptacion: "", probarConExperimento: false }],
+};
+
+function planBase(fuente: string, broll: string) {
+  return PlanEdicion.parse({
+    formato: "vertical",
+    modo: "venta",
+    duracionObjetivo: 4,
+    gancho: { descripcion: "Pregunta directa", primerosDosSegundos: "Primer plano + texto" },
+    estructura: [
+      { nombre: "gancho", desde: 0, hasta: 1.5, objetivo: "frenar" },
+      { nombre: "cta", desde: 1.5, hasta: 4, objetivo: "vender" },
+    ],
+    segmentos: [
+      { id: "s1", fuente, entrada: 0.5, salida: 2, reencuadre: { centroX: 0.4, centroY: 0.5, zoom: 1.1 } },
+      { id: "s2", fuente, entrada: 3, salida: 5.5 },
+    ],
+    broll: [{ fuente: broll, entrada: 0, salida: 1, enLinea: 2 }],
+    textos: [{ texto: "¿Seguís perdiendo ventas?", desde: 0, hasta: 1.5, estilo: "gancho" }],
+    subtitulos: { activar: true, palabrasPorBloque: 2, resaltar: ["ventas"], mayusculas: true },
+    zooms: [{ enLinea: 1, duracion: 0.5, escala: 1.2 }],
+    decisiones: [decision],
+  });
+}
+
+const transcripcion: FraseTranscripta[] = [
+  {
+    inicio: 0.5,
+    fin: 2,
+    texto: "Eh hola cómo va",
+    palabras: [
+      { palabra: "Eh", inicio: 0.2, fin: 0.4 },
+      { palabra: "hola", inicio: 0.6, fin: 0.9 },
+      { palabra: "cómo", inicio: 1.0, fin: 1.3 },
+      { palabra: "va.", inicio: 1.4, fin: 1.8 },
+    ],
+  },
+  {
+    inicio: 3,
+    fin: 5.5,
+    texto: "más ventas ya",
+    palabras: [
+      { palabra: "más", inicio: 3.2, fin: 3.5 },
+      { palabra: "ventas", inicio: 3.6, fin: 4.0 },
+      { palabra: "ya", inicio: 4.2, fin: 4.5 },
+    ],
+  },
+];
+
+test("línea de tiempo, revisión y duración", async () => {
+  const plan = planBase("/a.mp4", "/b.mp4");
+  const linea = lineaDeTiempo(plan);
+  assert.deepEqual(linea.map((l) => [l.inicio, l.fin]), [[0, 1.5], [1.5, 4]]);
+  assert.equal(duracionTotal(plan), 4);
+  assert.deepEqual(revisarPlan(plan), []);
+  const malo = { ...plan, broll: [{ ...plan.broll[0], enLinea: 3.5 }] };
+  assert.match(revisarPlan(malo).join(), /termina después/);
+});
+
+test("subtítulos: palabras pasan a la línea de tiempo y se agrupan", () => {
+  const plan = planBase("/a.mp4", "/b.mp4");
+  const palabras = palabrasEnLinea(plan, { "/a.mp4": transcripcion });
+  // "Eh" queda fuera del segmento (0.2-0.4 < 0.5)
+  assert.deepEqual(palabras.map((p) => p.palabra), ["hola", "cómo", "va.", "más", "ventas", "ya"]);
+  assert.ok(Math.abs(palabras[0].inicio - 0.1) < 1e-9);
+  assert.ok(Math.abs(palabras[3].inicio - 1.7) < 1e-9); // 3.2 - 3 + 1.5
+  const bloques = agruparEnBloques(palabras, 2);
+  assert.deepEqual(bloques.map((b) => b.palabras.join(" ")), ["hola cómo", "va.", "más ventas", "ya"]);
+  const ass = generarAss(plan, palabras);
+  assert.match(ass, /PlayResY: 1920/);
+  assert.match(ass, /\{\\c&H0000E5FF&\}VENTAS/);
+  assert.match(ass, /gancho,,0,0,0,,\{\\fad\(80,80\)\}¿Seguís perdiendo ventas\?/);
+  assert.equal(tiempoAss(3661.5), "1:01:01.50");
+  assert.match(generarSrt(palabras, 2, false), /^1\n00:00:00,100 --> 00:00:00,800\nhola cómo\n/);
+});
+
+test("análisis: lectores de FFmpeg y Whisper", () => {
+  const sil = leerSilencios("[silencedetect] silence_start: 1.5\n[silencedetect] silence_end: 2.25 | silence_duration: 0.75\nsilence_start: 9", 10);
+  assert.deepEqual(sil, [{ inicio: 1.5, fin: 2.25 }, { inicio: 9, fin: 10 }]);
+  const frases = leerTranscripcion({ segments: [{ start: 0, end: 1, text: " Este, hola", words: [{ word: " Este,", start: 0, end: 0.3 }, { word: " hola", start: 0.4, end: 0.8 }] }] });
+  assert.equal(frases[0].texto, "Este, hola");
+  assert.deepEqual(encontrarMuletillas(frases).map((m) => m.palabra), ["Este,"]);
+});
+
+test("encuadre 9:16 desde 16:9", () => {
+  assert.equal(filtroEncuadre({ ancho: 1920, alto: 1080 }, 1080, 1920, 30), "crop=606:1080:657:0,scale=1080:1920,setsar=1,fps=30,format=yuv420p");
+  // Centro a la izquierda: no se sale del cuadro
+  assert.match(filtroEncuadre({ ancho: 1920, alto: 1080 }, 1080, 1920, 30, { centroX: 0 }), /crop=606:1080:0:0/);
+});
+
+test("respaldo: misma regla que la app", () => {
+  assert.deepEqual(problemasDeRespaldo([decision]), []);
+  const sinNumeros = { ...decision, respaldo: [{ ...decision.respaldo[0], nivel: 3 as const, datos: "" }] };
+  assert.equal(problemasDeRespaldo([sinNumeros]).length, 2);
+  assert.equal(problemasDeRespaldo([{ ...decision, respaldo: [] }]).length, 1);
+});
+
+test("XML para Premiere", () => {
+  const plan = planBase("C:\\Clientes\\Acme\\toma 1.mp4", "/b.mp4");
+  const sondeos = {
+    "C:\\Clientes\\Acme\\toma 1.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 29.97, tieneAudio: true },
+    "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false },
+  };
+  const xml = generarXmlPremiere(plan, sondeos, "Prueba & cía");
+  assert.equal(pathUrl("C:\\Clientes\\Acme\\toma 1.mp4"), "file://localhost/C:/Clientes/Acme/toma%201.mp4");
+  assert.match(xml, /<name>Prueba &amp; cía<\/name>/);
+  assert.match(xml, /<start>0<\/start><end>45<\/end><in>15<\/in><out>60<\/out>/);
+  assert.match(xml, /<start>45<\/start><end>120<\/end><in>90<\/in><out>165<\/out>/);
+  assert.equal((xml.match(/<file id="file-1">/g) ?? []).length, 1);
+  assert.match(xml, /Tramo: gancho/);
+  assert.match(xml, /Zoom 1.2x/);
+});
+
+test("memoria: estructura, estados, rutas seguras y contexto aprobado", async () => {
+  const raiz = await fs.mkdtemp(path.join(os.tmpdir(), "memoria-"));
+  await memoria.preparar(raiz, { "criterio/vertical.md": "# Criterio vertical\nGancho en 2 s" });
+  await memoria.guardar("lecciones/vertical/a.md", "---\nestado: aprobada\n---\nCortar antes del cierre", raiz);
+  await memoria.guardar("lecciones/vertical/b.md", "---\nestado: propuesta\n---\nNo aplicar todavía", raiz);
+  await memoria.guardar("lecciones/clientes/acme-sa/c.md", "---\nestado: aprobada\n---\nAcme: logo arriba", raiz);
+  await assert.rejects(memoria.guardar("lecciones/vertical/a.md", "x", raiz), /Ya existe/);
+  await assert.rejects(memoria.guardar("../fuera.md", "x", raiz), /fuera de la memoria/);
+  await assert.rejects(memoria.guardar("video.mp4", "x", raiz), /solo guarda notas/);
+  const ctx = await memoria.contextoAprobado("vertical", "Acme S.A.", raiz);
+  assert.match(ctx, /Gancho en 2 s/);
+  assert.match(ctx, /Cortar antes del cierre/);
+  assert.match(ctx, /Acme: logo arriba/);
+  assert.doesNotMatch(ctx, /No aplicar todavía/);
+  const lista = await memoria.listar("lecciones/vertical", raiz);
+  assert.deepEqual(lista.map((e) => e.estado).sort(), ["aprobada", "propuesta"]);
+  assert.equal((await memoria.buscar("cierre", ".", raiz)).length, 1);
+});
+
+test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "borrador-"));
+  const fuente = path.join(dir, "toma.mp4");
+  const broll = path.join(dir, "broll.mp4");
+  await correrOFallar("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=6", "-f", "lavfi", "-i", "sine=f=440:d=6", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", fuente]);
+  await correrOFallar("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "smptebars=s=1280x720:r=30:d=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", broll]);
+  const [a, b] = await Promise.all([analizarArchivo(fuente, dir, { transcribir: false }), analizarArchivo(broll, dir, { transcribir: false })]);
+  assert.equal(a.sondeo.ancho, 1280);
+  assert.ok(a.sondeo.tieneAudio && !b.sondeo.tieneAudio);
+  assert.ok(a.sonoridadLufs !== null);
+  const plan = planBase(fuente, broll);
+  const palabras = palabrasEnLinea(plan, { [fuente]: transcripcion });
+  await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras));
+  const args = argumentosBorrador(plan, { [fuente]: a.sondeo, [broll]: b.sondeo }, { ass: "subtitulos.ass", salida: "borrador.mp4" });
+  await correrOFallar("ffmpeg", args, { cwd: dir });
+  const salida = await analizarArchivo(path.join(dir, "borrador.mp4"), dir, { transcribir: false });
+  assert.equal(salida.sondeo.ancho, 1080);
+  assert.equal(salida.sondeo.alto, 1920);
+  assert.ok(Math.abs(salida.sondeo.duracion - 4) < 0.15, `duración ${salida.sondeo.duracion}`);
+  assert.ok(salida.sondeo.tieneAudio);
+});

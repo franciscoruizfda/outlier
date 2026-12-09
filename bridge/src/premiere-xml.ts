@@ -1,0 +1,129 @@
+/**
+ * PROYECTO PARA PREMIERE: XML de línea de tiempo (formato FCP7 / xmeml v4).
+ * Premiere lo importa con Archivo > Importar y crea la secuencia con todos los cortes,
+ * el B-roll en V2, la voz en A1, la música en A2 y marcadores con los tramos, los textos
+ * (con el MOGRT sugerido) y los zooms. Es la vía más estable para armar la secuencia; los
+ * ajustes finos (MOGRTs, reencuadre, efectos) van después por el plugin UXP o a mano.
+ */
+import path from "node:path";
+import type { Sondeo } from "./analisis.ts";
+import { lineaDeTiempo, duracionTotal, type PlanEdicion } from "./plan.ts";
+
+function esc(t: string): string {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** Ruta local → pathurl que entiende Premiere (Windows y Mac). */
+export function pathUrl(ruta: string): string {
+  const normal = ruta.replace(/\\/g, "/");
+  const partes = normal.split("/").map((p, i) => (i === 0 && /^[A-Za-z]:$/.test(p) ? p : encodeURIComponent(p)));
+  const unida = partes.join("/");
+  return unida.startsWith("/") ? `file://localhost${unida}` : `file://localhost/${unida}`;
+}
+
+function rate(fps: number): string {
+  const ntsc = Math.abs(fps - Math.round(fps)) > 0.01;
+  return `<rate><timebase>${Math.round(fps)}</timebase><ntsc>${ntsc ? "TRUE" : "FALSE"}</ntsc></rate>`;
+}
+
+export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, Sondeo>, nombre: string): string {
+  const { ancho, alto, fps } = plan.resolucion;
+  const f = (s: number) => Math.round(s * fps);
+  const R = rate(fps);
+  const archivos = new Map<string, string>();
+  let contador = 0;
+
+  const fileXml = (fuente: string): string => {
+    const s = sondeos[fuente];
+    if (!s) throw new Error(`Falta el análisis de ${fuente}`);
+    if (archivos.has(fuente)) return `<file id="${archivos.get(fuente)}"/>`;
+    const id = `file-${archivos.size + 1}`;
+    archivos.set(fuente, id);
+    return [
+      `<file id="${id}">`,
+      `<name>${esc(path.basename(fuente.replace(/\\/g, "/")))}</name>`,
+      `<pathurl>${esc(pathUrl(fuente))}</pathurl>`,
+      R,
+      `<duration>${f(s.duracion)}</duration>`,
+      "<media>",
+      s.ancho ? `<video><samplecharacteristics><width>${s.ancho}</width><height>${s.alto}</height></samplecharacteristics></video>` : "",
+      s.tieneAudio ? `<audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>2</channelcount></audio>` : "",
+      "</media>",
+      "</file>",
+    ].join("");
+  };
+
+  const clip = (o: { fuente: string; nombre: string; inicio: number; fin: number; entrada: number; salida: number; audio?: boolean }) => {
+    contador += 1;
+    const s = sondeos[o.fuente];
+    return [
+      `<clipitem id="clipitem-${contador}">`,
+      `<name>${esc(o.nombre)}</name>`,
+      "<enabled>TRUE</enabled>",
+      `<duration>${f(s?.duracion ?? o.salida)}</duration>`,
+      R,
+      `<start>${f(o.inicio)}</start><end>${f(o.fin)}</end>`,
+      `<in>${f(o.entrada)}</in><out>${f(o.salida)}</out>`,
+      fileXml(o.fuente),
+      o.audio ? "<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>" : "",
+      "</clipitem>",
+    ].join("");
+  };
+
+  const linea = lineaDeTiempo(plan);
+  const v1 = linea.map(({ segmento: s, inicio, fin }) =>
+    clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada: s.entrada, salida: s.salida }),
+  );
+  const v2 = plan.broll.map((b, i) =>
+    clip({ fuente: b.fuente, nombre: `broll-${i + 1}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida }),
+  );
+  const a1 = linea
+    .filter(({ segmento: s }) => sondeos[s.fuente]?.tieneAudio)
+    .map(({ segmento: s, inicio, fin }) => clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada: s.entrada, salida: s.salida, audio: true }));
+  const a2 = plan.musica
+    .filter((m) => m.archivo && sondeos[m.archivo])
+    .map((m) => clip({ fuente: m.archivo!, nombre: m.tema, inicio: m.desde, fin: m.hasta, entrada: 0, salida: m.hasta - m.desde, audio: true }));
+
+  const marcador = (nombreM: string, comentario: string, desde: number, hasta?: number) =>
+    `<marker><name>${esc(nombreM)}</name><comment>${esc(comentario)}</comment><in>${f(desde)}</in><out>${hasta === undefined ? -1 : f(hasta)}</out></marker>`;
+  const marcadores = [
+    ...plan.estructura.map((t) => marcador(`Tramo: ${t.nombre}`, t.objetivo, t.desde, t.hasta)),
+    ...plan.textos.map((t) => marcador(`Texto (${t.estilo})`, `${t.texto}${t.mogrt ? ` · MOGRT: ${t.mogrt}` : ""}`, t.desde, t.hasta)),
+    ...plan.zooms.map((z) => marcador(`Zoom ${z.escala}x (${z.tipo})`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
+    ...plan.sfx.map((s) => marcador("SFX", s.descripcion, s.enLinea)),
+    ...plan.musica.filter((m) => !m.archivo).map((m) => marcador("Música (bajar)", `${m.tema} ${m.link} · ${m.volumenDb} dB`, m.desde, m.hasta)),
+    ...linea
+      .filter(({ segmento: s }) => s.reencuadre)
+      .map(({ segmento: s, inicio, fin }) =>
+        marcador("Reencuadre", `centro x ${s.reencuadre!.centroX}, y ${s.reencuadre!.centroY}, zoom ${s.reencuadre!.zoom}`, inicio, fin),
+      ),
+  ];
+
+  const track = (items: string[]) => `<track>${items.join("")}</track>`;
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    "<!DOCTYPE xmeml>",
+    '<xmeml version="4">',
+    '<sequence id="sequence-1">',
+    `<name>${esc(nombre)}</name>`,
+    `<duration>${f(duracionTotal(plan))}</duration>`,
+    R,
+    "<media>",
+    "<video>",
+    `<format><samplecharacteristics>${R}<width>${ancho}</width><height>${alto}</height><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></format>`,
+    track(v1),
+    track(v2),
+    "</video>",
+    "<audio>",
+    "<numOutputChannels>2</numOutputChannels>",
+    "<format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>",
+    track(a1),
+    track(a2),
+    "</audio>",
+    "</media>",
+    ...marcadores,
+    "</sequence>",
+    "</xmeml>",
+    "",
+  ].join("\n");
+}

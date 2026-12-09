@@ -1,0 +1,188 @@
+/**
+ * PLAN DE EDICIÓN
+ *
+ * Es lo que escribe el agente (vertical u horizontal) después de analizar el material, y lo
+ * único que el puente necesita para armar el borrador, el proyecto de Premiere y la entrega.
+ *
+ * Tiempos:
+ *  - `entrada` / `salida` son segundos DENTRO del archivo fuente.
+ *  - `enLinea` / `desde` / `hasta` son segundos en la LÍNEA DE TIEMPO final.
+ *  - La pista principal se arma pegando los `segmentos` en orden; su posición en la línea de
+ *    tiempo se calcula sola (ver `lineaDeTiempo`).
+ */
+import { z } from "zod";
+import { Decision } from "./contrato.ts";
+
+export const Reencuadre = z.object({
+  /** Centro horizontal del recorte 9:16 dentro del plano original, de 0 (izquierda) a 1. */
+  centroX: z.number().min(0).max(1).default(0.5),
+  /** Centro vertical, de 0 (arriba) a 1. */
+  centroY: z.number().min(0).max(1).default(0.5),
+  /** 1 = recorte justo; 1.2 = 20 % más cerca. */
+  zoom: z.number().min(1).max(4).default(1),
+});
+
+export const Segmento = z.object({
+  id: z.string(),
+  /** Ruta absoluta del archivo fuente en la PC. */
+  fuente: z.string(),
+  entrada: z.number().min(0),
+  salida: z.number().positive(),
+  reencuadre: Reencuadre.optional(),
+  /** Para qué está este pedazo (gancho, prueba, objeción, CTA...). */
+  nota: z.string().default(""),
+});
+
+export const Broll = z.object({
+  fuente: z.string(),
+  entrada: z.number().min(0),
+  salida: z.number().positive(),
+  enLinea: z.number().min(0),
+  reencuadre: Reencuadre.optional(),
+  /** true: se escucha el audio del B-roll; por defecto se mantiene la voz principal. */
+  conAudio: z.boolean().default(false),
+  nota: z.string().default(""),
+});
+
+export const EstiloTexto = z.enum(["gancho", "enfasis", "cta", "titulo", "dato"]);
+
+export const Texto = z.object({
+  texto: z.string(),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  estilo: EstiloTexto,
+  /** Nombre del MOGRT de Ger a usar en Premiere (si no, va como texto simple). */
+  mogrt: z.string().optional(),
+});
+
+export const Zoom = z.object({
+  enLinea: z.number().min(0),
+  duracion: z.number().positive(),
+  escala: z.number().min(1).max(3),
+  tipo: z.enum(["corte", "suave"]).default("corte"),
+});
+
+export const Musica = z.object({
+  tema: z.string(),
+  /** Link al tema en la biblioteca con licencia (Epidemic, Artlist, propia). */
+  link: z.string().default(""),
+  licencia: z.string(),
+  /** Ruta local si ya está descargado; si falta, Ger lo baja con la cuenta. */
+  archivo: z.string().optional(),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  volumenDb: z.number().default(-20),
+});
+
+export const Sfx = z.object({
+  descripcion: z.string(),
+  enLinea: z.number().min(0),
+  archivo: z.string().optional(),
+  licencia: z.string().default(""),
+});
+
+export const Tramo = z.object({
+  nombre: z.string(),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  objetivo: z.string(),
+});
+
+export const PlanEdicion = z.object({
+  formato: z.enum(["vertical", "horizontal"]),
+  /** vertical: venta | storytelling | correcta. horizontal: storytelling | podcast | correcta. */
+  modo: z.enum(["venta", "storytelling", "podcast", "correcta"]),
+  resolucion: z
+    .object({ ancho: z.number().int(), alto: z.number().int(), fps: z.number().positive() })
+    .default({ ancho: 1080, alto: 1920, fps: 30 }),
+  duracionObjetivo: z.number().positive(),
+  gancho: z.object({
+    descripcion: z.string(),
+    /** Qué ve y escucha la persona en los primeros 2 segundos. */
+    primerosDosSegundos: z.string(),
+  }),
+  estructura: z.array(Tramo).min(1),
+  segmentos: z.array(Segmento).min(1),
+  broll: z.array(Broll).default([]),
+  textos: z.array(Texto).default([]),
+  subtitulos: z
+    .object({
+      activar: z.boolean().default(true),
+      palabrasPorBloque: z.number().int().min(1).max(8).default(3),
+      /** Palabras a resaltar en color (en minúscula, sin signos). */
+      resaltar: z.array(z.string()).default([]),
+      mayusculas: z.boolean().default(true),
+    })
+    .default({ activar: true, palabrasPorBloque: 3, resaltar: [], mayusculas: true }),
+  zooms: z.array(Zoom).default([]),
+  musica: z.array(Musica).default([]),
+  sfx: z.array(Sfx).default([]),
+  /** Lecciones de la memoria que se aplicaron (ruta del archivo), para medir si sirven. */
+  leccionesAplicadas: z.array(z.string()).default([]),
+  /** Referencias de la biblioteca usadas como modelo. */
+  referencias: z.array(z.string()).default([]),
+  decisiones: z.array(Decision),
+  notas: z.string().default(""),
+});
+export type PlanEdicion = z.infer<typeof PlanEdicion>;
+export type Segmento = z.infer<typeof Segmento>;
+
+export interface SegmentoEnLinea {
+  segmento: Segmento;
+  /** Inicio en la línea de tiempo (segundos). */
+  inicio: number;
+  fin: number;
+}
+
+/** Ubica cada segmento de la pista principal en la línea de tiempo, uno detrás del otro. */
+export function lineaDeTiempo(plan: Pick<PlanEdicion, "segmentos">): SegmentoEnLinea[] {
+  let t = 0;
+  return plan.segmentos.map((segmento) => {
+    const dur = segmento.salida - segmento.entrada;
+    const item = { segmento, inicio: t, fin: t + dur };
+    t += dur;
+    return item;
+  });
+}
+
+export function duracionTotal(plan: Pick<PlanEdicion, "segmentos">): number {
+  const linea = lineaDeTiempo(plan);
+  return linea.length ? linea[linea.length - 1].fin : 0;
+}
+
+/**
+ * Revisa lo que el esquema no puede: tiempos al revés, cosas fuera de la línea de tiempo,
+ * B-roll más largo que su fuente usada, etc. Devuelve problemas legibles.
+ */
+export function revisarPlan(plan: PlanEdicion): string[] {
+  const p: string[] = [];
+  const total = duracionTotal(plan);
+  plan.segmentos.forEach((s, i) => {
+    if (s.salida <= s.entrada) p.push(`segmentos[${i}] (${s.id}): la salida tiene que ser mayor que la entrada.`);
+  });
+  plan.broll.forEach((b, i) => {
+    if (b.salida <= b.entrada) p.push(`broll[${i}]: la salida tiene que ser mayor que la entrada.`);
+    if (b.enLinea + (b.salida - b.entrada) > total + 0.01) p.push(`broll[${i}]: termina después del final del video.`);
+  });
+  for (const [nombre, lista] of [
+    ["textos", plan.textos],
+    ["estructura", plan.estructura],
+    ["musica", plan.musica],
+  ] as const) {
+    lista.forEach((t, i) => {
+      if (t.hasta <= t.desde) p.push(`${nombre}[${i}]: "hasta" tiene que ser mayor que "desde".`);
+      if (t.desde > total) p.push(`${nombre}[${i}]: empieza después del final del video.`);
+    });
+  }
+  plan.zooms.forEach((z, i) => {
+    if (z.enLinea > total) p.push(`zooms[${i}]: está después del final del video.`);
+  });
+  const ids = new Set<string>();
+  plan.segmentos.forEach((s) => {
+    if (ids.has(s.id)) p.push(`El id de segmento "${s.id}" está repetido.`);
+    ids.add(s.id);
+  });
+  if (plan.formato === "vertical" && Math.abs(total - plan.duracionObjetivo) > Math.max(3, plan.duracionObjetivo * 0.25))
+    p.push(`La duración real (${total.toFixed(1)} s) se aleja mucho del objetivo (${plan.duracionObjetivo} s).`);
+  return p;
+}
