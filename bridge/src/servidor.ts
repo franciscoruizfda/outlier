@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { config, correrOFallar } from "./config.ts";
+import { config, correrOFallar, correrNpx } from "./config.ts";
 import { analizarArchivo, extraerFotogramas, hojaDeContactos, resumenParaAgente, type AnalisisArchivo } from "./analisis.ts";
 import { PlanEdicion, revisarPlan, duracionTotal } from "./plan.ts";
 import { palabrasEnLinea, generarAss, generarSrt } from "./subtitulos.ts";
@@ -222,7 +222,13 @@ servidor.registerTool(
       const dir = carpetaTrabajo(trabajo);
       const plan = PlanEdicion.parse(await leerJson(path.join(dir, "plan.json")));
       const analisis = await leerJson<Record<string, AnalisisArchivo>>(path.join(dir, "analisis.json"));
-      const usados = [...plan.segmentos.map((s) => s.fuente), ...plan.broll.map((b) => b.fuente), ...plan.musica.flatMap((m) => (m.archivo ? [m.archivo] : [])), ...plan.sfx.flatMap((s) => (s.archivo ? [s.archivo] : []))];
+      const usados = [
+        ...plan.segmentos.map((s) => s.fuente),
+        ...plan.broll.map((b) => b.fuente),
+        ...plan.musica.flatMap((m) => (m.archivo ? [m.archivo] : [])),
+        ...plan.sfx.flatMap((s) => (s.archivo ? [s.archivo] : [])),
+        ...plan.motion.flatMap((m) => (m.archivoMov ? [m.archivoMov] : [])),
+      ];
       const faltan = [...new Set(usados)].filter((a) => !analisis[a]);
       if (faltan.length) return error(`Primero analizá estos archivos (con transcribir=false si no tienen voz):\n${faltan.join("\n")}`);
       const sondeos = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.sondeo]));
@@ -233,17 +239,51 @@ servidor.registerTool(
       const xml = path.join(dir, "secuencia-premiere.xml");
       await fs.writeFile(xml, generarXmlPremiere(plan, sondeos, `Outlier ${trabajo}`), "utf8");
       const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan) };
+      // La LUT se copia a la carpeta del trabajo: así FFmpeg la lee por nombre, sin pelear con C:\ en Windows.
+      let lut: string | undefined;
+      if (plan.color.lut) {
+        await fs.copyFile(plan.color.lut, path.join(dir, "lut.cube"));
+        lut = "lut.cube";
+      }
       if (renderizar) {
-        const args = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4", codecVideo: gpu ? "h264_nvenc" : "libx264" });
+        const args = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4", lut, codecVideo: gpu ? "h264_nvenc" : "libx264" });
         try {
           await correrOFallar(config.ffmpeg, args, { cwd: dir });
         } catch (e) {
           if (!gpu) throw e;
-          await correrOFallar(config.ffmpeg, argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4" }), { cwd: dir });
+          await correrOFallar(config.ffmpeg, argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4", lut }), { cwd: dir });
         }
         salida.borrador = path.join(dir, "borrador.mp4");
       }
       return json(salida);
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "render_motion",
+  {
+    description:
+      "Renderiza una composición de HyperFrames con fondo transparente: MOV ProRes 4444 (para Premiere, pista V3) y WebM VP9 con alfa (para el borrador). La composición tiene que tener html y body con background: transparent y medir lo mismo que el video (1080x1920 en vertical). Devuelve las rutas para poner en motion[].archivoMov / archivoWebm del plan.",
+    inputSchema: {
+      composicion: z.string().describe("Carpeta del proyecto de HyperFrames."),
+      nombre: z.string().describe("Nombre base de los archivos, por ejemplo gancho-01."),
+    },
+  },
+  async ({ composicion, nombre }) => {
+    try {
+      const base = nombre.replace(/[^\w-]/g, "_");
+      const salidas: Record<string, string> = {};
+      for (const formato of ["mov", "webm"] as const) {
+        const rel = path.join("renders", `${base}.${formato}`);
+        const r = await correrNpx(["--yes", config.hyperframes, "render", "--format", formato, "--output", rel], { cwd: composicion });
+        if (r.codigo !== 0) throw new Error(`HyperFrames falló al exportar ${formato}:\n${(r.stderr || r.stdout).slice(-2000)}`);
+        salidas[formato] = path.join(composicion, rel);
+      }
+      const analisis = await analizarArchivo(salidas.mov, path.join(config.trabajosDir, "_motion"), { transcribir: false });
+      return json({ archivoMov: salidas.mov, archivoWebm: salidas.webm, duracion: analisis.sondeo.duracion, ancho: analisis.sondeo.ancho, alto: analisis.sondeo.alto, aviso: "Antes de renderizar el borrador, analizá el MOV con analizar_material (transcribir=false) en la carpeta del trabajo." });
     } catch (e) {
       return error(e);
     }

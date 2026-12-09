@@ -1,0 +1,29 @@
+---
+name: outlier-edicion-08-subtitulos
+description: Paso 8 de la edición: subtitular. Subtítulos por palabra, en bloques cortos, con palabras clave resaltadas y en zona segura. Usar cuando haya que poner o corregir subtítulos.
+---
+
+# Subtitular
+
+> Paso 8 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: subtitulos` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con la voz.
+
+## Cómo
+1. Los genera el puente desde la transcripción: revisá antes que la transcripción no tenga errores en nombres,
+   marcas o números (si hay, avisá a Ger o corregilo en las notas para Premiere).
+2. `palabrasPorBloque`: 2 o 3 en venta, 3 o 4 en storytelling.
+3. `resaltar`: solo las palabras que cargan el mensaje (beneficio, número, dolor, nombre del producto); 1 por
+   frase como máximo.
+4. Zona segura: ni en el 15 % de abajo ni pegados a la columna de botones de la derecha.
+5. Estilo: si Ger tiene preset o MOGRT de subtítulos en el inventario (Captions, KH Text Pack, Presets_S), anotá cuál
+   usar en Premiere.
+
+## En el plan
+`subtitulos` (activar, palabrasPorBloque, resaltar, mayusculas). En Premiere se importa `subtitulos.srt`.

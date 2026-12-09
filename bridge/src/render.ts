@@ -30,7 +30,27 @@ export function filtroEncuadre(s: Pick<Sondeo, "ancho" | "alto">, ancho: number,
 
 const r3 = (n: number) => Number(n.toFixed(3));
 
+/** Filtro de color: ajustes + LUT (el .cube se copia a la carpeta del trabajo como lut.cube). */
+export function filtroColor(c: PlanEdicion["color"], lutLocal?: string): string {
+  const partes: string[] = [];
+  if (c.brillo !== 0 || c.contraste !== 1 || c.saturacion !== 1)
+    partes.push(`eq=brightness=${c.brillo}:contrast=${c.contraste}:saturation=${c.saturacion}`);
+  if (lutLocal) partes.push(`lut3d=${lutLocal}`);
+  return partes.length ? `,${partes.join(",")}` : "";
+}
+
+/** Filtro de la voz: pasa altos, reducción de ruido y compresión suave. */
+export function filtroVoz(a: PlanEdicion["audio"]): string {
+  const partes: string[] = [];
+  if (a.pasaAltosHz > 0) partes.push(`highpass=f=${a.pasaAltosHz}`);
+  if (a.reduccionRuidoDb > 0) partes.push(`afftdn=nr=${a.reduccionRuidoDb}:nf=-40`);
+  if (a.compresor) partes.push("acompressor=threshold=-18dB:ratio=3:attack=10:release=120:makeup=2");
+  return partes.length ? `${partes.join(",")},` : "";
+}
+
 export interface OpcionesRender {
+  /** Nombre del .cube en la carpeta de trabajo (por ejemplo lut.cube). */
+  lut?: string;
   /** Nombre del .ass en la carpeta de trabajo (se usa cwd para evitar problemas con C:\ en Windows). */
   ass?: string;
   salida: string;
@@ -45,12 +65,12 @@ export interface OpcionesRender {
  */
 export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, Sondeo>, o: OpcionesRender): string[] {
   const { ancho, alto, fps } = plan.resolucion;
-  const entradas: string[] = [];
+  const entradas: { archivo: string; opciones: string[] }[] = [];
   const indice = new Map<string, number>();
-  const entrada = (archivo: string) => {
+  const entrada = (archivo: string, opciones: string[] = []) => {
     if (!indice.has(archivo)) {
       indice.set(archivo, entradas.length);
-      entradas.push(archivo);
+      entradas.push({ archivo, opciones });
     }
     return indice.get(archivo)!;
   };
@@ -63,14 +83,15 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     if (!sondeo) throw new Error(`Falta el análisis de ${s.fuente}`);
     const k = entrada(s.fuente);
     const dur = r3(s.salida - s.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(s.entrada)}:end=${r3(s.salida)},setpts=PTS-STARTPTS,${filtroEncuadre(sondeo, ancho, alto, fps, s.reencuadre)}[v${i}]`);
+    filtros.push(`[${k}:v]trim=start=${r3(s.entrada)}:end=${r3(s.salida)},setpts=PTS-STARTPTS,${filtroEncuadre(sondeo, ancho, alto, fps, s.reencuadre)}${filtroColor(plan.color, o.lut)}[v${i}]`);
     if (sondeo.tieneAudio) {
       filtros.push(`[${k}:a]atrim=start=${r3(s.entrada)}:end=${r3(s.salida)},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[a${i}]`);
     } else {
       filtros.push(`aevalsrc=0:c=stereo:s=48000:d=${dur}[a${i}]`);
     }
   });
-  filtros.push(`${linea.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${linea.length}:v=1:a=1[base][voz]`);
+  filtros.push(`${linea.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${linea.length}:v=1:a=1[base][vozcruda]`);
+  filtros.push(`[vozcruda]${filtroVoz(plan.audio)}anull[voz]`);
 
   let video = "base";
   const audiosExtra: string[] = [];
@@ -80,13 +101,23 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const k = entrada(b.fuente);
     const ini = r3(b.enLinea);
     const fin = r3(b.enLinea + b.salida - b.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}[br${i}]`);
+    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${filtroColor(plan.color, o.lut)}[br${i}]`);
     filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
     video = `vb${i}`;
     if (b.conAudio && sondeo.tieneAudio) {
       filtros.push(`[${k}:a]atrim=start=${r3(b.entrada)}:end=${r3(b.salida)},asetpts=PTS-STARTPTS,adelay=${Math.round(ini * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[bra${i}]`);
       audiosExtra.push(`bra${i}`);
     }
+  });
+
+  // Motion de HyperFrames: WebM VP9 con alfa (hay que forzar libvpx-vp9 para que FFmpeg lea el alfa).
+  plan.motion.forEach((m, i) => {
+    if (!m.archivoWebm) return;
+    const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : []);
+    const ini = r3(m.enLinea);
+    filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p[mo${i}]`);
+    filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion)})'[vm${i}]`);
+    video = `vm${i}`;
   });
 
   if (o.ass) {
@@ -117,7 +148,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
 
   return [
     "-hide_banner", "-loglevel", "error", "-y",
-    ...entradas.flatMap((e) => ["-i", e]),
+    ...entradas.flatMap((e) => [...e.opciones, "-i", e.archivo]),
     "-filter_complex", filtros.join(";"),
     "-map", `[${video}]`, "-map", "[audio]",
     "-t", String(r3(total)),

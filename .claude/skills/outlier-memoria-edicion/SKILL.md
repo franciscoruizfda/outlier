@@ -49,6 +49,10 @@ manejás con las herramientas `memoria_*` del servidor `outlier-edicion`. Si no 
 2. Extraé reglas concretas, atajos, flujos, presets que nombra. Una nota en `formacion/<slug>.md` con el resumen
    y, aparte, cada regla como lección propuesta en `lecciones/vertical|horizontal|general/<slug>.md`.
 3. Si contradice el criterio, señalalo y preguntá cuál vale.
+4. Etiquetá cada nota y lección con el paso de la edición al que aplica, en el frontmatter (`paso: recortes`).
+   Así la skill de ese paso la encuentra con `memoria_buscar`. Pasos: `referencia`, `material`, `mapa-de-escenas`,
+   `recortes`, `audio`, `encuadre`, `color`, `subtitulos`, `textos-y-motion`, `broll-y-recursos`, `musica-y-sfx`,
+   `control`, `entrega-y-correcciones`. Si un tutorial cubre varios pasos, partilo en una lección por paso.
 
 ### Presets, MOGRTs, plugins, LUTs
 Anotalos en `recursos/inventario.md` (nombre exacto, para qué sirve, campos editables, ruta) y mové los archivos
@@ -64,6 +68,7 @@ una edición, preguntá qué cambió y por qué (o compará el plan con lo que c
 estado: propuesta
 formato: vertical
 cliente: (si aplica)
+paso: (recortes, audio, encuadre... el paso al que aplica)
 origen: corrección de Ger en <trabajo>, <fecha>
 ---
 # <regla en una línea>

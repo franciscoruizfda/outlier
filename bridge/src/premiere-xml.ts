@@ -77,6 +77,9 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const v2 = plan.broll.map((b, i) =>
     clip({ fuente: b.fuente, nombre: `broll-${i + 1}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida }),
   );
+  const v3 = plan.motion
+    .filter((m) => m.archivoMov && sondeos[m.archivoMov])
+    .map((m) => clip({ fuente: m.archivoMov!, nombre: `motion-${m.id}`, inicio: m.enLinea, fin: m.enLinea + m.duracion, entrada: 0, salida: m.duracion }));
   const a1 = linea
     .filter(({ segmento: s }) => sondeos[s.fuente]?.tieneAudio)
     .map(({ segmento: s, inicio, fin }) => clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada: s.entrada, salida: s.salida, audio: true }));
@@ -89,6 +92,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const marcadores = [
     ...plan.estructura.map((t) => marcador(`Tramo: ${t.nombre}`, t.objetivo, t.desde, t.hasta)),
     ...plan.textos.map((t) => marcador(`Texto (${t.estilo})`, `${t.texto}${t.mogrt ? ` · MOGRT: ${t.mogrt}` : ""}`, t.desde, t.hasta)),
+    ...plan.motion.filter((m) => !m.archivoMov).map((m) => marcador(`Motion (falta render): ${m.id}`, m.descripcion, m.enLinea, m.enLinea + m.duracion)),
     ...plan.zooms.map((z) => marcador(`Zoom ${z.escala}x (${z.tipo})`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
     ...plan.sfx.map((s) => marcador("SFX", s.descripcion, s.enLinea)),
     ...plan.musica.filter((m) => !m.archivo).map((m) => marcador("Música (bajar)", `${m.tema} ${m.link} · ${m.volumenDb} dB`, m.desde, m.hasta)),
@@ -113,6 +117,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
     `<format><samplecharacteristics>${R}<width>${ancho}</width><height>${alto}</height><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></format>`,
     track(v1),
     track(v2),
+    track(v3),
     "</video>",
     "<audio>",
     "<numOutputChannels>2</numOutputChannels>",

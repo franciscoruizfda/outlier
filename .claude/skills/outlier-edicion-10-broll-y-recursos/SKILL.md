@@ -1,0 +1,27 @@
+---
+name: outlier-edicion-10-broll-y-recursos
+description: Paso 10 de la edición: B-roll, overlays y transiciones del inventario. Usar cuando haya que ilustrar lo que se dice o sumar recursos visuales.
+---
+
+# B-roll y recursos
+
+> Paso 10 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: broll-y-recursos` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio, nunca de relleno.
+
+## Cómo
+1. B-roll: del material del cliente primero; si no alcanza, de `recursos/elementos` (por ejemplo los clips
+   verticales) según el inventario. Cada B-roll dura lo que dura la idea (1 a 3 s en venta).
+2. Overlays y transiciones (glitch, light leaks, film burn, wipes): solo en cambios de tramo o para enfatizar; anotá
+   el nombre exacto del inventario en `broll[].nota` o en `notas` para Premiere.
+3. `conAudio: false` salvo que el sonido del B-roll sume.
+4. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
+
+## En el plan
+`broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).

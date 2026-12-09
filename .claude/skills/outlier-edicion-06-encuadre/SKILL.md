@@ -1,0 +1,28 @@
+---
+name: outlier-edicion-06-encuadre
+description: Paso 6 de la edición: centrar a la persona. Reencuadre 9:16 siguiendo a quien habla, con variación de zoom entre cortes. Usar cuando haya que reencuadrar o centrar a la persona.
+---
+
+# Centrar a la persona
+
+> Paso 6 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: encuadre` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+La persona bien ubicada en el 9:16 en todo momento, sin cortes que salten.
+
+## Cómo
+1. Por cada segmento, `ver_fotogramas` al inicio, medio y final: ubicá el centro de la cara.
+2. `reencuadre.centroX` = posición horizontal de la cara (0 a 1); `centroY` para que los ojos queden en el tercio
+   superior (suele ser 0,4 a 0,45).
+3. Si la persona se mueve mucho dentro del segmento, partilo en dos con otro centro.
+4. Variá el `zoom` entre segmentos seguidos de la misma toma (por ejemplo 1 y 1,15) para que el corte se sienta
+   intencional. En frases clave, zoom de golpe (`zooms[]` tipo "corte") de 1,15 a 1,25.
+5. Dejá aire para los subtítulos y textos: la cara no puede quedar tapada por ellos.
+
+## En el plan
+`segmentos[].reencuadre`, `zooms[]`.

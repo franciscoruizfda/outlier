@@ -39,6 +39,12 @@ Tiempos:
       "desde": 0, "hasta": 30, "volumenDb": -22 }
   ],
   "sfx": [ { "descripcion": "whoosh corto en el cambio a prueba", "enLinea": 2.5 } ],
+  "audio": { "pasaAltosHz": 80, "reduccionRuidoDb": 12, "compresor": true },
+  "color": { "lut": "D:/Outlier/Memoria de edicion/recursos/LUTs/calido.cube", "brillo": 0.02, "contraste": 1.05, "saturacion": 1.1 },
+  "motion": [
+    { "id": "m1", "descripcion": "contador 0 a 50% que entra con la palabra", "composicion": "D:/Outlier/Trabajos/acme-reel-01/motion/contador",
+      "archivoWebm": "D:/Outlier/Trabajos/acme-reel-01/motion/contador/renders/contador.webm", "enLinea": 9.1, "duracion": 1.5 }
+  ],
   "leccionesAplicadas": ["lecciones/vertical/cortar-antes-del-cierre.md"],
   "referencias": ["referencias/vertical/acme-competidor-reel-ventas.md"],
   "decisiones": [
@@ -57,3 +63,11 @@ Tiempos:
 ```
 
 Estilos de texto: `gancho` (arriba, grande), `enfasis` (centro, color), `cta` (caja), `titulo`, `dato` (número grande).
+
+Audio, color y motion:
+- `audio`: filtros de la voz en el borrador (pasa altos, reducción de ruido en dB, compresor). La sonoridad final
+  siempre sale en -14 LUFS. Ver la skill `outlier-edicion-05-audio`.
+- `color`: `brillo` (-1 a 1, 0 = igual), `contraste` y `saturacion` (1 = igual) y un `lut` `.cube` del inventario.
+  Ver `outlier-edicion-07-color`.
+- `motion`: composiciones de HyperFrames con fondo transparente. `render_motion` llena `archivoMov` (para Premiere,
+  pista V3) y `archivoWebm` (para el borrador). Ver `outlier-edicion-09-textos-y-motion`.

@@ -55,6 +55,23 @@ export const Texto = z.object({
   mogrt: z.string().optional(),
 });
 
+/**
+ * Motion graphic a medida hecho en HyperFrames y exportado con fondo transparente:
+ * MOV ProRes 4444 para Premiere y WebM (VP9 con alfa) para el borrador.
+ */
+export const Motion = z.object({
+  id: z.string(),
+  descripcion: z.string(),
+  /** Carpeta de la composición de HyperFrames. */
+  composicion: z.string(),
+  /** Exportes con alfa (los completa la herramienta render_motion). */
+  archivoMov: z.string().optional(),
+  archivoWebm: z.string().optional(),
+  enLinea: z.number().min(0),
+  /** Duración que ocupa en la línea de tiempo (segundos). */
+  duracion: z.number().positive(),
+});
+
 export const Zoom = z.object({
   enLinea: z.number().min(0),
   duracion: z.number().positive(),
@@ -114,7 +131,29 @@ export const PlanEdicion = z.object({
       mayusculas: z.boolean().default(true),
     })
     .default({ activar: true, palabrasPorBloque: 3, resaltar: [], mayusculas: true }),
+  /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
+  audio: z
+    .object({
+      /** Filtro de graves (rumble, golpes de micrófono). */
+      pasaAltosHz: z.number().min(0).max(300).default(80),
+      /** Reducción de ruido de fondo, 0 = apagada. */
+      reduccionRuidoDb: z.number().min(0).max(40).default(12),
+      /** Suaviza picos de la voz. */
+      compresor: z.boolean().default(true),
+    })
+    .default({ pasaAltosHz: 80, reduccionRuidoDb: 12, compresor: true }),
+  /** Corrección de color: LUT .cube del inventario aplicada a la pista principal y al B-roll. */
+  color: z
+    .object({
+      lut: z.string().optional(),
+      /** Ajustes simples sobre la imagen (1 = sin cambio). */
+      brillo: z.number().min(-0.3).max(0.3).default(0),
+      contraste: z.number().min(0.5).max(1.5).default(1),
+      saturacion: z.number().min(0).max(2).default(1),
+    })
+    .default({ brillo: 0, contraste: 1, saturacion: 1 }),
   zooms: z.array(Zoom).default([]),
+  motion: z.array(Motion).default([]),
   musica: z.array(Musica).default([]),
   sfx: z.array(Sfx).default([]),
   /** Lecciones de la memoria que se aplicaron (ruta del archivo), para medir si sirven. */
@@ -174,6 +213,9 @@ export function revisarPlan(plan: PlanEdicion): string[] {
       if (t.desde > total) p.push(`${nombre}[${i}]: empieza después del final del video.`);
     });
   }
+  plan.motion.forEach((m, i) => {
+    if (m.enLinea + m.duracion > total + 0.01) p.push(`motion[${i}] (${m.id}): termina después del final del video.`);
+  });
   plan.zooms.forEach((z, i) => {
     if (z.enLinea > total) p.push(`zooms[${i}]: está después del final del video.`);
   });

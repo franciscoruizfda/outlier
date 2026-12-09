@@ -1,7 +1,9 @@
 # Puente de edición de Outlier
 
 Servidor MCP que corre en la PC de edición. Lo usa Claude Code (con la suscripción de Claude, sin API aparte)
-a través de las skills `outlier-edicion-vertical` y `outlier-memoria-edicion` (en `.claude/skills/`).
+a través de las skills `outlier-edicion-vertical` (el director), una skill por paso de la edición
+(`outlier-edicion-01-referencia` a `outlier-edicion-13-entrega-y-correcciones`) y `outlier-memoria-edicion`
+(todas en `.claude/skills/`).
 
 ```
 Outlier (app)  ── cola HTTP /api/edicion/trabajos ──>  Claude Code en la PC de edición
@@ -20,7 +22,9 @@ Outlier (app)  ── cola HTTP /api/edicion/trabajos ──>  Claude Code en la
 | `analizar_material` | Duración, formato, cambios de plano, silencios, sonoridad (LUFS), transcripción palabra por palabra, muletillas |
 | `ver_fotogramas` | Fotogramas para que el agente vea las tomas |
 | `guardar_plan` | Valida el plan de edición (`src/plan.ts`) |
-| `renderizar_borrador` | Subtítulos `.ass`/`.srt`, `secuencia-premiere.xml` y borrador `.mp4` (GPU NVIDIA si hay) |
+| `renderizar_borrador` | Subtítulos `.ass`/`.srt`, `secuencia-premiere.xml` y borrador `.mp4` (GPU NVIDIA si hay), con limpieza de voz, color/LUT y motion |
+| `hoja_de_contactos` | Varios cuadros de un tramo en una sola imagen (gancho, cambios de tramo) |
+| `render_motion` | Renderiza una composición de HyperFrames con fondo transparente (MOV ProRes 4444 para Premiere, WebM para el borrador) |
 | `entregar`, `reportar_error` | Devuelve el resultado a Outlier (pendiente de aprobación) |
 | `memoria_*` | Memoria de edición: bandeja, referencias, formación, recursos, lecciones |
 

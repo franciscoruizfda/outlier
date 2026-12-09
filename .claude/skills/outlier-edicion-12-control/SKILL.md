@@ -1,0 +1,27 @@
+---
+name: outlier-edicion-12-control
+description: Paso 12 de la edición: control de calidad antes de mostrarle a Ger. Controles fijos, rúbrica y hoja de capturas. Usar después de renderizar un borrador.
+---
+
+# Control
+
+> Paso 12 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: control` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Que a Ger le llegue algo que ya pasó todos los controles.
+
+## Cómo
+1. `analizar_material` del `borrador.mp4` (con transcripción: confirma que se entiende y la sonoridad).
+2. `hoja_de_contactos` de los primeros 3 s y de cada cambio de tramo; `ver_fotogramas` en momentos puntuales.
+3. **Controles que no se negocian** de [rubrica.md](../outlier-edicion-vertical/rubrica.md): si falla uno, corregí
+   el paso que corresponde, volvé a renderizar y revisá de nuevo. **Si una captura está mal, el video está mal.**
+4. Puntuá con la rúbrica. Si algo queda debajo de 4, corregí (máximo 2 vueltas; después mostrale a Ger qué falta).
+5. Hoja final de 6 cuadros (`columnas: 3, filas: 2`) de todo el video para mandarle a Ger.
+
+## Sale
+Puntaje, hoja de 6 cuadros y la lista de lo que queda para Premiere.

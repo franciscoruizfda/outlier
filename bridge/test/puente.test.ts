@@ -7,7 +7,7 @@ import { correrOFallar } from "../src/config.ts";
 import { analizarArchivo, hojaDeContactos, sondear, leerSilencios, leerTranscripcion, encontrarMuletillas, type FraseTranscripta } from "../src/analisis.ts";
 import { PlanEdicion, lineaDeTiempo, revisarPlan, duracionTotal } from "../src/plan.ts";
 import { palabrasEnLinea, agruparEnBloques, generarAss, generarSrt, tiempoAss } from "../src/subtitulos.ts";
-import { argumentosBorrador, filtroEncuadre } from "../src/render.ts";
+import { argumentosBorrador, filtroEncuadre, filtroColor, filtroVoz } from "../src/render.ts";
 import { generarXmlPremiere, pathUrl } from "../src/premiere-xml.ts";
 import * as memoria from "../src/memoria.ts";
 import { problemasDeRespaldo } from "../src/contrato.ts";
@@ -105,6 +105,34 @@ test("encuadre 9:16 desde 16:9", () => {
   assert.match(filtroEncuadre({ ancho: 1920, alto: 1080 }, 1080, 1920, 30, { centroX: 0 }), /crop=606:1080:0:0/);
 });
 
+test("audio y color: filtros", () => {
+  const plan = planBase("/a.mp4", "/b.mp4");
+  assert.equal(filtroVoz(plan.audio), "highpass=f=80,afftdn=nr=12:nf=-40,acompressor=threshold=-18dB:ratio=3:attack=10:release=120:makeup=2,");
+  assert.equal(filtroVoz({ pasaAltosHz: 0, reduccionRuidoDb: 0, compresor: false }), "");
+  assert.equal(filtroColor(plan.color), "");
+  assert.equal(filtroColor({ brillo: 0.05, contraste: 1.1, saturacion: 1.2 }, "lut.cube"), ",eq=brightness=0.05:contrast=1.1:saturation=1.2,lut3d=lut.cube");
+});
+
+test("motion de HyperFrames: borrador, XML y revisión", () => {
+  const plan = PlanEdicion.parse({
+    ...planBase("/a.mp4", "/b.mp4"),
+    motion: [{ id: "gancho", descripcion: "título animado", composicion: "/hf", archivoMov: "/hf/g.mov", archivoWebm: "/hf/g.webm", enLinea: 0.5, duracion: 2 }],
+  });
+  const sondeos = {
+    "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true },
+    "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false },
+    "/hf/g.mov": { archivo: "", duracion: 2, ancho: 1080, alto: 1920, fps: 30, tieneAudio: false },
+  };
+  const args = argumentosBorrador(plan, sondeos, { salida: "x.mp4" });
+  const i = args.indexOf("/hf/g.webm");
+  assert.deepEqual(args.slice(i - 3, i + 1), ["-c:v", "libvpx-vp9", "-i", "/hf/g.webm"]);
+  assert.match(args.join(" "), /overlay=eof_action=pass:enable='between\(t,0.5,2.5\)'\[vm0\]/);
+  const xml = generarXmlPremiere(plan, sondeos, "m");
+  assert.match(xml, /<name>motion-gancho<\/name>/);
+  assert.equal((xml.match(/<track>/g) ?? []).length, 5);
+  assert.match(revisarPlan({ ...plan, motion: [{ ...plan.motion[0], enLinea: 3 }] }).join(), /motion\[0\]/);
+});
+
 test("respaldo: misma regla que la app", () => {
   assert.deepEqual(problemasDeRespaldo([decision]), []);
   const sinNumeros = { ...decision, respaldo: [{ ...decision.respaldo[0], nivel: 3 as const, datos: "" }] };
@@ -162,10 +190,20 @@ test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async (
   assert.equal(a.sondeo.ancho, 1280);
   assert.ok(a.sondeo.tieneAudio && !b.sondeo.tieneAudio);
   assert.ok(a.sonoridadLufs !== null);
-  const plan = planBase(fuente, broll);
+  // Motion con alfa (como lo exporta HyperFrames en WebM) y una LUT identidad
+  const motion = path.join(dir, "motion.webm");
+  await correrOFallar("ffmpeg", ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=red@0.5:s=1080x1920:r=30:d=1,format=yuva420p", "-c:v", "libvpx-vp9", "-auto-alt-ref", "0", "-b:v", "200k", motion]);
+  const lineasLut = ["LUT_3D_SIZE 2"];
+  for (let b2 = 0; b2 < 2; b2++) for (let g = 0; g < 2; g++) for (let r = 0; r < 2; r++) lineasLut.push(`${r} ${g} ${b2}`);
+  await fs.writeFile(path.join(dir, "lut.cube"), lineasLut.join("\n"));
+  const plan = PlanEdicion.parse({
+    ...planBase(fuente, broll),
+    motion: [{ id: "m1", descripcion: "prueba", composicion: dir, archivoWebm: motion, enLinea: 0.5, duracion: 1 }],
+    color: { brillo: 0.02, contraste: 1.05, saturacion: 1.1 },
+  });
   const palabras = palabrasEnLinea(plan, { [fuente]: transcripcion });
   await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras));
-  const args = argumentosBorrador(plan, { [fuente]: a.sondeo, [broll]: b.sondeo }, { ass: "subtitulos.ass", salida: "borrador.mp4" });
+  const args = argumentosBorrador(plan, { [fuente]: a.sondeo, [broll]: b.sondeo }, { ass: "subtitulos.ass", salida: "borrador.mp4", lut: "lut.cube" });
   await correrOFallar("ffmpeg", args, { cwd: dir });
   const salida = await analizarArchivo(path.join(dir, "borrador.mp4"), dir, { transcribir: false });
   assert.equal(salida.sondeo.ancho, 1080);

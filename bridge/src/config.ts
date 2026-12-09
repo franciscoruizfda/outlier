@@ -26,6 +26,8 @@ export const config = {
   whisperModelo: process.env.WHISPER_MODELO ?? "large-v3",
   whisperDispositivo: process.env.WHISPER_DISPOSITIVO ?? "cuda",
   idioma: process.env.IDIOMA ?? "es",
+  /** Versión de la CLI de HyperFrames (la probada en la PC de edición). */
+  hyperframes: process.env.HYPERFRAMES_PAQUETE ?? "hyperframes@0.10.25",
 };
 
 export interface Resultado {
@@ -47,6 +49,16 @@ export function correr(cmd: string, args: string[], opciones: { cwd?: string } =
     );
     hijo.on("close", (codigo) => resolve({ codigo: codigo ?? -1, stdout, stderr }));
   });
+}
+
+/**
+ * Corre una herramienta de npm (npx). En Windows npx es un .cmd y Node no lo deja ejecutar
+ * sin consola, así que va por cmd /c con argumentos fijos.
+ */
+export function correrNpx(args: string[], opciones: { cwd?: string } = {}): Promise<Resultado> {
+  return process.platform === "win32"
+    ? correr("cmd", ["/d", "/s", "/c", "npx", ...args], opciones)
+    : correr("npx", args, opciones);
 }
 
 export async function correrOFallar(cmd: string, args: string[], opciones: { cwd?: string } = {}) {
