@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { correrOFallar } from "../src/config.ts";
-import { analizarArchivo, leerSilencios, leerTranscripcion, encontrarMuletillas, type FraseTranscripta } from "../src/analisis.ts";
+import { analizarArchivo, hojaDeContactos, sondear, leerSilencios, leerTranscripcion, encontrarMuletillas, type FraseTranscripta } from "../src/analisis.ts";
 import { PlanEdicion, lineaDeTiempo, revisarPlan, duracionTotal } from "../src/plan.ts";
 import { palabrasEnLinea, agruparEnBloques, generarAss, generarSrt, tiempoAss } from "../src/subtitulos.ts";
 import { argumentosBorrador, filtroEncuadre } from "../src/render.ts";
@@ -172,4 +172,8 @@ test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async (
   assert.equal(salida.sondeo.alto, 1920);
   assert.ok(Math.abs(salida.sondeo.duracion - 4) < 0.15, `duración ${salida.sondeo.duracion}`);
   assert.ok(salida.sondeo.tieneAudio);
+  // Hoja de contactos de 4x3 alrededor de un corte
+  const hoja = await hojaDeContactos(path.join(dir, "borrador.mp4"), 1, 2.5, dir, { columnas: 4, filas: 3, ancho: 120 });
+  const s = await sondear(hoja);
+  assert.ok(s.ancho > 4 * 120 && s.alto > 3 * 200, `hoja ${s.ancho}x${s.alto}`);
 });

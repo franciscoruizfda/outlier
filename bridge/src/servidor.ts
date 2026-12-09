@@ -13,7 +13,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { config, correrOFallar } from "./config.ts";
-import { analizarArchivo, extraerFotogramas, resumenParaAgente, type AnalisisArchivo } from "./analisis.ts";
+import { analizarArchivo, extraerFotogramas, hojaDeContactos, resumenParaAgente, type AnalisisArchivo } from "./analisis.ts";
 import { PlanEdicion, revisarPlan, duracionTotal } from "./plan.ts";
 import { palabrasEnLinea, generarAss, generarSrt } from "./subtitulos.ts";
 import { argumentosBorrador } from "./render.ts";
@@ -142,6 +142,40 @@ servidor.registerTool(
         content.push({ type: "image" as const, data: (await fs.readFile(rutas[i])).toString("base64"), mimeType: "image/jpeg" });
       }
       return { content };
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "hoja_de_contactos",
+  {
+    description:
+      "Devuelve una sola imagen con una grilla de fotogramas seguidos de un tramo (por defecto 12 en 4x3; el texto dice el segundo de cada cuadro). Sirve para ver transiciones, zooms, animaciones de texto y cortes rápidos. Usar tramos cortos (0,5 a 3 s) alrededor de un corte para ver movimiento; tramos largos para ver el ritmo general.",
+    inputSchema: {
+      archivo: z.string(),
+      desde: z.number().min(0),
+      hasta: z.number().positive(),
+      columnas: z.number().int().min(2).max(8).default(4),
+      filas: z.number().int().min(1).max(6).default(3),
+    },
+  },
+  async ({ archivo, desde, hasta, columnas, filas }) => {
+    try {
+      const ruta = await hojaDeContactos(archivo, desde, hasta, path.join(config.trabajosDir, "_fotogramas"), { columnas, filas });
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text: `${archivo}, de ${desde} a ${hasta} s. Cuadros de izquierda a derecha y de arriba a abajo, en estos segundos: ${Array.from(
+              { length: columnas * filas },
+              (_, i) => (desde + (i * (hasta - desde)) / (columnas * filas)).toFixed(2),
+            ).join(", ")}`,
+          },
+          { type: "image" as const, data: (await fs.readFile(ruta)).toString("base64"), mimeType: "image/jpeg" },
+        ],
+      };
     } catch (e) {
       return error(e);
     }

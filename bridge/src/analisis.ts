@@ -205,3 +205,30 @@ export function resumenParaAgente(a: AnalisisArchivo): string {
   ];
   return lineas.join("\n");
 }
+
+/**
+ * Hoja de contactos: una sola imagen con N fotogramas seguidos de un tramo (grilla), para ver
+ * transiciones, zooms y cortes rápidos que se pierden entre fotogramas sueltos.
+ */
+export async function hojaDeContactos(
+  archivo: string,
+  desde: number,
+  hasta: number,
+  carpeta: string,
+  opciones: { columnas?: number; filas?: number; ancho?: number } = {},
+): Promise<string> {
+  const columnas = opciones.columnas ?? 4;
+  const filas = opciones.filas ?? 3;
+  const cuadros = columnas * filas;
+  const duracion = Math.max(0.1, hasta - desde);
+  await fs.mkdir(carpeta, { recursive: true });
+  const base = path.basename(archivo, path.extname(archivo)).replace(/[^\w-]/g, "_");
+  const ruta = path.join(carpeta, `${base}_${desde.toFixed(2)}-${hasta.toFixed(2)}_hoja.jpg`);
+  await correrOFallar(config.ffmpeg, [
+    "-hide_banner", "-loglevel", "error", "-y",
+    "-ss", String(desde), "-t", String(duracion), "-i", archivo,
+    "-vf", `fps=${(cuadros / duracion).toFixed(4)},scale=${opciones.ancho ?? 240}:-2,tile=${columnas}x${filas}:padding=4:margin=4`,
+    "-frames:v", "1", "-q:v", "4", ruta,
+  ]);
+  return ruta;
+}
