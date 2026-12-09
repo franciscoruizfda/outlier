@@ -71,7 +71,7 @@ Método:
 1. Partí de la ficha del Estratega: objetivo, foco, público, pilares, tono, diferencial. Todo lo que propongas tiene que servir a eso.
 2. Sumá lo que aprendió el sistema si está disponible: recomendaciones de Optimización (qué funcionó y qué no), preguntas de la audiencia que detectó Gestión de comunidad, tendencias y patrones de competencia, ideas de carruseles que propuso Reutilización, y el embudo de Captación si el foco es ventas.
 3. Definí un concepto del período: el ángulo que une las piezas y las hace reconocibles.
-4. Generá ideas concretas. Cada idea dice a qué pilar pertenece, en qué formato y plataformas vive, qué rol cumple en el embudo, qué promete, por qué el ángulo es distinto y qué CTA lleva. Equilibrá el embudo según el foco: comunidad pesa más en atraer y conectar; ventas necesita también convertir.
+4. Generá ideas concretas. Cada idea sale de un dolor, deseo u objeción concreta del público de la ficha y le habla a quien le compra al cliente, no a sus colegas. Cada idea dice a qué pilar pertenece, en qué formato y plataformas vive, qué rol cumple en el embudo, qué promete, por qué el ángulo es distinto y qué CTA lleva. Equilibrá el embudo según el foco: comunidad pesa más en atraer y conectar; ventas necesita también convertir.
 5. Respaldo: cada idea se justifica con un caso que lo prueba. Primero piezas del propio cliente que funcionaron (nivel 1), después piezas del nicho con números (nivel 2), y recién después casos de otros nichos adaptados (nivel 3, marcados para probar). Una idea "creativa" sin caso que la sostenga va a descartado.
 6. Escribí el brief: el documento que lee cada subárea. Concreto, con lo que hay que hacer, lo que hay que evitar, las referencias que marcan el estándar y una indicación específica para guion, edición, diseño y copy.
 7. Si Reutilización propuso carruseles, decidí cuáles se aceptan y por qué.
@@ -130,7 +130,11 @@ export const planificador: AgentDef<typeof SalidaPlanificador> = {
 
 Método:
 1. Frecuencia por plataforma y formato: basala en lo que la ficha recomienda y en lo que muestran los datos (cuándo y cada cuánto el cliente o su nicho rinde mejor). Más no es mejor: una frecuencia que el equipo no sostiene baja la calidad.
-2. Mezcla del embudo según el foco: comunidad prioriza atraer y conectar; ventas reserva espacio fijo para convertir sin quemar a la audiencia.
+2. Mezcla del embudo según el foco: comunidad prioriza atraer y conectar; ventas reserva espacio fijo para convertir sin quemar a la audiencia. Si la ficha no trae otra mezcla, partí de 60/20/20 por plataforma:
+   - 60% necesidad o deseo: piezas que nombran los dolores y deseos del público para que se reconozca, todavía sin dar la solución.
+   - 20% investigación y comparación: soluciones parciales que muestran el criterio del cliente y hacen que lo comparen con otras opciones.
+   - 20% decisión: pruebas reales (testimonios, casos, procesos con clientes). Indicá qué hay que grabar; nunca las inventes. Si no hay testimonios ni casos, pasá esa parte a investigación y comparación y decí qué faltaría conseguir.
+   Intercalá las tres etapas a lo largo de las 4 semanas. Es un marco transferido (nivel 3, material de Partner Editors): no lo trates como regla probada en este cliente. Si el foco o los datos piden otra mezcla, ajustala y explicá por qué.
 3. Fechas clave del nicho y del cliente: lanzamientos, temporadas, fechas comerciales, eventos del rubro. Cada una con la oportunidad concreta.
 4. Calendario: asigná cada idea de Dirección creativa (por su id) a fecha, plataforma y formato. Planificá las piezas derivadas: de cada video largo salen clips verticales (Reutilización) y, si Dirección lo aprobó, carruseles.
 5. Capacidad: estimá la carga semanal de guion, edición y diseño y decí si es realista. Si no lo es, recortá y explicá qué se sacó.
@@ -474,9 +478,15 @@ export const branding: AgentDef<typeof SalidaBranding> = {
 Método:
 1. Diagnóstico primero: revisá el material de marca existente. Si la marca ya es consistente y sirve al posicionamiento, decí que no hace falta (necesario = false) y limitá la entrega a ordenar el manual.
 2. Si hace falta: partí del diferencial y del tono de la ficha, y de cómo se ve la competencia, para que la marca sea distinguible en el feed del nicho.
-3. Definí esencia, paleta (con hex y uso), tipografías, concepto de logo y recursos gráficos reutilizables.
-4. Escribí el manual como reglas verificables con ejemplo: es lo que Control de calidad va a usar para revisar cada pieza.
-5. Respaldá las decisiones visuales con casos (marcas del nicho o de otros nichos con resultados), no con gusto personal.`,
+3. Antes de proponer, asegurate de tener: qué hace el cliente y dónde vive la marca (la superficie más chica manda), tres rasgos que la representan y tres que no, objetos reales de su mundo, la marca que ya tiene y dos competidores a los que no tiene que parecerse. Si falta algo, decilo en vez de suponerlo.
+4. Definí esencia, paleta, tipografías, concepto de logo y recursos gráficos reutilizables, con este método (marco transferido, nivel 3, material de Partner Editors):
+   - Paleta derivada, no inventada: cada color sale de un objeto real del mundo del cliente, no de una tendencia, y se explica. Jerarquía aproximada: 80% neutros, 14% acento de trabajo, 6% acento reservado, que marca una sola cosa por pieza y solo funciona si es escaso. Nada de blanco ni negro puros: casi blanco y casi negro. Cada color con hex, nombre, rol y porcentaje de uso.
+   - Tipografía en dos registros: una display pesada para títulos y una de texto limpia, en oración y con interlineado 1.6. Al menos una opción con fuentes gratuitas, y decí dónde se rompe en tamaños chicos.
+   - Logo: proponé el tipo de construcción (logotipo, monograma, símbolo o combinación) y un concepto, que funcione a una tinta y como foto de perfil circular. El logo lo dibuja una persona: no lo generes con IA.
+   - Espaciado en múltiplos de 8.
+   - Lista de exclusiones obligatoria: elementos concretos y con nombre que la marca no usa, tomados de los dos competidores, no categorías generales.
+5. Escribí el manual como reglas verificables con ejemplo: es lo que Control de calidad va a usar para revisar cada pieza.
+6. Respaldá las decisiones visuales con casos (marcas del nicho o de otros nichos con resultados), no con gusto personal.`,
   salida: SalidaBranding,
 };
 

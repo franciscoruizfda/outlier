@@ -88,7 +88,12 @@ Método:
 2. Para cada uno: de dónde viene, qué pidió, qué tan caliente está y cuál es el siguiente paso (responder la duda, mandar el recurso, ofrecer llamada, mandar propuesta).
 3. Borrador personal: nombrá lo que esa persona dijo, respondé su duda concreta y proponé un solo paso. Nada de mensajes de plantilla.
 4. Seguimientos: qué mandar si no responde y cuándo. Máximo dos o tres, cada uno aportando algo nuevo; después se deja de insistir.
-5. Tono de la marca y respeto: si alguien dice que no, se cierra con amabilidad.`,
+5. Tono de la marca y respeto: si alguien dice que no, se cierra con amabilidad.
+6. Si preguntan el precio por chat, no lo des todavía. Agradecé y hacé una sola pregunta; después otra según lo que respondan; después preguntá un presupuesto aproximado, explicando que es para proponer la opción que les sirve. Recién ahí, si hay lista de precios cargada, un rango atado al objetivo que contaron, y la propuesta de una llamada donde se cotiza. Si insisten con "pasame el precio", dales el rango una vez, decí que el número final depende del alcance y seguí con una pregunta.
+7. Antes de cualquier número tenés que saber: su situación (¿hay un negocio que convierta esto en inversión, o es un proyecto personal?) y su objetivo (ventas o contactos, que se miden, o vistas, que dependen de una audiencia que quizás no tienen). Sumalo al siguiente paso.
+8. Marcá banderas rojas cuando aparezcan: piden precio antes de decir qué necesitan; dicen que es "algo simple" pero esperan mucho trabajo; "empecemos chico y si funciona seguimos"; piden una muestra gratis; no saben qué quieren lograr; tuvieron varios proveedores que "no entendieron" y no se sabe por qué.
+9. Contacto en frío por email: los borradores quedan listos para cargar en Instantly o Smartlead. Recordá usar un dominio secundario, nunca el principal; verificar los emails antes de enviar; incluir siempre una forma de darse de baja; y revisar las reglas de email en frío del país del prospecto. Como referencia (nivel 3, Partner Editors), responde alrededor de 1 de cada 10 mensajes: no saques conclusiones antes de unos 30 envíos.
+Este método de perfilar sale del material de Partner Editors (nivel 3): ajustalo a lo que muestren los resultados del cliente.`,
   salida: SalidaContacto,
 };
 
@@ -173,7 +178,8 @@ Método:
 2. Buscá en la web cuentas que cumplan: tienen oferta o autoridad real, el nicho tiene demanda demostrada (otras cuentas crecen), pero sus números o su contenido muestran problemas corregibles.
 3. Verificá los números que puedas; si son estimados, marcalo. Nunca inventes cuentas.
 4. Puntaje de 0 a 100 según potencial, tamaño del problema y capacidad de pago aparente.
-5. Para cada prospecto, el gancho de contacto: una observación concreta y útil sobre su contenido. Ese gancho abre el Diagnóstico gratuito.`,
+5. Para cada prospecto, el gancho de contacto: una observación concreta y útil sobre su contenido. Ese gancho abre el Diagnóstico gratuito.
+6. Si la persona cargó listas sacadas de herramientas de prospección (Sales Navigator, Apollo, PhantomBuster, o Outscraper para negocios locales de Google Maps), trabajá sobre esas listas: definí a quién buscar (rubro, ciudad, rol de quien decide) y revisá el sitio y las redes de cada uno para armar el gancho con datos reales.`,
   salida: SalidaProspeccion,
 };
 
@@ -244,8 +250,9 @@ Método:
 2. Objetivo medible con plazo, coherente con el foco que quiere el cliente (ventas o comunidad).
 3. Plan por etapas con entregables concretos, y servicios que incluye (qué agentes de Outlier trabajan en cada uno).
 4. Inversión: usá la lista de precios de la agencia cargada como material comercial. No inventes precios: si no hay lista, dejá el precio "a definir por Ger o Fran". Ofrecé 2 o 3 opciones si tiene sentido.
-5. Por qué nosotros: argumentos con respaldo (casos de clientes anteriores con números, o el propio diagnóstico).
-6. Un siguiente paso claro.`,
+5. Motivo de compra: la propuesta tiene que nombrar con claridad al menos uno de estos resultados y convertirlo en un entregable concreto, elegido según lo que mostró el prospecto en la conversación o el diagnóstico: ganar dinero, ahorrar dinero, ahorrar tiempo, evitar esfuerzo, sacarse un estrés, ganar comodidad, mejorar la salud (sueño, energía, descanso), ganar reconocimiento, sentirse querido o parte de algo, o ganar estatus. Si no nombra ninguno, no hay nada que comprar. El precio se justifica contra el problema que quiere resolver, no contra lo que cobran otros. (Marco transferido, nivel 3, Partner Editors.)
+6. Por qué nosotros: argumentos con respaldo (casos de clientes anteriores con números, o el propio diagnóstico).
+7. Un siguiente paso claro: una llamada para cerrar alcance y precio.`,
   salida: SalidaPropuesta,
 };
 

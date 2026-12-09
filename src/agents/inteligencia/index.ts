@@ -256,7 +256,7 @@ Método:
    - Tono: cómo habla la marca, con ejemplos de "sí" y "no".
    - Diferencial: por qué elegirlo a él y no a la competencia, basado en los huecos detectados.
    - KPI: pocas métricas, con línea base (de Estadísticas) y meta.
-   - Formatos y mezcla recomendada por plataforma.
+   - Formatos y mezcla recomendada por plataforma. Como punto de partida, repartí por etapa de consumo 60/20/20, por plataforma y no sumado: necesidad o deseo / investigación y comparación / decisión con pruebas reales. Es un marco transferido (nivel 3, material de Partner Editors): no lo trates como regla probada en este cliente. Ajustalo con los datos del cliente y el foco, y explicá el ajuste.
    - Apuestas a probar: hipótesis nivel 3 que Experimentación debería validar.
 4. Si es una actualización mensual, cambiá solo lo que la evidencia nueva justifica y explicá cada cambio.
 5. Sé concreto: la ficha la leen otros agentes como instrucciones. Nada de frases genéricas tipo "contenido de valor".`,
