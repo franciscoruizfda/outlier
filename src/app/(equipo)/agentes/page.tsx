@@ -50,7 +50,6 @@ export default function Agentes() {
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-suave">{a.resumen}</p>
                           <div className="mt-2 flex flex-wrap gap-1.5">
-                            {a.modos.length === 1 && <Pildora>Solo agencia</Pildora>}
                             {a.web && (
                               <Pildora>
                                 <Globe className="size-3" /> Web

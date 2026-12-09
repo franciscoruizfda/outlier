@@ -47,7 +47,6 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
         }
         sub={
           <span className="flex flex-wrap gap-2">
-            <Pildora>{cliente.modo === "agencia" ? "Agencia" : "Usuario"}</Pildora>
             <Pildora
               className={
                 cliente.foco === "ventas"

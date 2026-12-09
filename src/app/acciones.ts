@@ -58,7 +58,8 @@ export async function crearCliente(fd: FormData) {
   await miembroActual();
   const nombre = texto(fd, "nombre");
   if (!nombre) throw new Error("Falta el nombre");
-  const modo = texto(fd, "modo") === "usuario" ? "usuario" : "agencia";
+  // Todos los clientes son de agencia: aprueban Ger o Fran y el cliente ve los resultados con su link.
+  const modo = "agencia" as const;
   const foco = texto(fd, "foco") === "comunidad" ? "comunidad" : "ventas";
   const canales = texto(fd, "canales")
     .split("\n")

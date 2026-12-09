@@ -1,4 +1,4 @@
-import { Briefcase, HeartHandshake, ShoppingBag, User } from "lucide-react";
+import { HeartHandshake, ShoppingBag, type LucideIcon } from "lucide-react";
 import { crearCliente } from "@/app/acciones";
 import { Boton, campo, Tarjeta, Titulo } from "@/app/ui";
 
@@ -15,7 +15,7 @@ function Opcion({
   value: string;
   titulo: string;
   ayuda: string;
-  icono: typeof User;
+  icono: LucideIcon;
   defecto?: boolean;
   color: string;
 }) {
@@ -52,14 +52,6 @@ export default function NuevoCliente() {
             <span className={etiqueta}>Nombre</span>
             <input name="nombre" required placeholder="Ej: Juan Finanzas" className={campo} />
           </label>
-
-          <div>
-            <span className={etiqueta}>Modo</span>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Opcion name="modo" value="agencia" titulo="Agencia" ayuda="Cliente nuestro: aprueban solo Ger o Fran. El cliente ve los resultados aprobados con un link." icono={Briefcase} color="bg-comercial" defecto />
-              <Opcion name="modo" value="usuario" titulo="Usuario de la app" ayuda="Aprueba el propio usuario." icono={User} color="bg-inteligencia" />
-            </div>
-          </div>
 
           <div>
             <span className={etiqueta}>Foco</span>

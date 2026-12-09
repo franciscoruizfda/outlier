@@ -121,7 +121,6 @@ export default async function Inicio() {
                       </div>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Pildora>{c.modo === "agencia" ? "Agencia" : "Usuario"}</Pildora>
                       <Pildora className={c.foco === "ventas" ? "border-orange-500/30 text-orange-300" : "border-sky-500/30 text-sky-300"}>
                         {c.foco === "ventas" ? "Foco ventas" : "Foco comunidad"}
                       </Pildora>
