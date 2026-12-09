@@ -10,19 +10,28 @@ La lista de agentes sale del Figma de Mortal (bloque "Agentes · Versión 2").
 
 ```bash
 npm install
-ant auth login               # o poner ANTHROPIC_API_KEY en .env.local
 npm run dev                  # http://localhost:3000
 ```
 
-Los agentes usan Claude por la API de Anthropic, que se paga por uso desde la consola
-(platform.claude.com), aparte de la suscripción de claude.ai. `ant auth login` abre el navegador
-y deja la sesión guardada; la app la toma sola, sin copiar claves.
-
-> Si Claude Code te avisa que su `/login` está por vencer o venció, corré `/login` antes de seguir:
-> si no, Claude Code puede pasarse a esta sesión de la consola sin preguntar y cobrarle la conversación.
-
 Sin `DATABASE_URL` usa PGlite (Postgres embebido) en `./.data`, así no hace falta instalar nada.
 Para producción se apunta `DATABASE_URL` a Supabase; las migraciones (`./drizzle`) se aplican solas.
+
+## Quién razona: Claude con tu suscripción
+
+La app no paga ninguna API. Cuando se corre un agente, la entrega queda **esperando a Claude** y
+hay dos formas de resolverla:
+
+1. **Skill de Outlier** (`.claude/skills/outlier/`): abrí Claude Code en esta carpeta y pedí
+   *"procesá la cola de Outlier"*. Claude toma los trabajos de `GET /api/trabajos`, razona como
+   cada agente y los devuelve con `POST /api/trabajos/{entregaId}`.
+2. **A mano**: en la entrega, *Copiar prompt*, pegarlo en claude.ai y pegar la respuesta.
+
+En los dos casos la app valida el formato y la regla de respaldo, y deja la entrega pendiente de
+aprobación. Si algún día se quiere que corra solo, el código para la API de Anthropic está en
+`src/engine/claude.ts` (se activa poniendo `razonamiento = 'api'` en el cliente).
+
+Si la app se publica en internet, definí `OUTLIER_TOKEN` y `EDICION_TOKEN`: sin token, las rutas
+`/api/*` solo aceptan pedidos desde la misma máquina.
 
 ## Cómo está armada
 
@@ -45,12 +54,11 @@ Para producción se apunta `DATABASE_URL` a Supabase; las migraciones (`./drizzl
 - **Foco y ficha:** todos los agentes reciben el foco del cliente (ventas o comunidad) y la ficha
   aprobada del Estratega.
 
-### Modelo
+### El pedido de cada agente
 
-Todos los agentes usan `claude-opus-5-5` con pensamiento adaptativo, salida estructurada y el
-respaldo automático de modelo ante rechazos (`fallbacks: "default"`). Cada agente define su
-esfuerzo (`esfuerzo`) y, si hace falta, búsqueda web (`web: true`). Se puede cambiar el modelo por
-agente con `modelo`.
+`src/engine/prompt.ts` arma lo mismo para cualquier ejecutor: los principios, las instrucciones
+del agente, su entrada y el esquema JSON de su salida. Si el agente usa la web (`web: true`), el
+pedido lo indica.
 
 ## Edición (agentes externos)
 
@@ -64,7 +72,7 @@ Se conectan por una cola HTTP; el detalle está en `src/agents/edicion/contrato.
    `marcas[]`, `musica[]`) o `{ "error": "motivo" }`.
 4. Queda pendiente de aprobación como cualquier otra entrega.
 
-Autenticación: `Authorization: Bearer $EDICION_TOKEN`.
+Autenticación: `Authorization: Bearer $EDICION_TOKEN` (en local sin token, solo desde la misma máquina).
 
 ## Estado
 
@@ -79,7 +87,7 @@ Los 32 agentes del Figma están definidos. 30 tienen su razonamiento escrito; lo
 | Edición | Horizontal y vertical (externos) | `src/agents/edicion/contrato.ts` |
 
 Pendiente:
-- Probar cada agente con casos reales y ajustar prompts (hace falta `ANTHROPIC_API_KEY`).
+- Probar cada agente con casos reales y ajustar prompts.
 - Login (hoy cualquiera con acceso a la app puede aprobar).
 - Que Dirección creativa revise el trabajo de cada subárea antes de que llegue a Ger o Fran (hoy la revisión humana es directa).
 - Trabajar por pieza (hoy cada agente entrega un lote por período).

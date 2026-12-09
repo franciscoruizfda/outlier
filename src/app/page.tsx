@@ -2,7 +2,6 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { agente } from "@/agents/registry";
-import { hayCredenciales } from "@/engine/claude";
 import { Enlace, Pildora, Tarjeta, Titulo } from "./ui";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +22,6 @@ export default async function Inicio() {
         Inicio
       </Titulo>
 
-      {!hayCredenciales() && (
-        <Tarjeta className="mb-6 border-amber-300 bg-amber-50 text-sm">
-          Falta conectar Claude para que los agentes trabajen: corré <code>ant auth login</code> en la terminal, o
-          agregá <code>ANTHROPIC_API_KEY</code> en <code>.env.local</code>.
-        </Tarjeta>
-      )}
 
       <section className="mb-10">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">

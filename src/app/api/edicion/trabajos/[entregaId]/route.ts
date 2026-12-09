@@ -1,9 +1,9 @@
 import { completarEdicion } from "@/engine/motor";
-import { autorizado } from "../../autorizar";
+import { autorizado } from "../../../autorizar";
 
 /** POST /api/edicion/trabajos/{entregaId} con SalidaEdicion (o { error }) → queda pendiente de aprobación. */
 export async function POST(req: Request, ctx: RouteContext<"/api/edicion/trabajos/[entregaId]">) {
-  if (!autorizado(req)) return Response.json({ error: "No autorizado" }, { status: 401 });
+  if (!autorizado(req, "EDICION_TOKEN")) return Response.json({ error: "No autorizado" }, { status: 401 });
   const { entregaId } = await ctx.params;
   let cuerpo: unknown;
   try {
