@@ -30,7 +30,7 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
 3. Estilos simples en el plan (`textos[]` con `estilo`: gancho, enfasis, cta, titulo, dato) y `mogrt` con el nombre
    exacto del inventario.
 4. Motion a medida:
-   - Usá la skill de HyperFrames (y `motion-designer` para curvas y tiempos) para crear la composición en
+   - Usá la skill de HyperFrames (y `motion-designer` para curvas y tiempos, si está instalada) para crear la composición en
      `D:\Outlier\HyperFrames\<trabajo>-<id>`, 1080x1920, 30 fps, **html y body con `background: transparent`**.
    - Lo grande entra lento y lo chico rápido; nada de fundidos genéricos; nada quieto más de 2 s.
    - `render_motion` → MOV ProRes 4444 (Premiere) y WebM con alfa (borrador). Analizá el MOV con
