@@ -16,12 +16,18 @@ description: Paso 11 de la edición: musicalizar y poner efectos de sonido. Tema
 Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y textos.
 
 ## Cómo
-1. Elegí el clima por tramo según el mapa (las carpetas de `recursos/musica` están por clima).
+1. **La música va antes que el B-roll y los textos:** se elige sobre el corte, escuchando sin mirar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
+   Descartá por tipo (rítmica o ambiental), después estética y mood, según el concepto de la marca. Para explicar,
+   60 a 80 BPM. Las carpetas de `recursos/musica` están por clima.
+   - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
-3. Volumen: música entre -24 y -18 dB debajo de la voz (`volumenDb`); que baje en las frases clave si hace falta.
+3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), SFX -10 a -20 dB. Anotá en `notas`
+   que en Premiere la música lleve EQ bajando los medios para que no pise la voz.
 4. Cortes de música en el beat cuando cambia el tramo.
-5. SFX: uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más.
+5. SFX: uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
+   importantes, en capas: grave + medio + agudo.
+6. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
 
 ## En el plan
 `musica[]` (tema, link, licencia, archivo, desde, hasta, volumenDb), `sfx[]` (descripcion, enLinea, archivo).

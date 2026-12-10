@@ -17,14 +17,19 @@ Que Ger corrija la idea en palabras, antes de que se renderice nada.
 
 ## Cómo
 1. Elegí el **modo** (venta, storytelling o correcta) según brief, guion y foco del cliente.
-2. Definí el **gancho**: qué se ve y se escucha en los primeros 2 s. Si hay una frase más fuerte que la del guion,
+2. **Concepto de la marca:** 1 o 2 palabras de cómo tiene que sentirse el cliente (por ejemplo "misterio",
+   "cercanía", "autoridad"). Buscalo en la ficha o en lecciones del cliente; si no hay, proponelo. De ahí salen
+   paleta, música, sonidos y transiciones de toda la pieza (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
+3. Marcá cada tramo por lo que pasa: **problema, solución, objeción, prueba, CTA**. Que el video suba y baje
+   (no plano después del gancho).
+4. Definí el **gancho**: qué se ve y se escucha en los primeros 2 s. Si hay una frase más fuerte que la del guion,
    proponela.
-3. Armá la tabla por tramo (o por segundo en piezas de menos de 20 s):
+5. Armá la tabla por tramo (o por segundo en piezas de menos de 20 s):
 
 | Seg. | Qué se ve | Qué se escucha | Texto o gráfico | Recurso (MOGRT, preset, motion, SFX, tema) |
 | --- | --- | --- | --- | --- |
 
-4. Mostrásela a Ger y **esperá su OK o sus cambios**. Si dijo "dale sin preguntar", seguí y mostrala junto al
+6. Mostrásela a Ger y **esperá su OK o sus cambios**. Si dijo "dale sin preguntar", seguí y mostrala junto al
    borrador.
 
 ## Sale

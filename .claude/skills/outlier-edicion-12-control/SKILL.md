@@ -20,8 +20,10 @@ Que a Ger le llegue algo que ya pasó todos los controles.
 2. `hoja_de_contactos` de los primeros 3 s y de cada cambio de tramo; `ver_fotogramas` en momentos puntuales.
 3. **Controles que no se negocian** de [rubrica.md](../outlier-edicion-vertical/rubrica.md): si falla uno, corregí
    el paso que corresponde, volvé a renderizar y revisá de nuevo. **Si una captura está mal, el video está mal.**
-4. Puntuá con la rúbrica. Si algo queda debajo de 4, corregí (máximo 2 vueltas; después mostrale a Ger qué falta).
-5. Hoja final de 6 cuadros (`columnas: 3, filas: 2`) de todo el video para mandarle a Ger.
+4. Sonido: revisá que no haya silencios muertos y que la voz se entienda por encima de la música. Pedile a Ger
+   que escuche el export en auriculares, parlante y celular antes de entregar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
+5. Puntuá con la rúbrica. Si algo queda debajo de 4, corregí (máximo 2 vueltas; después mostrale a Ger qué falta).
+6. Hoja final de 6 cuadros (`columnas: 3, filas: 2`) de todo el video para mandarle a Ger.
 
 ## Sale
 Puntaje, hoja de 6 cuadros y la lista de lo que queda para Premiere.

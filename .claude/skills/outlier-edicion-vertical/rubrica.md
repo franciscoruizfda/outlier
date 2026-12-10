@@ -23,7 +23,7 @@ Se revisan primero, con `hoja_de_contactos` y `ver_fotogramas`. Si falla uno, se
 | Ritmo | Sin aire muerto, cambios acordes al modo | Algún bache o exceso de cortes | Silencios, muletillas o monotonía |
 | Imagen y reencuadre | Sujeto bien ubicado, cortes que no saltan | Algún encuadre flojo | Cabezas cortadas o sujeto fuera de cuadro |
 | Subtítulos y textos | Legibles, en zona segura, resaltan lo clave | Legibles pero planos o tapan algo | Ilegibles, tapados por la interfaz o con errores |
-| B-roll y recursos | Ilustran lo que se dice, suman | Correctos pero genéricos | Distraen o no tienen que ver |
+| B-roll y recursos | Apoyan la idea con metáfora o prueba en pantalla, suman | Correctos pero literales o genéricos | Distraen o no tienen que ver |
 | Sonido | Voz limpia y adelante, música y SFX acompañan, -14 LUFS | Algún desbalance | Voz tapada, picos o música sin licencia |
 | CTA y objetivo | CTA claro alineado al foco del cliente | CTA débil | Sin CTA o contradice el foco |
 | Marca del cliente | Tono, colores y estilo de la ficha | Neutro | Va contra la marca |
