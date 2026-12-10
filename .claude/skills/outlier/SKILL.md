@@ -52,7 +52,9 @@ deja **pendiente de aprobación** para que lo revise una persona (Ger, Fran o el
    van en español rioplatense.
 
 3. Antes de enviar, revisá vos mismo que cada objeto con `respaldo` tenga al menos un respaldo
-   con `fuente` y `datos`, y que los de nivel 3 expliquen la `adaptacion`. Si algo no tiene
+   con `titulo` (el título exacto del video), `creador`, `link` y `datos` (los números, en pocas
+   palabras), y que los de nivel 3 expliquen la `adaptacion`. Escribí corto: descripciones de una o
+   dos oraciones. Si algo no tiene
    respaldo, sacalo y ponelo en `descartado` (si el esquema lo tiene).
 
 4. Enviá la salida:

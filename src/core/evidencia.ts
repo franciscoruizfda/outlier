@@ -10,15 +10,15 @@ import { z } from "zod";
  */
 export const Respaldo = z.object({
   nivel: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  fuente: z
-    .string()
-    .describe("De dónde sale: pieza del cliente, cuenta del nicho o caso de otro nicho, con link o nombre exacto."),
+  titulo: z.string().describe("Título exacto del video o la pieza que lo prueba. Nada más: sin descripción."),
+  creador: z.string().describe("La cuenta o creador que lo publicó (por ejemplo @cuenta). Si es del cliente, su cuenta."),
+  link: z.string().describe("Link directo al video o la pieza. Vacío solo si de verdad no hay link."),
   datos: z
     .string()
-    .describe("Los números que lo prueban (vistas, retención, CTR, ventas, comparación contra el promedio)."),
+    .describe("Los números que lo prueban, en pocas palabras (por ejemplo: 480k vistas, x13 su promedio). No se muestran en la tarjeta, pero son obligatorios."),
   adaptacion: z
     .string()
-    .describe("Solo nivel 3: cómo se adapta al nicho del cliente y por qué debería transferir. Vacío en nivel 1 y 2."),
+    .describe("Solo nivel 3: en una oración, cómo se adapta al nicho del cliente. Vacío en nivel 1 y 2."),
   probarConExperimento: z
     .boolean()
     .describe("true si conviene validarlo con una prueba A/B antes de adoptarlo como regla."),
@@ -68,8 +68,9 @@ export function validarEvidencia(valor: unknown, ruta = "salida"): ProblemaEvide
         problemas.push({ ruta, problema: "Decisión sin respaldo." });
       } else {
         respaldos.forEach((r, i) => {
-          const rr = r as Partial<Respaldo>;
-          if (!rr.fuente?.trim()) problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Respaldo sin fuente." });
+          const rr = r as Partial<Respaldo> & { fuente?: string };
+          if (!rr.titulo?.trim() && !rr.creador?.trim() && !rr.fuente?.trim())
+            problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Respaldo sin video ni creador." });
           if (!rr.datos?.trim()) problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Respaldo sin números." });
           if (rr.nivel === 3 && !rr.adaptacion?.trim())
             problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Nivel 3 sin explicar la adaptación al nicho." });
