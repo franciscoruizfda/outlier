@@ -19,6 +19,7 @@ import { palabrasEnLinea, generarAss, generarSrt } from "./subtitulos.ts";
 import { argumentosBorrador } from "./render.ts";
 import { generarXmlPremiere } from "./premiere-xml.ts";
 import * as memoria from "./memoria.ts";
+import { analizarTema, analizarCarpeta, filtrarTemas } from "./musica.ts";
 import * as outlier from "./outlier.ts";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
@@ -176,6 +177,51 @@ servidor.registerTool(
           { type: "image" as const, data: (await fs.readFile(ruta)).toString("base64"), mimeType: "image/jpeg" },
         ],
       };
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+// ---------- Música ----------
+servidor.registerTool(
+  "analizar_musica",
+  {
+    description:
+      "Mide temas de música para elegir la pista: reparto de energía en graves, medios (300-3400 Hz, donde vive la voz) y agudos, choque con la voz (bajo/medio/alto), BPM estimado, si es rítmica o ambiental, tonalidad estimada (mayor/menor) y LUFS. Con `archivo` analiza un tema; con `carpeta` analiza toda la biblioteca (con caché, se puede repetir para seguir) y devuelve los que pasan los filtros, ordenados de menos a más choque con la voz. Es una ayuda: la decisión final se escucha.",
+    inputSchema: {
+      archivo: z.string().optional(),
+      carpeta: z.string().optional(),
+      tipo: z.enum(["rítmica", "ambiental"]).optional(),
+      modo: z.enum(["mayor", "menor"]).optional(),
+      bpmMin: z.number().optional(),
+      bpmMax: z.number().optional(),
+      choqueMaximo: z.enum(["bajo", "medio", "alto"]).optional(),
+      limite: z.number().int().min(1).max(500).default(150),
+      mostrar: z.number().int().min(1).max(100).default(15),
+    },
+  },
+  async ({ archivo, carpeta, limite, mostrar, ...filtro }) => {
+    try {
+      if (archivo) return json(await analizarTema(archivo));
+      if (!carpeta) throw new Error("Pasá `archivo` o `carpeta`.");
+      const { temas, errores } = await analizarCarpeta(carpeta, { limite });
+      const elegidos = filtrarTemas(temas, filtro);
+      return json({
+        analizados: temas.length,
+        pasanFiltros: elegidos.length,
+        temas: elegidos.slice(0, mostrar).map((t) => ({
+          archivo: t.archivo,
+          energia: t.energia,
+          choqueConVoz: t.choqueConVoz,
+          percentilMedios: t.percentilMedios,
+          bpm: t.bpm,
+          tipo: t.tipo,
+          tonalidad: t.tonalidad,
+          sonoridadLufs: t.sonoridadLufs,
+        })),
+        errores: errores.slice(0, 10),
+      });
     } catch (e) {
       return error(e);
     }

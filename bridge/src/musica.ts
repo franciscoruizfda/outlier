@@ -1,0 +1,336 @@
+/**
+ * Análisis de temas musicales para elegir la pista: reparto de energía en graves, medios (donde vive la voz) y
+ * agudos, tempo estimado y modo (mayor o menor) estimado. Todo con FFmpeg y cálculo propio, sin librerías.
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { config, correrOFallar } from "./config.ts";
+import { sondear } from "./analisis.ts";
+
+export const BANDAS = {
+  graves: [20, 250],
+  medios: [300, 3400], // la zona de la voz: si el tema está cargado acá, pisa al que habla
+  agudos: [4000, 16000],
+} as const;
+
+export interface AnalisisTema {
+  archivo: string;
+  nombre: string;
+  duracion: number;
+  ventana: { desde: number; hasta: number };
+  /** Reparto de la energía entre las tres bandas, en % (suma ~100). */
+  energia: { graves: number; medios: number; agudos: number };
+  /** Cuánto compite con la voz: bajo, medio o alto (según el % de medios; ruido rosa da ~39 %). */
+  choqueConVoz: "bajo" | "medio" | "alto";
+  bpm: number | null;
+  /** Qué tan marcado es el pulso (0 a 1): alto = rítmica, bajo = ambiental. */
+  pulso: number;
+  tipo: "rítmica" | "ambiental";
+  tonalidad: { tonica: string; modo: "mayor" | "menor"; confianza: number } | null;
+  sonoridadLufs: number | null;
+  /** En una carpeta: qué % de los temas tiene menos medios que este (0 = el que menos pisa la voz). */
+  percentilMedios?: number;
+}
+
+const NOTAS = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+// Perfiles de Krumhansl-Kessler.
+const PERFIL_MAYOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+const PERFIL_MENOR = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+
+export function choqueDe(medios: number): AnalisisTema["choqueConVoz"] {
+  return medios >= 45 ? "alto" : medios >= 28 ? "medio" : "bajo";
+}
+
+/** Ventana de análisis: hasta 60 s del medio del tema (salta intros y finales). */
+export function ventanaDe(duracion: number, largo = 60) {
+  if (duracion <= largo) return { desde: 0, hasta: duracion };
+  const desde = Math.max(0, duracion / 2 - largo / 2);
+  return { desde, hasta: desde + largo };
+}
+
+/** Decodifica a PCM mono float32. */
+async function pcm(archivo: string, desde: number, largo: number, frecuencia: number): Promise<Float32Array> {
+  return new Promise((resolve, reject) => {
+    const hijo = spawn(
+      config.ffmpeg,
+      ["-v", "error", "-ss", String(desde), "-t", String(largo), "-i", archivo, "-ac", "1", "-ar", String(frecuencia), "-f", "f32le", "-"],
+      { windowsHide: true },
+    );
+    const trozos: Buffer[] = [];
+    let err = "";
+    hijo.stdout.on("data", (d: Buffer) => trozos.push(d));
+    hijo.stderr.on("data", (d) => (err += d));
+    hijo.on("error", reject);
+    hijo.on("close", (codigo) => {
+      if (codigo !== 0) return reject(new Error(`ffmpeg no pudo leer ${archivo}: ${err.slice(-500)}`));
+      const b = Buffer.concat(trozos);
+      const copia = new ArrayBuffer(b.length - (b.length % 4));
+      new Uint8Array(copia).set(b.subarray(0, copia.byteLength));
+      resolve(new Float32Array(copia));
+    });
+  });
+}
+
+/** FFT radix-2 en el lugar. */
+export function fft(re: Float64Array, im: Float64Array) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let largo = 2; largo <= n; largo <<= 1) {
+    const ang = (-2 * Math.PI) / largo;
+    for (let i = 0; i < n; i += largo) {
+      for (let k = 0; k < largo / 2; k++) {
+        const c = Math.cos(ang * k);
+        const s = Math.sin(ang * k);
+        const a = i + k;
+        const b = a + largo / 2;
+        const tr = re[b] * c - im[b] * s;
+        const ti = re[b] * s + im[b] * c;
+        re[b] = re[a] - tr;
+        im[b] = im[a] - ti;
+        re[a] += tr;
+        im[a] += ti;
+      }
+    }
+  }
+}
+
+/** Espectro de potencia promedio y cromagrama (energía por nota) de una señal. */
+export function espectro(senal: Float32Array, frecuencia: number, n = 4096) {
+  const potencia = new Float64Array(n / 2);
+  const croma = new Float64Array(12);
+  const ventana = new Float64Array(n).map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)));
+  let cuadros = 0;
+  for (let ini = 0; ini + n <= senal.length; ini += n / 2) {
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    for (let i = 0; i < n; i++) re[i] = senal[ini + i] * ventana[i];
+    fft(re, im);
+    for (let k = 1; k < n / 2; k++) {
+      const p = re[k] * re[k] + im[k] * im[k];
+      potencia[k] += p;
+      const f = (k * frecuencia) / n;
+      if (f >= 65 && f <= 2100) {
+        const nota = Math.round(12 * Math.log2(f / 261.6256)); // 0 = Do central
+        croma[((nota % 12) + 12) % 12] += Math.sqrt(p);
+      }
+    }
+    cuadros++;
+  }
+  return { potencia, croma, cuadros, resolucion: frecuencia / n };
+}
+
+export function repartoDeBandas(potencia: Float64Array, resolucion: number) {
+  const suma = (lo: number, hi: number) => {
+    let t = 0;
+    for (let k = Math.ceil(lo / resolucion); k <= Math.floor(hi / resolucion) && k < potencia.length; k++) t += potencia[k];
+    return t;
+  };
+  const g = suma(...BANDAS.graves);
+  const m = suma(...BANDAS.medios);
+  const a = suma(...BANDAS.agudos);
+  const total = g + m + a || 1;
+  const pct = (x: number) => Math.round((1000 * x) / total) / 10;
+  return { graves: pct(g), medios: pct(m), agudos: pct(a) };
+}
+
+function correlacion(x: number[], y: number[]) {
+  const mx = x.reduce((s, v) => s + v, 0) / x.length;
+  const my = y.reduce((s, v) => s + v, 0) / y.length;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < x.length; i++) {
+    num += (x[i] - mx) * (y[i] - my);
+    dx += (x[i] - mx) ** 2;
+    dy += (y[i] - my) ** 2;
+  }
+  return num / (Math.sqrt(dx * dy) || 1);
+}
+
+/** Tonalidad estimada (Krumhansl): la tónica y el modo cuyo perfil mejor correlaciona con el cromagrama. */
+export function tonalidadDe(croma: Float64Array): AnalisisTema["tonalidad"] {
+  const c = Array.from(croma);
+  if (c.every((v) => v === 0)) return null;
+  const puntajes: { tonica: string; modo: "mayor" | "menor"; r: number }[] = [];
+  for (let t = 0; t < 12; t++) {
+    const rotado = c.map((_, i) => c[(i + t) % 12]);
+    puntajes.push({ tonica: NOTAS[t], modo: "mayor", r: correlacion(rotado, PERFIL_MAYOR) });
+    puntajes.push({ tonica: NOTAS[t], modo: "menor", r: correlacion(rotado, PERFIL_MENOR) });
+  }
+  puntajes.sort((a, b) => b.r - a.r);
+  const [mejor, segunda] = puntajes;
+  return { tonica: mejor.tonica, modo: mejor.modo, confianza: Math.round(Math.max(0, mejor.r - segunda.r) * 100) / 100 };
+}
+
+/**
+ * Tempo por autocorrelación de la envolvente de ataques (cuadros de 512 muestras).
+ * Devuelve el BPM entre 60 y 180 y qué tan marcado es el pulso.
+ */
+export function tempoDe(senal: Float32Array, frecuencia: number) {
+  // Flujo espectral: suma de los aumentos de magnitud por banda entre cuadros. Un tono sostenido no suma nada.
+  const n = 1024;
+  const salto = 256;
+  const ventana = new Float64Array(n).map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)));
+  const maxK = Math.min(n / 2, Math.floor((5000 * n) / frecuencia));
+  let pico = 0;
+  for (const v of senal) pico = Math.max(pico, Math.abs(v));
+  const escala = pico > 0 ? 1 / pico : 1; // nivel normalizado: el umbral no depende del volumen del tema
+  let previo: Float64Array | null = null;
+  const ataques: number[] = [];
+  for (let ini = 0; ini + n <= senal.length; ini += salto) {
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    for (let i = 0; i < n; i++) re[i] = senal[ini + i] * escala * ventana[i];
+    fft(re, im);
+    const mag = new Float64Array(maxK);
+    for (let k = 1; k < maxK; k++) mag[k] = Math.log1p(100 * Math.hypot(re[k], im[k]));
+    let flujo = 0;
+    if (previo) for (let k = 1; k < maxK; k++) flujo += Math.max(0, mag[k] - previo[k]);
+    ataques.push(flujo);
+    previo = mag;
+  }
+  const media = ataques.reduce((s, v) => s + v, 0) / (ataques.length || 1);
+  const o = ataques.map((v) => v - media);
+  const cuadrosPorSeg = frecuencia / salto;
+  const r0 = o.reduce((s, v) => s + v * v, 0) || 1;
+  let mejor = { bpm: 0, r: -Infinity };
+  const crudos: number[] = [];
+  for (let bpm = 60; bpm <= 180; bpm += 0.5) {
+    const lag = (60 / bpm) * cuadrosPorSeg;
+    const l0 = Math.floor(lag);
+    const f = lag - l0;
+    let r = 0;
+    for (let i = 0; i + l0 + 1 < o.length; i++) r += o[i] * (o[i + l0] * (1 - f) + o[i + l0 + 1] * f);
+    // Leve preferencia por tempos cercanos a 100 para evitar dobles y mitades.
+    const peso = Math.exp(-0.5 * (Math.log2(bpm / 100) / 0.9) ** 2);
+    crudos.push(r);
+    if (r * peso > mejor.r) mejor = { bpm, r: r * peso };
+  }
+  // Pulso: cuánto sobresale el mejor tempo sobre el resto (una señal sin beat da una curva plana).
+  const orden = [...crudos].sort((a, b) => a - b);
+  const mediana = orden[Math.floor(orden.length / 2)];
+  const picoR = orden[orden.length - 1];
+  // Con muy poco movimiento espectral (pads, drones) no hay pulso, aunque la curva tenga un pico.
+  const pulso = media < 8 ? 0 : Math.max(0, Math.min(1, (picoR - mediana) / r0));
+  return { bpm: mejor.r > 0 ? Math.round(mejor.bpm) : null, pulso: Math.round(pulso * 100) / 100 };
+}
+
+async function sonoridad(archivo: string, desde: number, largo: number): Promise<number | null> {
+  const r = await correrOFallar(config.ffmpeg, [
+    "-hide_banner", "-nostats", "-ss", String(desde), "-t", String(largo), "-i", archivo, "-af", "ebur128", "-f", "null", "-",
+  ]);
+  const m = /I:\s+(-?[\d.]+) LUFS/.exec(r.stderr.split("Summary:").pop() ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+export async function analizarTema(archivo: string): Promise<AnalisisTema> {
+  const s = await sondear(archivo);
+  if (!s.tieneAudio) throw new Error(`${archivo} no tiene audio`);
+  const ventana = ventanaDe(s.duracion);
+  const largo = ventana.hasta - ventana.desde;
+  const [alta, baja, lufs] = await Promise.all([
+    pcm(archivo, ventana.desde, largo, 32000),
+    pcm(archivo, ventana.desde, largo, 11025),
+    sonoridad(archivo, ventana.desde, largo),
+  ]);
+  const esp = espectro(alta, 32000, 8192);
+  const energia = repartoDeBandas(esp.potencia, esp.resolucion);
+  const tono = espectro(baja, 11025, 8192);
+  const { bpm, pulso } = tempoDe(baja, 11025);
+  return {
+    archivo,
+    nombre: path.basename(archivo),
+    duracion: Math.round(s.duracion * 10) / 10,
+    ventana: { desde: Math.round(ventana.desde), hasta: Math.round(ventana.hasta) },
+    energia,
+    choqueConVoz: choqueDe(energia.medios),
+    bpm,
+    pulso,
+    tipo: pulso >= 0.2 ? "rítmica" : "ambiental",
+    // Sin pulso claro el BPM no significa nada.
+    ...(pulso < 0.2 ? { bpm: null } : {}),
+    tonalidad: tonalidadDe(tono.croma),
+    sonoridadLufs: lufs,
+  };
+}
+
+const EXTENSIONES = new Set([".mp3", ".wav", ".aif", ".aiff", ".m4a", ".flac", ".ogg", ".aac"]);
+
+export async function listarAudios(carpeta: string, recursivo = true): Promise<string[]> {
+  const out: string[] = [];
+  for (const e of await fs.readdir(carpeta, { withFileTypes: true })) {
+    if (e.name.startsWith(".")) continue;
+    const ruta = path.join(carpeta, e.name);
+    if (e.isDirectory() && recursivo) out.push(...(await listarAudios(ruta, true)));
+    else if (e.isFile() && EXTENSIONES.has(path.extname(e.name).toLowerCase())) out.push(ruta);
+  }
+  return out.sort();
+}
+
+/** Caché por carpeta (.analisis-musica.json), para no volver a analizar temas que no cambiaron. */
+export async function analizarCarpeta(
+  carpeta: string,
+  opciones: { recursivo?: boolean; limite?: number; alAvanzar?: (hechos: number, total: number) => void } = {},
+) {
+  const rutaCache = path.join(carpeta, ".analisis-musica.json");
+  let cache: Record<string, { mtime: number; analisis: AnalisisTema }> = {};
+  try {
+    cache = JSON.parse(await fs.readFile(rutaCache, "utf8"));
+  } catch {
+    /* sin caché */
+  }
+  const archivos = (await listarAudios(carpeta, opciones.recursivo ?? true)).slice(0, opciones.limite ?? 500);
+  const temas: AnalisisTema[] = [];
+  const errores: { archivo: string; error: string }[] = [];
+  let hechos = 0;
+  for (const a of archivos) {
+    const mtime = (await fs.stat(a)).mtimeMs;
+    const clave = path.relative(carpeta, a);
+    try {
+      if (cache[clave]?.mtime === mtime) temas.push(cache[clave].analisis);
+      else {
+        const analisis = await analizarTema(a);
+        cache[clave] = { mtime, analisis };
+        temas.push(analisis);
+      }
+    } catch (e) {
+      errores.push({ archivo: a, error: (e as Error).message });
+    }
+    opciones.alAvanzar?.(++hechos, archivos.length);
+  }
+  await fs.writeFile(rutaCache, JSON.stringify(cache, null, 2), "utf8").catch(() => {});
+  const medios = temas.map((t) => t.energia.medios).sort((a, b) => a - b);
+  const conPercentil = temas.map((t) => ({
+    ...t,
+    percentilMedios: medios.length > 1 ? Math.round((100 * medios.findIndex((m) => m >= t.energia.medios)) / (medios.length - 1)) : 0,
+  }));
+  return { temas: conPercentil, errores };
+}
+
+export interface FiltroMusica {
+  tipo?: "rítmica" | "ambiental";
+  modo?: "mayor" | "menor";
+  bpmMin?: number;
+  bpmMax?: number;
+  choqueMaximo?: "bajo" | "medio" | "alto";
+}
+
+const ORDEN_CHOQUE = { bajo: 0, medio: 1, alto: 2 };
+
+/** Filtra y ordena de menos a más choque con la voz. */
+export function filtrarTemas(temas: AnalisisTema[], f: FiltroMusica) {
+  return temas
+    .filter((t) => !f.tipo || t.tipo === f.tipo)
+    .filter((t) => !f.modo || t.tonalidad?.modo === f.modo)
+    .filter((t) => f.bpmMin === undefined || (t.bpm !== null && t.bpm >= f.bpmMin))
+    .filter((t) => f.bpmMax === undefined || (t.bpm !== null && t.bpm <= f.bpmMax))
+    .filter((t) => !f.choqueMaximo || ORDEN_CHOQUE[t.choqueConVoz] <= ORDEN_CHOQUE[f.choqueMaximo])
+    .sort((a, b) => a.energia.medios - b.energia.medios);
+}

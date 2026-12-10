@@ -27,6 +27,10 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
      frecuencias dominantes: graves dan peso y tensión; **medios es donde vive la voz y compiten con ella**;
      agudos dan brillo y en exceso cansan. Para acompañar una explicación: liviana, sin medios fuertes, 60 a 80 BPM.
      Para tensión: ambiental cargada de graves.
+   - **Medilo, no adivines:** `analizar_musica` con `carpeta` en la biblioteca de música (o en la carpeta del
+     clima) y los filtros del tramo (`tipo`, `modo`, `bpmMin`/`bpmMax`, `choqueMaximo: "medio"` si hay voz encima).
+     Devuelve los temas de menos a más choque con la voz. De esa lista elegí 2 o 3 por estética y escuchá el
+     tramo; si te gusta uno con choque alto, anotá en `notas` el EQ de medios para Premiere.
    - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).

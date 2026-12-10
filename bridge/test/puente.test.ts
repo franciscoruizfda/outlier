@@ -215,3 +215,32 @@ test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async (
   const s = await sondear(hoja);
   assert.ok(s.ancho > 4 * 120 && s.alto > 3 * 200, `hoja ${s.ancho}x${s.alto}`);
 });
+
+test("música: bandas, tempo, tonalidad y filtros", async () => {
+  const { analizarCarpeta, filtrarTemas, choqueDe, ventanaDe } = await import("../src/musica.ts");
+  assert.equal(choqueDe(50), "alto");
+  assert.equal(choqueDe(30), "medio");
+  assert.equal(choqueDe(10), "bajo");
+  assert.deepEqual(ventanaDe(30), { desde: 0, hasta: 30 });
+  assert.deepEqual(ventanaDe(200), { desde: 70, hasta: 130 });
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "musica-"));
+  // Bombo a 120 BPM en graves.
+  await correrOFallar("ffmpeg", ["-v", "error", "-f", "lavfi", "-i",
+    "aevalsrc='0.7*sin(2*PI*55*t)*exp(-25*mod(t,0.5))':s=44100:d=30", path.join(dir, "bombo120.wav")]);
+  // Acorde de La menor sostenido, cargado de medios.
+  await correrOFallar("ffmpeg", ["-v", "error", "-f", "lavfi", "-i",
+    "aevalsrc='0.2*(sin(2*PI*440*t)+sin(2*PI*523.25*t)+sin(2*PI*659.25*t)+sin(2*PI*880*t))':s=44100:d=30", path.join(dir, "lam.wav")]);
+  const { temas, errores } = await analizarCarpeta(dir);
+  assert.equal(errores.length, 0);
+  const bombo = temas.find((t) => t.nombre === "bombo120.wav")!;
+  const lam = temas.find((t) => t.nombre === "lam.wav")!;
+  assert.equal(bombo.tipo, "rítmica");
+  assert.ok(bombo.bpm! >= 116 && bombo.bpm! <= 124, `bpm ${bombo.bpm}`);
+  assert.equal(bombo.choqueConVoz, "bajo");
+  assert.equal(lam.tipo, "ambiental");
+  assert.equal(lam.choqueConVoz, "alto");
+  assert.deepEqual(lam.tonalidad && [lam.tonalidad.tonica, lam.tonalidad.modo], ["La", "menor"]);
+  assert.deepEqual(filtrarTemas(temas, { choqueMaximo: "medio" }).map((t) => t.nombre), ["bombo120.wav"]);
+  // La segunda pasada sale de la caché.
+  await fs.access(path.join(dir, ".analisis-musica.json"));
+});
