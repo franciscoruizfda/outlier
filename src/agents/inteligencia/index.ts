@@ -183,10 +183,10 @@ const SalidaTendencias = z.object({
     z.object({
       tipo: z.enum(["formato", "sonido", "tema", "estructura", "estetica"]),
       nombre: z.string(),
-      descripcion: z.string(),
+      descripcion: z.string().describe("Qué es la tendencia, en una o dos oraciones."),
       plataforma: z.string(),
       etapa: z.enum(["emergente", "creciendo", "pico", "saturada"]),
-      encajeConElCliente: z.string().describe("Cómo se adaptaría a la marca y al foco, o por qué no encaja."),
+      encajeConElCliente: z.string().describe("En una oración: cómo se adaptaría a la marca y al foco, o por qué no encaja."),
       ventana: z.string().describe("Cuánto tiempo útil le queda, estimado."),
       respaldo: z.array(Respaldo).describe("Cuentas concretas donde ya muestra números."),
     }),
