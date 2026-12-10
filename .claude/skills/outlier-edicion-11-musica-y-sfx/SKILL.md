@@ -41,10 +41,11 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
-3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), SFX -10 a -20 dB. Anotá en `notas`
+3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes -20 a -30 dB, SFX -10 a
+   -20 dB; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`
    que en Premiere la música lleve EQ bajando los medios para que no pise la voz.
 4. Cortes de música en el beat cuando cambia el tramo.
-5. SFX: uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
+5. SFX solo con función: riser anticipa, hit enfatiza, whoosh da movimiento, ambiente da verosimilitud. Uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
    importantes, en capas: grave + medio + agudo.
 6. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
 

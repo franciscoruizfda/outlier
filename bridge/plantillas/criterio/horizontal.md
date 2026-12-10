@@ -12,10 +12,13 @@ desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphic
   (foto o captura) cuando se afirma un logro o una cifra.
 
 ## Sonido
+- En horizontal se cambia de pista por sección, con microcurvas en cada idea y un ambiente continuo bajo el diálogo.
 - Narrativa sonora: el sonido construye la emoción. La música se elige por tramo (problema, solución, CTA)
   sobre el corte, antes del B-roll y los textos; el drop o cambio cae cuando arranca la solución.
-- Niveles por capa: voz -6 a -12 dB, música -18 a -25 dB, SFX -10 a -20 dB; música con EQ bajando medios si
-  pisa la voz. SFX en capas (grave + medio + agudo) en los movimientos importantes.
+- Niveles por capa: voz -6 a -12 dB, música -18 a -25 dB, ambientes -20 a -30 dB, SFX -10 a -20 dB (si la voz se
+  calla, la música puede subir); música con EQ bajando medios si
+  pisa la voz. SFX solo con función (riser anticipa, hit enfatiza, whoosh da movimiento, ambiente da verosimilitud), en capas
+  (grave + medio + agudo) en los movimientos importantes. Control final del export en auriculares, parlante y celular.
 - Sonoridad final para YouTube: -14 LUFS.
 
 ## Marca
