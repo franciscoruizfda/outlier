@@ -18,8 +18,10 @@ Imagen pareja y con el look de la marca.
 ## Cómo
 1. Mirá fotogramas de cada fuente (bruto y B-roll): exposición, balance (piel natural), si es LOG o plano.
 2. Si es LOG de Sony u otra cámara, usá la LUT de conversión del inventario (`recursos/luts`) primero.
-3. Look: elegí una LUT creativa del inventario acorde al cliente (ficha y referencias); si no hay criterio, mejor
-   sutil que exagerado.
+3. **Color con intención:** el color no es casual. Partí del concepto de la marca (qué tiene que transmitir) y
+   de su identidad visual si la tiene: cálido o frío, y una paleta que respetan títulos, fondos, overlays,
+   gráficos y transiciones, para que el cliente se reconozca en el scroll (fuente: Diego Hernández, "3 reglas del
+   cine"). Elegí la LUT creativa del inventario acorde a eso; si no hay criterio, mejor sutil que exagerado.
 4. Ajustes finos en `color`: `brillo` (-0,1 a 0,1), `contraste` (0,9 a 1,15), `saturacion` (0,9 a 1,2).
 5. Verificá con `ver_fotogramas` del borrador que la piel no quede naranja ni gris.
 

@@ -16,6 +16,10 @@ description: Paso 11 de la edición: musicalizar y poner efectos de sonido. Tema
 Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y textos.
 
 ## Cómo
+0. **Narrativa sonora:** el sonido no acompaña la imagen, construye la emoción. La misma frase con música épica
+   en crescendo suena a inspiración; casi en silencio, a verdad dura; con música melancólica, a despedida. Decidí
+   primero qué tiene que sentir el público en cada tramo y elegí el sonido para eso; la imagen se acomoda después
+   (fuente: Diego Hernández, "3 reglas del cine").
 1. **La música va antes que el B-roll y los textos:** se elige sobre el corte, escuchando sin mirar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
    Descartá por tipo (rítmica o ambiental), después estética y mood, según el concepto de la marca. Para explicar,
    60 a 80 BPM. Las carpetas de `recursos/musica` están por clima.
