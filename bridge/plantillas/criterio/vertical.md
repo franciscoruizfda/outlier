@@ -29,7 +29,10 @@ El modo sale del brief y del guion. Si no está claro, se elige el más simple q
 
 ## Imagen
 - Formato 1080x1920. El sujeto centrado en el reencuadre; ojos en el tercio superior.
-- B-roll solo si ilustra lo que se dice en ese momento.
+- B-roll: nunca stock literal de lo que se dice. Con narrativa o storytelling para desarrollar, metáfora que
+  enriquezca la historia ("te venden humo" → un payaso vendiendo una fórmula mágica). Sin narrativa, algo que tenga
+  que ver con la idea sin ser literal. Gráfico o número cuando el dato cuesta seguirlo de oído; prueba en pantalla
+  (foto o captura) cuando se afirma un logro o una cifra.
 
 ## Sonido
 - Voz limpia y en primer plano. Música por debajo de la voz, acorde a la marca.
