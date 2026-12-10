@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { LogOut } from "lucide-react";
-import { AREAS } from "@/core/types";
-import { ORDEN_CICLO } from "@/agents/registry";
 import { claveEquipo, COOKIE_SESION, leerSesion } from "@/core/sesion";
 import { salir } from "@/app/acciones";
-import { AREA_ESTILO, Logo } from "@/app/ui";
+import { Logo } from "@/app/ui";
 import { Nav } from "@/app/nav";
 
 export default async function LayoutEquipo({ children }: LayoutProps<"/">) {
@@ -19,23 +17,6 @@ export default async function LayoutEquipo({ children }: LayoutProps<"/">) {
         </Link>
         <Nav />
         <div className="mt-auto space-y-3">
-          <div className="rounded-2xl border border-borde bg-fondo/60 p-4">
-            <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-tenue">El ciclo</div>
-            <ul className="space-y-2 text-xs text-suave">
-              {ORDEN_CICLO.map((id) => AREAS.find((a) => a.id === id)!).map((a) => {
-                const E = AREA_ESTILO[a.id];
-                const I = E.icono;
-                return (
-                  <li key={a.id} className="flex items-center gap-2">
-                    <span className={`grid size-6 place-items-center rounded-lg ${E.fondo}`}>
-                      <I className={`size-3.5 ${E.texto}`} />
-                    </span>
-                    {a.nombre}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
           {miembro && (
             <form action={salir} className="flex items-center justify-between rounded-2xl border border-borde bg-fondo/60 px-4 py-3 text-sm">
               <span className="flex items-center gap-2">
