@@ -19,6 +19,14 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
 1. **La música va antes que el B-roll y los textos:** se elige sobre el corte, escuchando sin mirar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
    Descartá por tipo (rítmica o ambiental), después estética y mood, según el concepto de la marca. Para explicar,
    60 a 80 BPM. Las carpetas de `recursos/musica` están por clima.
+   - **Tipo:** rítmica (beat marcado: intros con energía, montajes) o ambiental (sin pulso claro: deja lugar a
+     la voz, momentos emotivos o reflexivos).
+   - **Estética** acorde a la marca: tecnológica (sintes, electrónica), orgánica (piano, cuerdas, percusión real),
+     misterio (pads oscuros y graves).
+   - **Mood:** tonalidad (mayor luminosa, menor tensa o introspectiva), tempo (rápido urgencia, lento calma) y
+     frecuencias dominantes: graves dan peso y tensión; **medios es donde vive la voz y compiten con ella**;
+     agudos dan brillo y en exceso cansan. Para acompañar una explicación: liviana, sin medios fuertes, 60 a 80 BPM.
+     Para tensión: ambiental cargada de graves.
    - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
