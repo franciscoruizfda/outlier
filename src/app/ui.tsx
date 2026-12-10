@@ -173,7 +173,7 @@ function etiqueta(clave: string) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-type RespaldoVista = {
+export type RespaldoVista = {
   nivel: 1 | 2 | 3;
   titulo?: string;
   creador?: string;
@@ -191,7 +191,7 @@ const NIVEL_CLASE: Record<number, string> = {
 };
 
 /** El id de un video de YouTube a partir de su link, para mostrar la miniatura. */
-function idYoutube(url: string): string | null {
+export function idYoutube(url: string): string | null {
   const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url);
   return m ? m[1] : null;
 }
@@ -200,7 +200,7 @@ function idYoutube(url: string): string | null {
  * La evidencia, mínima: título del video, creador y link (con miniatura si es de YouTube).
  * Los números siguen guardados (la regla de respaldo los exige) y se ven al pasar el mouse.
  */
-function Respaldos({ items }: { items: RespaldoVista[] }) {
+export function Respaldos({ items }: { items: RespaldoVista[] }) {
   if (!items?.length) return <p className="text-xs font-medium text-red-400">Sin respaldo</p>;
   return (
     <ul className="mt-2 space-y-2">
@@ -243,7 +243,7 @@ const COLORES_TARJETA = [
   { caja: "border-fuchsia-500/40 bg-fuchsia-500/[0.07]", numero: "bg-fuchsia-500/25 text-fuchsia-100", porque: "border-fuchsia-400/30 bg-fuchsia-500/10", etiqueta: "text-fuchsia-300" },
   { caja: "border-orange-500/40 bg-orange-500/[0.07]", numero: "bg-orange-500/25 text-orange-100", porque: "border-orange-400/30 bg-orange-500/10", etiqueta: "text-orange-300" },
 ];
-const colorDe = (i: number) => COLORES_TARJETA[i % COLORES_TARJETA.length];
+export const colorDe = (i: number) => COLORES_TARJETA[i % COLORES_TARJETA.length];
 
 /** Claves que no se muestran como etiqueta en las tarjetas: no aportan a la lectura. */
 const SIN_ETIQUETA = ["tipo", "id", "ideaId"];
@@ -439,15 +439,46 @@ export function Valor({ valor, nivel = 0, ocultar }: { valor: unknown; nivel?: n
 /* Texto con formato simple (respuestas del chat de un agente)          */
 /* ------------------------------------------------------------------ */
 
-function enLinea(t: string): ReactNode[] {
-  return t.split(/(\*\*[^*]+\*\*)/g).map((parte, i) =>
-    parte.startsWith("**") && parte.endsWith("**") ? (
-      <strong key={i} className="font-semibold text-texto">
-        {parte.slice(2, -2)}
-      </strong>
+const URL_EN_TEXTO = /(https?:\/\/[^\s)<>\]]+[^\s)<>\].,;:!?'"])/g;
+
+function conLinks(t: string, base: number): ReactNode[] {
+  return t.split(URL_EN_TEXTO).map((parte, i) =>
+    /^https?:\/\//.test(parte) ? (
+      <a key={`${base}-${i}`} href={parte} target="_blank" rel="noreferrer" className="break-all font-medium text-marca hover:text-fuchsia-400">
+        {parte.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)}
+        {parte.replace(/^https?:\/\/(www\.)?/, "").length > 48 ? "…" : ""}
+      </a>
     ) : (
       parte
     ),
+  );
+}
+
+function enLinea(t: string): ReactNode[] {
+  return t.split(/(\*\*[^*]+\*\*)/g).flatMap((parte, i) =>
+    parte.startsWith("**") && parte.endsWith("**") ? (
+      <strong key={i} className="font-semibold text-texto">
+        {conLinks(parte.slice(2, -2), i)}
+      </strong>
+    ) : (
+      conLinks(parte, i)
+    ),
+  );
+}
+
+/** Las portadas de los videos de YouTube que aparecen en un tramo de texto, con su link. */
+function PortadasDe({ lineas }: { lineas: string[] }) {
+  const links = [...new Set(lineas.join("\n").match(URL_EN_TEXTO) ?? [])].filter((u) => idYoutube(u));
+  if (!links.length) return null;
+  return (
+    <div className="flex flex-wrap gap-3 pt-1">
+      {links.slice(0, 4).map((u) => (
+        <a key={u} href={u} target="_blank" rel="noreferrer" aria-label="Ver el video" className="block w-48 overflow-hidden rounded-lg border border-white/10 transition hover:opacity-90">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`https://i.ytimg.com/vi/${idYoutube(u)}/mqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full bg-panel-2 object-cover" />
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -517,7 +548,13 @@ export function TextoFormateado({ texto }: { texto: string }) {
   const lineas = texto.split("\n");
   const esTitulo = (l: string) => /^#{1,4}\s+/.test(l.trim());
   const nTitulos = lineas.filter(esTitulo).length;
-  if (nTitulos < 2) return <div className="space-y-3 leading-relaxed">{bloquesDe(lineas, true)}</div>;
+  if (nTitulos < 2)
+    return (
+      <div className="space-y-3 leading-relaxed">
+        {bloquesDe(lineas, true)}
+        <PortadasDe lineas={lineas} />
+      </div>
+    );
 
   const intro: string[] = [];
   const partes: { titulo: string; lineas: string[] }[] = [];
@@ -528,14 +565,22 @@ export function TextoFormateado({ texto }: { texto: string }) {
   }
   return (
     <div className="space-y-4 leading-relaxed">
-      {intro.some((l) => l.trim()) && <div className="space-y-3">{bloquesDe(intro, false)}</div>}
+      {intro.some((l) => l.trim()) && (
+        <div className="space-y-3">
+          {bloquesDe(intro, false)}
+          <PortadasDe lineas={intro} />
+        </div>
+      )}
       {partes.map((p, i) => (
         <section key={i} className={`rounded-2xl border p-4 ${colorDe(i).caja}`}>
           <h4 className="mb-3 flex items-start gap-2.5 text-base font-semibold leading-snug text-texto">
             <span className={`grid size-6 shrink-0 place-items-center rounded-md text-xs font-bold ${colorDe(i).numero}`}>{i + 1}</span>
             <span>{enLinea(p.titulo.replace(/^\d+[.)]\s*/, ""))}</span>
           </h4>
-          <div className="space-y-3">{bloquesDe(p.lineas, false)}</div>
+          <div className="space-y-3">
+            {bloquesDe(p.lineas, false)}
+            <PortadasDe lineas={p.lineas} />
+          </div>
         </section>
       ))}
     </div>

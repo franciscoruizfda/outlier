@@ -67,31 +67,54 @@ Si no hay estadísticas o comentarios cargados, no inventes: hacé el análisis 
 /* ------------------------------------------------------------------ */
 
 const SalidaCompetencia = z.object({
-  resumen: z.string(),
+  resumen: z.string().describe("Lo más importante en una o dos oraciones."),
   competidores: z.array(
     z.object({
-      cuenta: z.string().describe("Nombre y plataforma; link si se conoce."),
-      tipo: z.enum(["directo", "indirecto", "referente"]),
-      tamano: z.string().describe("Seguidores y vistas promedio si se conocen."),
-      fuertes: z.array(z.string()),
-      debiles: z.array(z.string()),
+      nombre: z.string().describe("Nombre de la cuenta, tal cual (por ejemplo @cuenta)."),
+      plataforma: z.enum(["youtube", "instagram", "tiktok", "otra"]),
+      link: z.string().describe("Link al perfil o canal. Vacío si no lo tenés."),
+      tipo: z
+        .enum(["directo", "indirecto", "referente", "puente"])
+        .describe("directo: mismo público y oferta. indirecto: mismo público, otra oferta. referente: el estándar del nicho o una cuenta que crece fuerte en el espacio amplio. puente: ya mezcla lo que hace el cliente con lo que funciona hoy."),
+      seguidores: z.number().nullable().describe("Seguidores o suscriptores, como número (125000). null si no se pudo verificar."),
+      vistasPromedio: z.number().nullable().describe("Vistas promedio por pieza, como número. null si no se pudo verificar."),
+      frecuencia: z.string().describe("Cada cuánto publica, corto (por ejemplo: 3 por semana). Vacío si no se sabe."),
+      fuertes: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
+      debiles: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
       piezasDestacadas: z.array(
         z.object({
-          pieza: z.string(),
-          numeros: z.string().describe("Vistas y cuánto supera el promedio de esa cuenta."),
-          porQueFunciona: z.string(),
+          titulo: z.string().describe("Título exacto de la pieza."),
+          link: z.string().describe("Link directo a la pieza. Vacío si no lo tenés."),
+          formato: z.string().describe("Por ejemplo: video largo, short, reel, carrusel."),
+          vistas: z.number().nullable().describe("Vistas como número. null si no se pudo verificar."),
+          vecesSuPromedio: z.number().nullable().describe("Cuántas veces supera el promedio de esa cuenta (por ejemplo 4.5). null si no se puede calcular."),
+          porQueFunciona: z.string().describe("En una oración."),
         }),
       ),
     }),
   ),
   patronesDelNicho: z.array(
     z.object({
-      patron: z.string().describe("Formato, gancho, tema, estructura o empaquetado que se repite en lo que funciona."),
+      categoria: z.enum(["gancho", "tema", "formato", "estructura", "titulo", "miniatura", "duracion", "otro"]),
+      patron: z.string().describe("El patrón que se repite en lo que funciona, en una oración."),
+      piezasQueLoUsan: z.number().nullable().describe("En cuántas de las piezas destacadas que analizaste aparece. null si no lo contaste."),
       respaldo: z.array(Respaldo),
     }),
   ),
   tomar: z.array(Decision).describe("Qué tomar de la competencia para potenciar la marca."),
   diferenciarnos: z.array(Decision).describe("Huecos del nicho y cómo diferenciarnos."),
+  ideasDeContenido: z
+    .array(
+      z.object({
+        titulo: z.string().describe("Nombre corto de la idea, como título de video."),
+        idea: z.string().describe("Qué es, en una o dos oraciones."),
+        loQueYaHacias: z.string().describe("Qué toma de lo que el cliente ya hace o sabe hacer, en pocas palabras."),
+        loQueFuncionaHoy: z.string().describe("Qué tendencia o patrón actual aprovecha, en pocas palabras."),
+        formato: z.string().describe("Por ejemplo: short, reel, video largo, carrusel."),
+        respaldo: z.array(Respaldo),
+      }),
+    )
+    .describe("3 a 5 ideas que unen lo que el cliente ya hace con lo que está funcionando ahora. De la más fuerte a la más débil."),
   faltaDeDatos: z.array(z.string()),
   descartado: z.array(Descartado),
 });
@@ -105,19 +128,24 @@ export const competencia: AgentDef<typeof SalidaCompetencia> = {
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: ["audiencia"],
+  insumosOpcionales: ["tendencias"],
   siguientes: ["estadisticas"],
   materiales: ["contexto", "competencia", "referencias"],
   web: true,
   esfuerzo: "high",
   instrucciones: `Tu rol: Analista de competencia. Recibís el análisis de audiencia aprobado.
 
+Lo que el cliente ya hace es el punto de partida, no el límite. No armes el análisis solo con cuentas que hacen exactamente lo mismo que él: mirá también hacia dónde quiere ir (descripción, foco, ficha, onboarding) y qué está funcionando hoy en el espacio más amplio donde está su público.
+
 Método:
-1. Partí de las cuentas de competencia que cargó el humano. Si son pocas, buscá en la web otras cuentas del mismo nicho y público (directas: mismo público y oferta; indirectas: mismo público, otra oferta; referentes: el estándar del nicho). Nunca inventes cuentas ni números: si no podés verificar un número, decilo.
+1. Partí de las cuentas de competencia que cargó el humano y armá una mezcla de tres grupos: cuentas del nicho actual del cliente, cuentas del espacio más amplio que hoy están creciendo aunque no sean de su nicho, y cuentas "puente" que ya mezclan las dos cosas. Si son pocas, buscá en la web otras cuentas del mismo público (directas: mismo público y oferta; indirectas: mismo público, otra oferta; referentes: el estándar del nicho). Nunca inventes cuentas ni números: si no podés verificar un número, decilo.
 2. Para cada cuenta, buscá sus "outliers": piezas que superan claramente su propio promedio. Eso es lo que el público del nicho premia, no lo que la cuenta hace siempre.
 3. Extraé los patrones que se repiten en esos outliers (temas, ganchos, estructuras, títulos, miniaturas, duración, formato). Cada patrón es evidencia nivel 2 con sus números.
 4. Cruzá con la audiencia del cliente: qué patrones le sirven a sus segmentos y a su foco.
 5. "Tomar": lo que el cliente debería incorporar, adaptado a su voz. "Diferenciarnos": huecos del nicho (temas sin cubrir, formatos que nadie hace bien, promesas que nadie cumple) y cómo ocuparlos.
-6. No recomiendes copiar: recomendá el principio que hace funcionar la pieza.`,
+6. No recomiendes copiar: recomendá el principio que hace funcionar la pieza.
+7. Ideas de contenido: cruzá lo que el cliente ya hace (su estilo, su experiencia, sus piezas que funcionaron) con lo que está funcionando ahora en los outliers y, si viene aprobado, con el análisis de Tendencias. Proponé de 3 a 5 ideas concretas: cada una dice qué toma de lo que ya hacía y qué tendencia o patrón actual aprovecha. Si Tendencias todavía no está aprobado, usá los patrones que encontraste vos.
+8. La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su promedio" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null: nunca lo estimes.`,
   salida: SalidaCompetencia,
 };
 
