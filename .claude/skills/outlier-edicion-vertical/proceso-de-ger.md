@@ -44,7 +44,7 @@ Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), bas
 
 - [x] Estructura exacta de carpetas del proyecto (tutorial de Ger).
 - [x] Presets de voz: preset "Mejora Audio" con sus valores (tutorial de Ger).
-- [ ] Subir a recursos el zip de la plantilla "00_NOMBRE DE TU PROYECTO" y el archivo del preset "Mejora Audio".
+- [x] Plantilla "00_NOMBRE DE TU PROYECTO" y preset "Mejora Audio" en recursos. Si Premiere no guarda bien el EQ del preset, se ajusta a mano a los valores del tutorial.
 - [ ] LUTs de log: son los 4 de `recursos/luts/LUT LOG`; falta cómo los ajusta.
 - [ ] Ejemplos de cada patrón de texto (2, 3 y 4) y sus MOGRTs.
 - [ ] Efectos de pantallas y subtítulos (glow, ruido) y cómo anima los textos.

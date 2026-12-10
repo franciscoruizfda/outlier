@@ -29,6 +29,10 @@ Voz clara, pareja y adelante.
    - **Ecualizador paramétrico:** preset Limitador, banda L en 120 Hz con +9 dB, pasa altos (HP) en 55 Hz a 24 dB/oct.
    - **Cancelar reverberación:** "Reducción de reverberación ligera".
    - **Mastering:** sin "Habilitar picos" ni "Activar estante superior"; Amplificador en Tubo, de 80 a 20.
+   El preset está en `recursos/presets/audio` de la memoria. **Valen los valores del tutorial**: si al aplicarlo
+   Premiere no guardó bien el EQ (pasa a veces, es una falla de Premiere), ajustalo a mano a esos valores (pasa
+   altos prendido en 55 Hz a 24 dB/oct, banda L en 120 Hz con +9 dB, sin nada más). Si aparecen los efectos
+   repetidos, quedate con uno de cada uno: Mastering, Cancelar reverberación y EQ.
    Después, **ganancia con G (+2 a +4 dB) hasta que los picos de la voz queden entre −6 y −3 dB**, y se copian los
    efectos a los demás clips (Ctrl+C / Ctrl+V). Reducción de ruido solo si hace falta. Adobe Podcast solo si el
    cliente lo acepta (hay clientes que no). Anotá en `notas` que se aplique el preset y la ganancia (fuente:

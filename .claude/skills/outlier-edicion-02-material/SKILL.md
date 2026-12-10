@@ -19,7 +19,8 @@ Saber qué hay en el material y quedarse con lo mejor antes de cortar.
 0. **Primero entender (como Ger):** antes de editar, mirá los crudos y decidí tres cosas: cómo está el audio, si el
    color necesita corrección (si no, no se toca) y si es storytelling o no, con qué objetivo. Recién con eso
    decidido se edita (fuente: tutorial de Ger "Revisión del material", `formacion/ger/01-revision-del-material`).
-0b. **Carpetas (las de Ger):** `preparar_proyecto` con el cliente y la cantidad de videos. Crea `00_CLIENTE` con
+0b. **Carpetas (las de Ger):** `preparar_proyecto` con el cliente y la cantidad de videos. La raíz cambia según el
+   cliente (para las pruebas, Pablo: `00_PABLO`); la plantilla original está en `recursos/plantillas`. Crea `00_CLIENTE` con
    01. MEDIA (01. FOOTAGE, 02. AUDIO con 01. AUDIO DIRECTO y 02. SFX, 03. MÚSICA, 04. GRÁFICOS), 02. PROYECTOS
    (AFTER EFFECTS, PREMIERE PRO) y 03. RENDERS (HORIZONTAL, VERTICAL), con una subcarpeta R1, R2… por video en
    cada una. **Todo recurso que se usa se copia a la suya** con `copiar_a_proyecto` (crudos a footage, SFX,
