@@ -173,7 +173,16 @@ function etiqueta(clave: string) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-type RespaldoVista = { nivel: 1 | 2 | 3; fuente: string; datos: string; adaptacion?: string; probarConExperimento?: boolean };
+type RespaldoVista = {
+  nivel: 1 | 2 | 3;
+  titulo?: string;
+  creador?: string;
+  link?: string;
+  fuente?: string;
+  datos?: string;
+  adaptacion?: string;
+  probarConExperimento?: boolean;
+};
 
 const NIVEL_CLASE: Record<number, string> = {
   1: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
@@ -181,23 +190,63 @@ const NIVEL_CLASE: Record<number, string> = {
   3: "bg-amber-500/15 text-amber-300 border-amber-500/30",
 };
 
+/** El id de un video de YouTube a partir de su link, para mostrar la miniatura. */
+function idYoutube(url: string): string | null {
+  const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url);
+  return m ? m[1] : null;
+}
+
+/**
+ * La evidencia, mínima: título del video, creador y link (con miniatura si es de YouTube).
+ * Los números siguen guardados (la regla de respaldo los exige) y se ven al pasar el mouse.
+ */
 function Respaldos({ items }: { items: RespaldoVista[] }) {
   if (!items?.length) return <p className="text-xs font-medium text-red-400">Sin respaldo</p>;
   return (
-    <ul className="mt-1 space-y-1.5">
-      {items.map((r, i) => (
-        <li key={i} className="rounded-lg border border-borde bg-fondo/50 px-3 py-2 text-xs text-suave">
-          <span className={`mr-2 rounded-md border px-1.5 py-0.5 font-semibold ${NIVEL_CLASE[r.nivel] ?? ""}`}>
-            {NIVELES[r.nivel]?.corto ?? `N${r.nivel}`}
-          </span>
-          <span className="text-texto">{r.fuente}</span> · {r.datos}
-          {r.adaptacion ? <span className="mt-1 block text-tenue">Adaptación: {r.adaptacion}</span> : null}
-          {r.probarConExperimento ? <span className="ml-1 text-amber-300">· probar con A/B</span> : null}
-        </li>
-      ))}
+    <ul className="mt-2 space-y-2">
+      {items.map((r, i) => {
+        const link = (r.link?.trim() || /https?:\/\/\S+/.exec(r.fuente ?? "")?.[0] || "").replace(/[),.]+$/, "");
+        const titulo = r.titulo?.trim() || (r.fuente ?? "").replace(link, "").replace(/[\s(),:-]+$/, "").trim() || "Ver fuente";
+        const yt = link ? idYoutube(link) : null;
+        const ayuda = [r.datos, r.adaptacion].filter(Boolean).join(" · ");
+        return (
+          <li key={i} title={ayuda || undefined} className="flex items-center gap-3 rounded-lg border border-borde bg-fondo/50 px-3 py-2 text-xs text-suave">
+            {yt && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`} alt="" loading="lazy" className="h-12 w-20 shrink-0 rounded-md object-cover" />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium text-texto">{titulo}</span>
+              {r.creador && <span className="block truncate text-tenue">{r.creador}</span>}
+            </span>
+            <span className={`shrink-0 rounded-md border px-1.5 py-0.5 font-semibold ${NIVEL_CLASE[r.nivel] ?? ""}`}>N{r.nivel}</span>
+            {link && (
+              <a href={link} target="_blank" rel="noreferrer" className="shrink-0 font-medium text-marca hover:text-fuchsia-400">
+                Ver video ↗
+              </a>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
+
+/** Un color distinto por tarjeta, para distinguir las ideas de un vistazo. */
+const COLORES_TARJETA = [
+  { caja: "border-violet-500/40 bg-violet-500/[0.07]", numero: "bg-violet-500/25 text-violet-100", porque: "border-violet-400/30 bg-violet-500/10", etiqueta: "text-violet-300" },
+  { caja: "border-sky-500/40 bg-sky-500/[0.07]", numero: "bg-sky-500/25 text-sky-100", porque: "border-sky-400/30 bg-sky-500/10", etiqueta: "text-sky-300" },
+  { caja: "border-emerald-500/40 bg-emerald-500/[0.07]", numero: "bg-emerald-500/25 text-emerald-100", porque: "border-emerald-400/30 bg-emerald-500/10", etiqueta: "text-emerald-300" },
+  { caja: "border-amber-500/40 bg-amber-500/[0.07]", numero: "bg-amber-500/25 text-amber-100", porque: "border-amber-400/30 bg-amber-500/10", etiqueta: "text-amber-300" },
+  { caja: "border-rose-500/40 bg-rose-500/[0.07]", numero: "bg-rose-500/25 text-rose-100", porque: "border-rose-400/30 bg-rose-500/10", etiqueta: "text-rose-300" },
+  { caja: "border-teal-500/40 bg-teal-500/[0.07]", numero: "bg-teal-500/25 text-teal-100", porque: "border-teal-400/30 bg-teal-500/10", etiqueta: "text-teal-300" },
+  { caja: "border-fuchsia-500/40 bg-fuchsia-500/[0.07]", numero: "bg-fuchsia-500/25 text-fuchsia-100", porque: "border-fuchsia-400/30 bg-fuchsia-500/10", etiqueta: "text-fuchsia-300" },
+  { caja: "border-orange-500/40 bg-orange-500/[0.07]", numero: "bg-orange-500/25 text-orange-100", porque: "border-orange-400/30 bg-orange-500/10", etiqueta: "text-orange-300" },
+];
+const colorDe = (i: number) => COLORES_TARJETA[i % COLORES_TARJETA.length];
+
+/** Claves que no se muestran como etiqueta en las tarjetas: no aportan a la lectura. */
+const SIN_ETIQUETA = ["tipo", "id", "ideaId"];
 
 /* Cómo se ordena cada elemento de una lista (una idea, una tendencia, un guion…). */
 const CLAVES_TITULO = ["nombre", "titulo", "tituloElegido", "idea", "tema", "pilar", "nombreDelPilar", "pieza", "concepto", "hipotesis", "pregunta"];
@@ -212,8 +261,10 @@ function TarjetaItem({ obj, indice, ocultar, nivel }: { obj: Record<string, unkn
   const kTitulo = CLAVES_TITULO.find((k) => claves.includes(k) && typeof obj[k] === "string" && (obj[k] as string).length <= 160);
   const kLead = CLAVES_LEAD.find((k) => k !== kTitulo && claves.includes(k) && typeof obj[k] === "string");
   const usadas = new Set([kTitulo, kLead].filter(Boolean) as string[]);
+  SIN_ETIQUETA.forEach((k) => usadas.add(k));
   const etiquetas = claves.filter((k) => !usadas.has(k) && !ES_RESPALDO(k) && !ES_PORQUE.test(k) && corto(obj[k]));
   etiquetas.forEach((k) => usadas.add(k));
+  const c = colorDe(indice);
   const porques = claves.filter((k) => !usadas.has(k) && ES_PORQUE.test(k));
   porques.forEach((k) => usadas.add(k));
   const respaldos = claves.filter((k) => ES_RESPALDO(k));
@@ -221,9 +272,9 @@ function TarjetaItem({ obj, indice, ocultar, nivel }: { obj: Record<string, unkn
   const resto = claves.filter((k) => !usadas.has(k));
 
   return (
-    <article className="rounded-2xl border border-borde bg-panel-2/60 p-5">
+    <article className={`rounded-2xl border p-5 ${c.caja}`}>
       <header className="flex items-start gap-3">
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-marca/15 text-xs font-bold text-violet-200">{indice + 1}</span>
+        <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold ${c.numero}`}>{indice + 1}</span>
         <div className="min-w-0 flex-1">
           {kTitulo && <h4 className="text-base font-semibold leading-snug text-texto">{obj[kTitulo] as string}</h4>}
           {etiquetas.length > 0 && (
@@ -239,8 +290,8 @@ function TarjetaItem({ obj, indice, ocultar, nivel }: { obj: Record<string, unkn
       </header>
       {kLead && <p className="mt-4 whitespace-pre-wrap text-[15px] leading-relaxed text-texto/90">{obj[kLead] as string}</p>}
       {porques.map((k) => (
-        <div key={k} className="mt-4 rounded-xl border border-marca/25 bg-marca/5 px-4 py-3">
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-violet-300">{etiqueta(k)}</div>
+        <div key={k} className={`mt-4 rounded-xl border px-4 py-3 ${c.porque}`}>
+          <div className={`mb-1 text-[11px] font-semibold uppercase tracking-wider ${c.etiqueta}`}>{etiqueta(k)}</div>
           <div className="text-sm leading-relaxed text-suave">
             <Valor valor={obj[k]} nivel={nivel + 1} ocultar={ocultar} />
           </div>
@@ -262,7 +313,7 @@ function TarjetaItem({ obj, indice, ocultar, nivel }: { obj: Record<string, unkn
         const items = (obj[k] ?? []) as RespaldoVista[];
         const niveles = [...new Set(items.map((r) => r.nivel))].sort();
         return (
-          <details key={k} className="group mt-4 border-t border-borde pt-3">
+          <details key={k} className="group mt-4 border-t border-white/10 pt-3">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-xs text-tenue hover:text-texto">
               <span className="transition group-open:rotate-90">▸</span> Ver evidencia ({items.length})
               {niveles.map((n) => (
@@ -441,7 +492,7 @@ function bloquesDe(lineas: string[], conTitulos: boolean): ReactNode[] {
       );
     else if (ES_PARRAFO_PORQUE.test(l))
       bloques.push(
-        <p key={bloques.length} className="rounded-xl border border-marca/25 bg-marca/5 px-4 py-3 text-sm">
+        <p key={bloques.length} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm">
           {enLinea(l)}
         </p>,
       );
@@ -479,9 +530,9 @@ export function TextoFormateado({ texto }: { texto: string }) {
     <div className="space-y-4 leading-relaxed">
       {intro.some((l) => l.trim()) && <div className="space-y-3">{bloquesDe(intro, false)}</div>}
       {partes.map((p, i) => (
-        <section key={i} className="rounded-2xl border border-borde bg-fondo/40 p-4">
+        <section key={i} className={`rounded-2xl border p-4 ${colorDe(i).caja}`}>
           <h4 className="mb-3 flex items-start gap-2.5 text-base font-semibold leading-snug text-texto">
-            <span className="grid size-6 shrink-0 place-items-center rounded-md bg-marca/15 text-xs font-bold text-violet-200">{i + 1}</span>
+            <span className={`grid size-6 shrink-0 place-items-center rounded-md text-xs font-bold ${colorDe(i).numero}`}>{i + 1}</span>
             <span>{enLinea(p.titulo.replace(/^\d+[.)]\s*/, ""))}</span>
           </h4>
           <div className="space-y-3">{bloquesDe(p.lineas, false)}</div>
