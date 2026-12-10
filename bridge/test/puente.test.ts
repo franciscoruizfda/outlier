@@ -271,4 +271,14 @@ test("zonas seguras: perfiles, subtítulos dentro y guía PNG", async () => {
   const s = await sondear(png);
   assert.equal(s.ancho, 1080);
   assert.equal(s.alto, 1920);
+  // Las franjas tienen que verse: el píxel de arriba es rojo semitransparente y el centro queda transparente.
+  const pixel = async (x: number, y: number) => {
+    const { execFileSync } = await import("node:child_process");
+    const { config } = await import("../src/config.ts");
+    return [...execFileSync(config.ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", png,
+      "-vf", `crop=1:1:${x}:${y},format=rgba`, "-f", "rawvideo", "-"])];
+  };
+  const arriba = await pixel(540, 100);
+  assert.ok(arriba[0] > 200 && arriba[3] > 60 && arriba[3] < 140, `franja: ${arriba}`);
+  assert.equal((await pixel(540, 960))[3], 0);
 });

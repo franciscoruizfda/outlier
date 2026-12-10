@@ -33,14 +33,16 @@ export function zonaSegura(ancho: number, alto: number, destino: Destino = "orga
 }
 
 /** Filtros drawbox que pintan de rojo lo que tapa la interfaz y marcan en verde la zona útil. */
-export function filtroZona(z: Zona, ancho: number, alto: number, relleno = 0.35) {
+export function filtroZona(z: Zona, ancho: number, alto: number, relleno = 0.35, conAlfa = false) {
+  // Sobre un fondo transparente drawbox no escribe el alfa salvo con replace=1.
+  const r = conAlfa ? ":replace=1" : "";
   const util = { x: z.izquierda, y: z.arriba, w: ancho - z.izquierda - z.derecha, h: alto - z.arriba - z.abajo };
   return [
-    `drawbox=x=0:y=0:w=${ancho}:h=${z.arriba}:color=red@${relleno}:t=fill`,
-    `drawbox=x=0:y=${alto - z.abajo}:w=${ancho}:h=${z.abajo}:color=red@${relleno}:t=fill`,
-    `drawbox=x=0:y=${z.arriba}:w=${z.izquierda}:h=${util.h}:color=red@${relleno}:t=fill`,
-    `drawbox=x=${ancho - z.derecha}:y=${z.arriba}:w=${z.derecha}:h=${util.h}:color=red@${relleno}:t=fill`,
-    `drawbox=x=${util.x}:y=${util.y}:w=${util.w}:h=${util.h}:color=lime@0.9:t=${Math.max(2, Math.round(ancho / 270))}`,
+    `drawbox=x=0:y=0:w=${ancho}:h=${z.arriba}:color=red@${relleno}:t=fill${r}`,
+    `drawbox=x=0:y=${alto - z.abajo}:w=${ancho}:h=${z.abajo}:color=red@${relleno}:t=fill${r}`,
+    `drawbox=x=0:y=${z.arriba}:w=${z.izquierda}:h=${util.h}:color=red@${relleno}:t=fill${r}`,
+    `drawbox=x=${ancho - z.derecha}:y=${z.arriba}:w=${z.derecha}:h=${util.h}:color=red@${relleno}:t=fill${r}`,
+    `drawbox=x=${util.x}:y=${util.y}:w=${util.w}:h=${util.h}:color=lime@0.9:t=${Math.max(2, Math.round(ancho / 270))}${r}`,
   ].join(",");
 }
 
@@ -50,7 +52,7 @@ export async function guiaPng(destino: Destino, salida: string, ancho = 1080, al
   await correrOFallar(config.ffmpeg, [
     "-hide_banner", "-loglevel", "error", "-y",
     "-f", "lavfi", "-i", `color=c=black@0.0:s=${ancho}x${alto},format=rgba`,
-    "-vf", filtroZona(z, ancho, alto),
+    "-vf", filtroZona(z, ancho, alto, 0.35, true),
     "-frames:v", "1", salida,
   ]);
   return salida;
