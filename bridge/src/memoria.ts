@@ -162,6 +162,15 @@ export async function contextoAprobado(formato: "vertical" | "horizontal", clien
     }
   };
   await agregar(`criterio/${formato}.md`);
+  // El índice de referencias del formato es el repertorio de técnicas y estilos: el agente lo tiene en mente siempre
+  // y abre las fichas que necesita.
+  try {
+    for (const e of await listar(`referencias/${formato}`, raiz)) {
+      if (e.tipo === "archivo" && /\/00[^/]*\.md$/.test(e.ruta)) partes.push(`<!-- ${e.ruta} -->\n${(await leer(e.ruta, raiz)).trim()}`);
+    }
+  } catch {
+    /* sin referencias todavía */
+  }
   // La formación aprobada (por ejemplo las reglas de Diego Hernández) es teoría que el agente tiene que tener en
   // mente en cada edición: entra junto al criterio. Las propuestas (Víctor Heras) quedan afuera hasta el OK de Ger.
   const carpetas = ["formacion", "recursos/zonas-seguras", "lecciones/general", `lecciones/${formato}`];

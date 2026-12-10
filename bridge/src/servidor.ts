@@ -511,7 +511,7 @@ servidor.registerTool(
 servidor.registerTool(
   "memoria_contexto",
   {
-    description: "Devuelve el criterio del formato, la formación aprobada (reglas de Diego), la ficha de zonas seguras y todas las lecciones aprobadas (generales, del formato y del cliente). Leerlo antes de planificar cada pieza.",
+    description: "Devuelve el criterio del formato, el índice de referencias (repertorio de técnicas), la formación aprobada (reglas de Diego), la ficha de zonas seguras y todas las lecciones aprobadas (generales, del formato y del cliente). Leerlo antes de planificar cada pieza.",
     inputSchema: { formato: z.enum(["vertical", "horizontal"]), cliente: z.string().optional() },
   },
   async ({ formato, cliente }) => {

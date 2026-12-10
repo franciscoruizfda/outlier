@@ -167,7 +167,11 @@ test("memoria: estructura, estados, rutas seguras y contexto aprobado", async ()
   await assert.rejects(memoria.guardar("video.mp4", "x", raiz), /solo guarda notas/);
   await memoria.guardar("formacion/diego.md", "---\nestado: aprobada\n---\nCortar en múltiplos del beat", raiz);
   await memoria.guardar("formacion/victor.md", "---\nestado: propuesta\n---\nIdea de Víctor sin aprobar", raiz);
+  await memoria.guardar("referencias/vertical/00 Referencias verticales.md", "Repertorio: ráfagas de cortes en el gancho", raiz);
+  await memoria.guardar("referencias/vertical/una-ficha.md", "---\nestado: propuesta\n---\nFicha larga que no entra", raiz);
   const ctx = await memoria.contextoAprobado("vertical", "Acme S.A.", raiz);
+  assert.match(ctx, /ráfagas de cortes/);
+  assert.doesNotMatch(ctx, /Ficha larga/);
   assert.match(ctx, /múltiplos del beat/);
   assert.doesNotMatch(ctx, /Víctor sin aprobar/);
   assert.match(ctx, /Gancho en 2 s/);

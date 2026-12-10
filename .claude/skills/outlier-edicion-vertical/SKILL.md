@@ -48,8 +48,13 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
 - `memoria_contexto` con `formato: "vertical"` y el nombre del cliente. Trae el criterio, las fichas aprobadas de
   `formacion/` (las reglas de Diego), la ficha de zonas seguras y las lecciones aprobadas: tenelo todo en mente
   en cada paso, no solo en el que lo nombra.
-- `memoria_buscar` con el nicho, el modo y palabras del brief para encontrar 2 a 4 referencias parecidas en
-  `referencias/vertical`. Leé sus fichas con `memoria_leer`.
+- **Repertorio de referencias:** `memoria_contexto` también trae el índice `referencias/vertical/00 Referencias
+  verticales` (técnicas y estilos que se repiten). Las referencias **no son modelos para copiar**: son un repertorio
+  de técnicas y estilos (ganchos, ritmos, tratamientos de texto, estéticas, sonido) para que elijas con criterio.
+  Con el concepto de la marca, el modo y el brief, buscá con `memoria_buscar` las técnicas que encajan, leé 2 a 4
+  fichas y mirá sus hojas de fotogramas en `referencias/vertical/analisis`. Combiná lo que sea coherente con la
+  marca y justificá cada elección en el mapa de escenas (qué técnica, de qué referencia, por qué). Nunca uses
+  material de terceros de una referencia (clips de películas, memes, música sin licencia).
 - Elegí el **modo** (venta, storytelling o correcta) según brief, guion y foco del cliente.
 
 ## Los pasos
