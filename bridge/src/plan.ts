@@ -1,0 +1,261 @@
+/**
+ * PLAN DE EDICIÓN
+ *
+ * Es lo que escribe el agente (vertical u horizontal) después de analizar el material, y lo
+ * único que el puente necesita para armar el borrador, el proyecto de Premiere y la entrega.
+ *
+ * Tiempos:
+ *  - `entrada` / `salida` son segundos DENTRO del archivo fuente.
+ *  - `enLinea` / `desde` / `hasta` son segundos en la LÍNEA DE TIEMPO final.
+ *  - La pista principal se arma pegando los `segmentos` en orden; su posición en la línea de
+ *    tiempo se calcula sola (ver `lineaDeTiempo`).
+ */
+import { z } from "zod";
+import { Decision } from "./contrato.ts";
+
+export const Reencuadre = z.object({
+  /** Centro horizontal del recorte 9:16 dentro del plano original, de 0 (izquierda) a 1. */
+  centroX: z.number().min(0).max(1).default(0.5),
+  /** Centro vertical, de 0 (arriba) a 1. */
+  centroY: z.number().min(0).max(1).default(0.5),
+  /** 1 = recorte justo; 1.2 = 20 % más cerca. */
+  zoom: z.number().min(1).max(4).default(1),
+});
+
+export const Segmento = z.object({
+  id: z.string(),
+  /** Ruta absoluta del archivo fuente en la PC. */
+  fuente: z.string(),
+  entrada: z.number().min(0),
+  salida: z.number().positive(),
+  reencuadre: Reencuadre.optional(),
+  /**
+   * Corte en J o en L con el segmento ANTERIOR, en segundos (la imagen corta igual; se mueve el corte de audio).
+   * Positivo = corte en L: el audio del segmento anterior sigue ese tiempo sobre la imagen de este.
+   * Negativo = corte en J: el audio de este segmento entra ese tiempo antes que su imagen.
+   * Con 0,3 a 0,5 s alcanza. En el primer segmento no se usa.
+   */
+  corteAudio: z.number().min(-2).max(2).default(0),
+  /** Para qué está este pedazo (gancho, prueba, objeción, CTA...). */
+  nota: z.string().default(""),
+});
+
+export const Broll = z.object({
+  fuente: z.string(),
+  entrada: z.number().min(0),
+  salida: z.number().positive(),
+  enLinea: z.number().min(0),
+  reencuadre: Reencuadre.optional(),
+  /** true: se escucha el audio del B-roll; por defecto se mantiene la voz principal. */
+  conAudio: z.boolean().default(false),
+  nota: z.string().default(""),
+});
+
+export const EstiloTexto = z.enum(["gancho", "enfasis", "cta", "titulo", "dato"]);
+
+export const Texto = z.object({
+  texto: z.string(),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  estilo: EstiloTexto,
+  /** Nombre del MOGRT de Ger a usar en Premiere (si no, va como texto simple). */
+  mogrt: z.string().optional(),
+});
+
+/**
+ * Motion graphic a medida hecho en HyperFrames y exportado con fondo transparente:
+ * MOV ProRes 4444 para Premiere y WebM (VP9 con alfa) para el borrador.
+ */
+export const Motion = z.object({
+  id: z.string(),
+  descripcion: z.string(),
+  /** Carpeta de la composición de HyperFrames. */
+  composicion: z.string(),
+  /** Exportes con alfa (los completa la herramienta render_motion). */
+  archivoMov: z.string().optional(),
+  archivoWebm: z.string().optional(),
+  enLinea: z.number().min(0),
+  /** Duración que ocupa en la línea de tiempo (segundos). */
+  duracion: z.number().positive(),
+});
+
+export const Zoom = z.object({
+  enLinea: z.number().min(0),
+  duracion: z.number().positive(),
+  escala: z.number().min(1).max(3),
+  tipo: z.enum(["corte", "suave"]).default("corte"),
+});
+
+export const Musica = z.object({
+  tema: z.string(),
+  /** Link al tema en la biblioteca con licencia (Epidemic, Artlist, propia). */
+  link: z.string().default(""),
+  licencia: z.string(),
+  /** Ruta local si ya está descargado; si falta, Ger lo baja con la cuenta. */
+  archivo: z.string().optional(),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  volumenDb: z.number().default(-20),
+});
+
+export const Sfx = z.object({
+  descripcion: z.string(),
+  enLinea: z.number().min(0),
+  archivo: z.string().optional(),
+  licencia: z.string().default(""),
+});
+
+export const Tramo = z.object({
+  nombre: z.string(),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  objetivo: z.string(),
+});
+
+export const PlanEdicion = z.object({
+  formato: z.enum(["vertical", "horizontal"]),
+  /** vertical: venta | storytelling | correcta. horizontal: storytelling | podcast | correcta. */
+  modo: z.enum(["venta", "storytelling", "podcast", "correcta"]),
+  /** Dónde se publica: define la zona segura de textos y subtítulos (anuncio deja más lugar abajo). */
+  destino: z.enum(["organico", "anuncio"]).default("organico"),
+  resolucion: z
+    .object({ ancho: z.number().int(), alto: z.number().int(), fps: z.number().positive() })
+    .default({ ancho: 1080, alto: 1920, fps: 30 }),
+  duracionObjetivo: z.number().positive(),
+  gancho: z.object({
+    descripcion: z.string(),
+    /** Qué ve y escucha la persona en los primeros 2 segundos. */
+    primerosDosSegundos: z.string(),
+  }),
+  estructura: z.array(Tramo).min(1),
+  segmentos: z.array(Segmento).min(1),
+  broll: z.array(Broll).default([]),
+  textos: z.array(Texto).default([]),
+  subtitulos: z
+    .object({
+      activar: z.boolean().default(true),
+      palabrasPorBloque: z.number().int().min(1).max(8).default(3),
+      /** Palabras a resaltar en color (en minúscula, sin signos). */
+      resaltar: z.array(z.string()).default([]),
+      mayusculas: z.boolean().default(true),
+    })
+    .default({ activar: true, palabrasPorBloque: 3, resaltar: [], mayusculas: true }),
+  /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
+  audio: z
+    .object({
+      /** Filtro de graves (rumble, golpes de micrófono). */
+      pasaAltosHz: z.number().min(0).max(300).default(80),
+      /** Reducción de ruido de fondo, 0 = apagada. */
+      reduccionRuidoDb: z.number().min(0).max(40).default(12),
+      /** Suaviza picos de la voz. */
+      compresor: z.boolean().default(true),
+    })
+    .default({ pasaAltosHz: 80, reduccionRuidoDb: 12, compresor: true }),
+  /** Corrección de color: LUT .cube del inventario aplicada a la pista principal y al B-roll. */
+  color: z
+    .object({
+      lut: z.string().optional(),
+      /** Ajustes simples sobre la imagen (1 = sin cambio). */
+      brillo: z.number().min(-0.3).max(0.3).default(0),
+      contraste: z.number().min(0.5).max(1.5).default(1),
+      saturacion: z.number().min(0).max(2).default(1),
+    })
+    .default({ brillo: 0, contraste: 1, saturacion: 1 }),
+  zooms: z.array(Zoom).default([]),
+  motion: z.array(Motion).default([]),
+  musica: z.array(Musica).default([]),
+  sfx: z.array(Sfx).default([]),
+  /** Lecciones de la memoria que se aplicaron (ruta del archivo), para medir si sirven. */
+  leccionesAplicadas: z.array(z.string()).default([]),
+  /** Referencias de la biblioteca usadas como modelo. */
+  referencias: z.array(z.string()).default([]),
+  decisiones: z.array(Decision),
+  notas: z.string().default(""),
+});
+export type PlanEdicion = z.infer<typeof PlanEdicion>;
+export type Segmento = z.infer<typeof Segmento>;
+
+export interface SegmentoEnLinea {
+  segmento: Segmento;
+  /** Inicio en la línea de tiempo (segundos). */
+  inicio: number;
+  fin: number;
+}
+
+/**
+ * Tramo de AUDIO de cada segmento, con los cortes en J y en L aplicados: en el archivo fuente
+ * (`entrada`/`salida`) y en la línea de tiempo (`inicio`/`fin`). La duración total no cambia.
+ */
+export function tramosDeAudio(plan: Pick<PlanEdicion, "segmentos">) {
+  const linea = lineaDeTiempo(plan);
+  const corte = (i: number) => (i <= 0 || i >= linea.length ? 0 : linea[i].segmento.corteAudio ?? 0);
+  return linea.map(({ segmento: s, inicio, fin }, i) => ({
+    segmento: s,
+    entrada: s.entrada + corte(i),
+    salida: s.salida + corte(i + 1),
+    inicio: inicio + corte(i),
+    fin: fin + corte(i + 1),
+  }));
+}
+
+/** Ubica cada segmento de la pista principal en la línea de tiempo, uno detrás del otro. */
+export function lineaDeTiempo(plan: Pick<PlanEdicion, "segmentos">): SegmentoEnLinea[] {
+  let t = 0;
+  return plan.segmentos.map((segmento) => {
+    const dur = segmento.salida - segmento.entrada;
+    const item = { segmento, inicio: t, fin: t + dur };
+    t += dur;
+    return item;
+  });
+}
+
+export function duracionTotal(plan: Pick<PlanEdicion, "segmentos">): number {
+  const linea = lineaDeTiempo(plan);
+  return linea.length ? linea[linea.length - 1].fin : 0;
+}
+
+/**
+ * Revisa lo que el esquema no puede: tiempos al revés, cosas fuera de la línea de tiempo,
+ * B-roll más largo que su fuente usada, etc. Devuelve problemas legibles.
+ */
+export function revisarPlan(plan: PlanEdicion): string[] {
+  const p: string[] = [];
+  const total = duracionTotal(plan);
+  plan.segmentos.forEach((s, i) => {
+    if (s.salida <= s.entrada) p.push(`segmentos[${i}] (${s.id}): la salida tiene que ser mayor que la entrada.`);
+  });
+  if (plan.segmentos.every((s) => s.salida > s.entrada)) {
+    tramosDeAudio(plan).forEach((t, i) => {
+      if (t.entrada < 0) p.push(`segmentos[${i}] (${t.segmento.id}): el corte en J pide audio antes del inicio del archivo.`);
+      if (t.salida - t.entrada < 0.1) p.push(`segmentos[${i}] (${t.segmento.id}): los cortes en J/L le dejan menos de 0,1 s de audio.`);
+    });
+  }
+  plan.broll.forEach((b, i) => {
+    if (b.salida <= b.entrada) p.push(`broll[${i}]: la salida tiene que ser mayor que la entrada.`);
+    if (b.enLinea + (b.salida - b.entrada) > total + 0.01) p.push(`broll[${i}]: termina después del final del video.`);
+  });
+  for (const [nombre, lista] of [
+    ["textos", plan.textos],
+    ["estructura", plan.estructura],
+    ["musica", plan.musica],
+  ] as const) {
+    lista.forEach((t, i) => {
+      if (t.hasta <= t.desde) p.push(`${nombre}[${i}]: "hasta" tiene que ser mayor que "desde".`);
+      if (t.desde > total) p.push(`${nombre}[${i}]: empieza después del final del video.`);
+    });
+  }
+  plan.motion.forEach((m, i) => {
+    if (m.enLinea + m.duracion > total + 0.01) p.push(`motion[${i}] (${m.id}): termina después del final del video.`);
+  });
+  plan.zooms.forEach((z, i) => {
+    if (z.enLinea > total) p.push(`zooms[${i}]: está después del final del video.`);
+  });
+  const ids = new Set<string>();
+  plan.segmentos.forEach((s) => {
+    if (ids.has(s.id)) p.push(`El id de segmento "${s.id}" está repetido.`);
+    ids.add(s.id);
+  });
+  if (plan.formato === "vertical" && Math.abs(total - plan.duracionObjetivo) > Math.max(3, plan.duracionObjetivo * 0.25))
+    p.push(`La duración real (${total.toFixed(1)} s) se aleja mucho del objetivo (${plan.duracionObjetivo} s).`);
+  return p;
+}
