@@ -105,18 +105,76 @@ export default async function PiezaPagina({ params, searchParams }: PageProps<"/
       </header>
 
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_440px]">
-        <section className="rounded-3xl border border-borde bg-panel/70 p-6 sm:p-8">
-          <h2 className="mb-5 text-xl font-semibold text-texto">Guion</h2>
-          {guionManual !== undefined ? (
-            <p className="whitespace-pre-wrap text-base leading-relaxed text-suave">{guionManual}</p>
-          ) : p.guion ? (
-            <Valor valor={p.guion} ocultar={["ideaId"]} />
-          ) : (
-            <p className="text-base text-tenue">Esta pieza no tiene guion cargado.</p>
-          )}
-        </section>
+        <div className="space-y-8">
+          <section className="rounded-3xl border border-borde bg-panel/70 p-6 sm:p-8">
+            <h2 className="mb-5 text-xl font-semibold text-texto">Guion</h2>
+            {guionManual !== undefined ? (
+              <p className="whitespace-pre-wrap text-base leading-relaxed text-suave">{guionManual}</p>
+            ) : p.guion ? (
+              <Valor valor={p.guion} ocultar={["ideaId"]} />
+            ) : (
+              <p className="text-base text-tenue">Esta pieza no tiene guion cargado.</p>
+            )}
+          </section>
+            <section id="comentarios" className="scroll-mt-6 rounded-3xl border border-borde bg-panel/70 p-6 sm:p-8">
+              <h2 className="mb-4 text-lg font-semibold text-texto">Feedback y comentarios</h2>
+              {comentarios.length === 0 && <p className="mb-4 text-sm text-tenue">Todavía no hay comentarios.</p>}
+              <ol className="mb-5 space-y-3">
+                {comentarios.map((c) => (
+                  <li
+                    key={c.id}
+                    className={`rounded-2xl border px-4 py-3 text-sm ${
+                      c.deCliente
+                        ? c.tipo === "cambios"
+                          ? "border-rose-500/40 bg-rose-500/10"
+                          : c.tipo === "aprobacion"
+                            ? "border-emerald-500/40 bg-emerald-500/10"
+                            : "border-amber-500/30 bg-amber-500/10"
+                        : "border-borde bg-fondo/50"
+                    }`}
+                  >
+                    <span className="mb-1 flex flex-wrap items-center gap-2 text-xs text-tenue">
+                      {c.deCliente ? <User className="size-3.5" /> : <Users className="size-3.5" />}
+                      <b className="text-texto">{c.autor}</b>
+                      {c.deCliente && <span>(cliente)</span>}
+                      {c.tipo === "cambios" && <span className="text-rose-300">pidió cambios</span>}
+                      {c.tipo === "aprobacion" && <span className="text-emerald-300">aprobó</span>}
+                      {!c.deCliente && !c.visibleCliente && (
+                        <span className="inline-flex items-center gap-1">
+                          <Lock className="size-3" /> interno
+                        </span>
+                      )}
+                      <span className="ml-auto">{fecha(c.creadoEn)}</span>
+                    </span>
+                    <p className="whitespace-pre-wrap text-suave">{c.texto}</p>
+                  </li>
+                ))}
+              </ol>
+              <form action={comentarPieza} className="space-y-3">
+                <input type="hidden" name="clienteId" value={id} />
+                <input type="hidden" name="piezaId" value={p.id} />
+                <textarea name="texto" rows={3} required placeholder="Comentario para el equipo o respuesta al cliente…" className={`${campo} text-sm`} />
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  {!miembro && (
+                    <select name="quien" aria-label="Quién comenta" className={`${campo} !w-auto !py-1.5 text-xs`}>
+                      {EQUIPO.map((q) => (
+                        <option key={q}>{q}</option>
+                      ))}
+                    </select>
+                  )}
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-suave">
+                    <input type="checkbox" name="visibleCliente" value="si" className="size-4 accent-violet-500" /> Que lo vea el cliente
+                  </label>
+                  <Boton type="submit" variante="secundario" className="ml-auto">
+                    <Send className="size-4" /> Comentar
+                  </Boton>
+                </div>
+                <Borrador clave={`pieza-${p.id}`} />
+              </form>
+            </section>
+        </div>
 
-        <aside className="space-y-6">
+        <aside className="space-y-6 xl:sticky xl:top-6">
           <section className="rounded-3xl border border-borde bg-panel/70 p-6">
             <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-texto">
               <Link2 className="size-5 text-produccion" /> Links de Drive
@@ -156,63 +214,6 @@ export default async function PiezaPagina({ params, searchParams }: PageProps<"/
                 <p className="mt-2 text-xs text-tenue">El cliente lo ve en su vista y puede aprobarlo o pedir cambios.</p>
               </form>
             )}
-          </section>
-
-          <section id="comentarios" className="scroll-mt-6 rounded-3xl border border-borde bg-panel/70 p-6">
-            <h2 className="mb-4 text-lg font-semibold text-texto">Feedback y comentarios</h2>
-            {comentarios.length === 0 && <p className="mb-4 text-sm text-tenue">Todavía no hay comentarios.</p>}
-            <ol className="mb-5 space-y-3">
-              {comentarios.map((c) => (
-                <li
-                  key={c.id}
-                  className={`rounded-2xl border px-4 py-3 text-sm ${
-                    c.deCliente
-                      ? c.tipo === "cambios"
-                        ? "border-rose-500/40 bg-rose-500/10"
-                        : c.tipo === "aprobacion"
-                          ? "border-emerald-500/40 bg-emerald-500/10"
-                          : "border-amber-500/30 bg-amber-500/10"
-                      : "border-borde bg-fondo/50"
-                  }`}
-                >
-                  <span className="mb-1 flex flex-wrap items-center gap-2 text-xs text-tenue">
-                    {c.deCliente ? <User className="size-3.5" /> : <Users className="size-3.5" />}
-                    <b className="text-texto">{c.autor}</b>
-                    {c.deCliente && <span>(cliente)</span>}
-                    {c.tipo === "cambios" && <span className="text-rose-300">pidió cambios</span>}
-                    {c.tipo === "aprobacion" && <span className="text-emerald-300">aprobó</span>}
-                    {!c.deCliente && !c.visibleCliente && (
-                      <span className="inline-flex items-center gap-1">
-                        <Lock className="size-3" /> interno
-                      </span>
-                    )}
-                    <span className="ml-auto">{fecha(c.creadoEn)}</span>
-                  </span>
-                  <p className="whitespace-pre-wrap text-suave">{c.texto}</p>
-                </li>
-              ))}
-            </ol>
-            <form action={comentarPieza} className="space-y-3">
-              <input type="hidden" name="clienteId" value={id} />
-              <input type="hidden" name="piezaId" value={p.id} />
-              <textarea name="texto" rows={3} required placeholder="Comentario para el equipo o respuesta al cliente…" className={`${campo} text-sm`} />
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                {!miembro && (
-                  <select name="quien" aria-label="Quién comenta" className={`${campo} !w-auto !py-1.5 text-xs`}>
-                    {EQUIPO.map((q) => (
-                      <option key={q}>{q}</option>
-                    ))}
-                  </select>
-                )}
-                <label className="inline-flex cursor-pointer items-center gap-2 text-suave">
-                  <input type="checkbox" name="visibleCliente" value="si" className="size-4 accent-violet-500" /> Que lo vea el cliente
-                </label>
-                <Boton type="submit" variante="secundario" className="ml-auto">
-                  <Send className="size-4" /> Comentar
-                </Boton>
-              </div>
-              <Borrador clave={`pieza-${p.id}`} />
-            </form>
           </section>
 
           <details className="rounded-2xl border border-rose-500/20 bg-rose-500/5">
