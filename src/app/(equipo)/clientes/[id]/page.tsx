@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
 import { AlertTriangle, ArrowLeft, ArrowRight, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
-import { agente, ORDEN_CICLO } from "@/agents/registry";
+import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
 import { agregarMaterial, borrarCliente, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
@@ -261,7 +261,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                 </div>
               </header>
 
-              <div className="grid items-start gap-5 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid items-start gap-6 lg:grid-cols-2">
                 {a.nodos.map((n) => (
                   <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
                 ))}
@@ -404,28 +404,44 @@ function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }
   const apagado = estado === "bloqueado" || estado === "sin-razonamiento";
   return (
     <article
-      className={`relative flex flex-col overflow-hidden rounded-2xl border border-borde bg-panel/95 p-5 pl-6 shadow-lg shadow-black/20 transition hover:border-borde-fuerte ${
+      className={`relative flex min-h-64 flex-col overflow-hidden rounded-3xl border border-borde bg-panel/95 p-7 pl-9 shadow-lg shadow-black/20 transition hover:border-borde-fuerte ${
         apagado ? "opacity-70" : ""
       }`}
     >
-      <span className={`absolute inset-y-0 left-0 w-1.5 ${E.barra} ${apagado ? "opacity-30" : ""}`} />
+      <span className={`absolute inset-y-0 left-0 w-2 ${E.barra} ${apagado ? "opacity-30" : ""}`} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="text-lg font-semibold leading-snug text-texto">{a.nombre}</h3>
+        <h3 className="text-2xl font-semibold leading-tight tracking-tight text-texto">{a.nombre}</h3>
         <Estado estado={estado === "en-cola" && externo ? "externo-cola" : estado} />
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-suave">{a.resumen}</p>
+      <p className="mt-3 text-base leading-relaxed text-suave">{a.resumen}</p>
+      {(a.insumos.length > 0 || a.siguientes.length > 0) && (
+        <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+          {a.insumos.length > 0 && (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-tenue">Recibe de</dt>
+              <dd className="mt-1 text-suave">{a.insumos.filter(existeAgente).map((i) => agente(i).nombre).join(", ")}</dd>
+            </div>
+          )}
+          {a.siguientes.length > 0 && (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-tenue">Le pasa a</dt>
+              <dd className="mt-1 text-suave">{a.siguientes.filter(existeAgente).map((i) => agente(i).nombre).join(", ")}</dd>
+            </div>
+          )}
+        </dl>
+      )}
       {estado === "bloqueado" && (
-        <p className="mt-3 flex gap-2 rounded-xl bg-fondo/50 px-3 py-2 text-sm text-tenue">
+        <p className="mt-4 flex gap-2 rounded-xl bg-fondo/50 px-4 py-3 text-base text-tenue">
           <Lock className="mt-0.5 size-4 shrink-0" />
           <span>Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</span>
         </p>
       )}
       {(ultima || sePuedeCorrer) && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-borde/60 pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-borde/60 pt-5 [&:not(:first-child)]:mt-6">
           {ultima && (
             <Link
               href={`/clientes/${clienteId}/entregas/${ultima.id}`}
-              className={`inline-flex items-center gap-1.5 rounded-xl border ${E.borde} px-3.5 py-2 text-sm font-medium ${E.texto} transition hover:bg-fondo/40`}
+              className={`inline-flex items-center gap-2 rounded-xl border ${E.borde} px-5 py-3 text-base font-medium ${E.texto} transition hover:bg-fondo/40`}
             >
               {estado === "pendiente" ? "Revisar entrega" : "Ver entrega"} v{ultima.version} <ArrowRight className="size-4" />
             </Link>
@@ -434,11 +450,11 @@ function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }
             <form action={correrAgente} className="contents">
               <input type="hidden" name="clienteId" value={clienteId} />
               <input type="hidden" name="agenteId" value={a.id} />
-              <Boton type="submit">
-                <IconoVerbo className="size-4" /> {verbo}
+              <Boton type="submit" className="px-5 py-3 text-base">
+                <IconoVerbo className="size-5" /> {verbo}
               </Boton>
               <details className="w-full">
-                <summary className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-tenue transition hover:text-texto">
+                <summary className="inline-flex cursor-pointer items-center gap-1.5 text-base text-tenue transition hover:text-texto">
                   <MessageSquarePlus className="size-4" /> Agregar indicaciones
                 </summary>
                 <textarea
