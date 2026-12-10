@@ -22,6 +22,13 @@
       "when": 1796784877172,
       "tag": "0002_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796919556392,
+      "tag": "0003_agente_chat",
+      "breakpoints": true
     }
   ]
 }

@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { decidir, ejecutar, encolarDesbloqueados, entregarResultado, iniciarEntrega } from "@/engine/motor";
+import { decidir, ejecutar, encolarDesbloqueados, entregarResultado, iniciarConsulta, iniciarEntrega } from "@/engine/motor";
 import { claveCorrecta, claveEquipo, COOKIE_SESION, esMiembro, firmarSesion, leerSesion, type Miembro } from "@/core/sesion";
 
 /**
@@ -88,8 +88,11 @@ export async function agregarMaterial(fd: FormData) {
     tipo: texto(fd, "tipo") || "otro",
     titulo: texto(fd, "titulo") || "Sin título",
     contenido,
+    agenteId: texto(fd, "agenteId") || null,
   });
   revalidatePath(`/clientes/${clienteId}`);
+  const volver = texto(fd, "volver");
+  if (volver.startsWith(`/clientes/${clienteId}/`)) redirect(volver);
 }
 
 export async function borrarMaterial(fd: FormData) {
@@ -99,6 +102,8 @@ export async function borrarMaterial(fd: FormData) {
   const d = await db();
   await d.delete(schema.materiales).where(eq(schema.materiales.id, id));
   revalidatePath(`/clientes/${clienteId}`);
+  const volver = texto(fd, "volver");
+  if (volver.startsWith(`/clientes/${clienteId}/`)) redirect(volver);
 }
 
 export async function correrAgente(fd: FormData) {
@@ -106,7 +111,7 @@ export async function correrAgente(fd: FormData) {
   const clienteId = texto(fd, "clienteId");
   let r: Awaited<ReturnType<typeof iniciarEntrega>>;
   try {
-    r = await iniciarEntrega(clienteId, texto(fd, "agenteId"), texto(fd, "indicaciones"));
+    r = await iniciarEntrega(clienteId, texto(fd, "agenteId"), texto(fd, "indicaciones") || texto(fd, "pregunta"));
   } catch (err) {
     redirect(`/clientes/${clienteId}?error=${encodeURIComponent(mensaje(err))}`);
   }
@@ -114,7 +119,25 @@ export async function correrAgente(fd: FormData) {
   // El agente trabaja después de responder: la página muestra "corriendo" y se actualiza sola.
   // Los de edición son externos: quedan en la cola hasta que el puente de edición entrega.
   if (ejecutor === "api") after(() => ejecutar(id, def, entrada));
-  redirect(`/clientes/${clienteId}/entregas/${id}`);
+  const volver = texto(fd, "volver");
+  redirect(volver.startsWith(`/clientes/${clienteId}/`) ? volver : `/clientes/${clienteId}/entregas/${id}`);
+}
+
+/** Chat con un agente: una pregunta o pedido libre que responde en su pantalla. */
+export async function preguntarAgente(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const agenteId = texto(fd, "agenteId");
+  const destino = `/clientes/${clienteId}/agentes/${agenteId}`;
+  let r: Awaited<ReturnType<typeof iniciarConsulta>>;
+  try {
+    r = await iniciarConsulta(clienteId, agenteId, texto(fd, "pregunta"));
+  } catch (err) {
+    redirect(`${destino}?error=${encodeURIComponent(mensaje(err))}`);
+  }
+  if (r.ejecutor === "api") after(() => ejecutar(r.id, r.def, r.entrada));
+  revalidatePath(destino);
+  redirect(`${destino}#ultimo`);
 }
 
 export async function decidirEntrega(fd: FormData) {
@@ -136,8 +159,8 @@ export async function decidirEntrega(fd: FormData) {
   } catch (err) {
     redirect(`/clientes/${clienteId}/entregas/${entregaId}?error=${encodeURIComponent(mensaje(err))}`);
   }
-  // Al aprobar, los agentes que solo esperaban esta entrega arrancan solos.
-  if (aprobada) {
+  // Al aprobar, los agentes que solo esperaban esta entrega arrancan solos (las respuestas del chat no encadenan).
+  if (aprobada && e.tipo === "entrega") {
     try {
       const nuevas = await encolarDesbloqueados(e.clienteId, e.agenteId);
       for (const n of nuevas) if (n.ejecutor === "api") after(() => ejecutar(n.id, n.def, n.entrada));
@@ -146,7 +169,8 @@ export async function decidirEntrega(fd: FormData) {
     }
   }
   revalidatePath(`/clientes/${e.clienteId}`);
-  redirect(`/clientes/${e.clienteId}/entregas/${entregaId}`);
+  const volver = texto(fd, "volver");
+  redirect(volver.startsWith(`/clientes/${e.clienteId}/`) ? volver : `/clientes/${e.clienteId}/entregas/${entregaId}`);
 }
 
 /** Modo manual: la persona pega la respuesta de Claude (claude.ai) para una entrega en cola. */
