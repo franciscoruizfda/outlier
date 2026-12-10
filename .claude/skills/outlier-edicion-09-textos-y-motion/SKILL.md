@@ -25,6 +25,10 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
      anotalo en `notas`.
    - **HyperFrames (motion a medida que hace el agente):** cuando no hay MOGRT que sirva y no hace falta After
      (dato animado, gráfico, gancho especial). Sale con fondo transparente y Ger lo puede retocar.
+1b. **Kit del cliente:** buscá `lecciones/clientes/<cliente>/kit-de-textos.md`. Si existe, usá esos MOGRTs,
+   tipografías, colores y animaciones: el estilo tiene que ser el mismo en todas sus piezas. Si es la primera
+   pieza del cliente, al terminar proponé ese archivo (estado `propuesta`) con lo que usaste, para que Ger lo
+   apruebe y quede como base (fuente: Diego Hernández, "editar 10x más rápido").
 2. Cada texto entra **con su palabra** (±0,1 s, usá los tiempos de la transcripción) y sale antes de tapar lo
    siguiente.
 3. Estilos simples en el plan (`textos[]` con `estilo`: gancho, enfasis, cta, titulo, dato) y `mogrt` con el nombre

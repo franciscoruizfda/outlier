@@ -27,12 +27,16 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
    foto; "gané X" → la captura).
 2. B-roll: del material del cliente primero; si no alcanza, de `recursos/elementos` (por ejemplo los clips
    verticales) según el inventario. Cada B-roll dura lo que dura la idea (1 a 3 s en venta).
-3. Overlays y transiciones (glitch, light leaks, film burn, wipes): solo en cambios de tramo o para enfatizar; anotá
+3. **Fondos y pantallas animadas** (de `recursos`: lisos, con textura, tecnológicos u orgánicos) para sostener
+   datos y frases clave. Reusalos sin que se note: teñidos con la paleta de la marca, con un efecto y con la
+   tipografía del cliente; anotá en `notas` el color y el efecto para Premiere (fuente: Diego Hernández,
+   "editar 10x más rápido").
+4. Overlays y transiciones (glitch, light leaks, film burn, wipes): solo en cambios de tramo o para enfatizar; anotá
    el nombre exacto del inventario en `broll[].nota` o en `notas` para Premiere.
-4. `conAudio: false` salvo que el sonido del B-roll sume.
-5. Si falta material para ilustrar una idea, no lo rellenes con cualquier cosa: anotá en `notas` el segundo exacto
+5. `conAudio: false` salvo que el sonido del B-roll sume.
+6. Si falta material para ilustrar una idea, no lo rellenes con cualquier cosa: anotá en `notas` el segundo exacto
    y qué haría falta (por ejemplo "0:12 · falta toma del producto en uso"), para que Ger lo pida al cliente.
-6. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
+7. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
 
 ## En el plan
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).
