@@ -82,7 +82,7 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
 
   return (
     <div className="mx-auto max-w-screen-2xl">
-      {trabajando && <Refrescar />}
+      {trabajando && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
       <Link
         href={`/clientes/${id}?area=${a.area}#ciclo`}

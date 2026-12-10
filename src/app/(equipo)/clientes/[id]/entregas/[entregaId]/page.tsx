@@ -36,7 +36,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
 
   return (
     <div className="mx-auto max-w-4xl">
-      {e.estado === "corriendo" && <Refrescar />}
+      {e.estado === "corriendo" && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
       <Link
         href={`/clientes/${id}`}

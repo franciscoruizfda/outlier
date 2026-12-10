@@ -65,7 +65,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
 
   return (
     <div className="mx-auto max-w-screen-2xl">
-      {hayCorriendo && <Refrescar />}
+      {hayCorriendo && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
 
       <Titulo
