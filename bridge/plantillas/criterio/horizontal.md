@@ -11,4 +11,17 @@ desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphic
   que ver con la idea sin ser literal. Gráfico o número cuando el dato cuesta seguirlo de oído; prueba en pantalla
   (foto o captura) cuando se afirma un logro o una cifra.
 
+## Sonido
+- Narrativa sonora: el sonido construye la emoción. La música se elige por tramo (problema, solución, CTA)
+  sobre el corte, antes del B-roll y los textos; el drop o cambio cae cuando arranca la solución.
+- Niveles por capa: voz -6 a -12 dB, música -18 a -25 dB, SFX -10 a -20 dB; música con EQ bajando medios si
+  pisa la voz. SFX en capas (grave + medio + agudo) en los movimientos importantes.
+- Sonoridad final para YouTube: -14 LUFS.
+
+## Marca
+- Concepto de 1 o 2 palabras por marca; de ahí salen paleta, música, sonidos y transiciones.
+- Color con intención: paleta de la marca en títulos, fondos, overlays, gráficos y transiciones.
+- Fondos y pantallas de la biblioteca (lisos, textura, tecnológicos, orgánicos) teñidos con la paleta de la marca.
+- Kit de textos por cliente (MOGRTs, tipografías, colores, animaciones): se arma en la primera pieza y se reusa.
+
 (El resto se completa en la etapa de horizontal.)

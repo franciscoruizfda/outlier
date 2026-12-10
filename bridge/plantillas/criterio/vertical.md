@@ -37,8 +37,18 @@ El modo sale del brief y del guion. Si no está claro, se elige el más simple q
 ## Sonido
 - Voz limpia y en primer plano. Música por debajo de la voz, acorde a la marca.
 - Efectos de sonido para acompañar cortes, textos y zooms, sin saturar.
+- Narrativa sonora: el sonido construye la emoción. La música se elige por tramo (problema, solución, CTA)
+  sobre el corte, antes del B-roll y los textos; el drop o cambio cae cuando arranca la solución.
+- Niveles por capa: voz -6 a -12 dB, música -18 a -25 dB, SFX -10 a -20 dB; música con EQ bajando medios si
+  pisa la voz. SFX en capas (grave + medio + agudo) en los movimientos importantes.
 - Sonoridad final para redes: -14 LUFS.
 - Solo música y efectos con licencia para clientes (Epidemic Sound Business o equivalente).
+
+## Marca
+- Concepto de 1 o 2 palabras por marca; de ahí salen paleta, música, sonidos y transiciones.
+- Color con intención: paleta de la marca en títulos, fondos, overlays, gráficos y transiciones.
+- Fondos y pantallas de la biblioteca (lisos, textura, tecnológicos, orgánicos) teñidos con la paleta de la marca.
+- Kit de textos por cliente (MOGRTs, tipografías, colores, animaciones): se arma en la primera pieza y se reusa.
 
 ## Cierre
 - Un CTA claro y alineado con el foco del cliente (venta o comunidad).
