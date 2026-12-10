@@ -33,6 +33,50 @@ export type EstadoNodo =
   | "devuelta"
   | "error";
 
+/**
+ * Lo que falta cuando un agente de Growth o Comercial espera a que el cliente publique.
+ * Va en `faltan` junto a los ids de agentes: usá `nombreDeFalta` para mostrarlo.
+ */
+export const FALTA_PUBLICAR = "primera-publicacion";
+
+export function nombreDeFalta(id: string) {
+  return id === FALTA_PUBLICAR ? "la primera publicación" : agente(id).nombre;
+}
+
+/** Qué le falta a un agente para poder correr, dicho para la persona. */
+export function avisoFaltan(faltan: string[]) {
+  const agentes = faltan.filter((f) => f !== FALTA_PUBLICAR).map((f) => agente(f).nombre);
+  const publicar = faltan.includes(FALTA_PUBLICAR);
+  if (publicar && !agentes.length) return "Se habilita cuando publiques la primera pieza.";
+  if (publicar) return `Se habilita cuando publiques la primera pieza. Además falta aprobar: ${agentes.join(", ")}.`;
+  return `Falta aprobar: ${agentes.join(", ")}`;
+}
+
+/** Si el cliente ya publicó algo: una pieza marcada Publicada o una entrega del Publicador aprobada. */
+export async function yaPublico(clienteId: string) {
+  const d = await db();
+  const [[pieza], [publicador]] = await Promise.all([
+    d
+      .select({ id: schema.piezas.id })
+      .from(schema.piezas)
+      .where(and(eq(schema.piezas.clienteId, clienteId), eq(schema.piezas.estado, "publicada")))
+      .limit(1),
+    d
+      .select({ id: schema.entregas.id })
+      .from(schema.entregas)
+      .where(
+        and(
+          eq(schema.entregas.clienteId, clienteId),
+          eq(schema.entregas.agenteId, "publicador"),
+          eq(schema.entregas.tipo, "entrega"),
+          eq(schema.entregas.estado, "aprobada"),
+        ),
+      )
+      .limit(1),
+  ]);
+  return !!pieza || !!publicador;
+}
+
 export interface NodoCiclo {
   agente: AgentDef;
   estado: EstadoNodo;
@@ -115,22 +159,27 @@ function ultimaAprobadaPorAgente(entregas: Entrega[]) {
 
 export async function estadoDelCiclo(clienteId: string): Promise<NodoCiclo[]> {
   const d = await db();
-  const [[cliente], entregas] = await Promise.all([
+  const [[cliente], entregas, publico] = await Promise.all([
     d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
     entregasDelCliente(clienteId),
+    yaPublico(clienteId),
   ]);
   if (!cliente) throw new Error("Cliente no encontrado");
-  return cicloDesde(cliente, entregas);
+  return cicloDesde(cliente, entregas, publico);
 }
 
-/** El estado del ciclo a partir del cliente y sus entregas ya leídas (sin ir a la base). */
-export function cicloDesde(cliente: Cliente, entregas: Entrega[]): NodoCiclo[] {
+/**
+ * El estado del ciclo a partir del cliente y sus entregas ya leídas (sin ir a la base).
+ * `publico`: si el cliente ya publicó (ver `yaPublico`). Growth y Comercial esperan a eso.
+ */
+export function cicloDesde(cliente: Cliente, entregas: Entrega[], publico: boolean): NodoCiclo[] {
   const ultimas = ultimaPorAgente(entregas);
   const aprobadas = ultimaAprobadaPorAgente(entregas);
 
   return AGENTES.map((a) => {
     const ultima = ultimas.get(a.id) ?? null;
     const faltan = a.insumos.filter((i) => !aprobadas.has(i));
+    if (a.trasPublicar && !publico) faltan.unshift(FALTA_PUBLICAR);
     let estado: EstadoNodo;
     if (!a.modos.includes(cliente.modo)) estado = "no-aplica";
     else if (a.estado === "pendiente") estado = "sin-razonamiento";
@@ -217,7 +266,7 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
   const def = agente(agenteId);
   if (def.estado === "pendiente") throw new Error(`${def.nombre} todavía no se puede correr.`);
   const d = await db();
-  const [base, [cliente], previas] = await Promise.all([
+  const [base, [cliente], previas, publico] = await Promise.all([
     armarEntrada(clienteId, def, indicaciones),
     d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
     d
@@ -226,7 +275,9 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
       .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)))
       .orderBy(desc(schema.entregas.version))
       .limit(1),
+    def.trasPublicar ? yaPublico(clienteId) : true,
   ]);
+  if (!publico) throw new Error(`${def.nombre} analiza lo que ya salió: se habilita cuando publiques la primera pieza.`);
   const formato = Object.entries(AGENTE_POR_FORMATO).find(([, id]) => id === def.id)?.[0] as FormatoEdicion | undefined;
   const entrada = formato ? entradaEdicion(formato, base) : base;
   const ejecutor: "api" | "cola" = def.estado === "listo" && cliente.razonamiento === "api" ? "api" : "cola";
@@ -285,7 +336,7 @@ export async function ejecutar(entregaId: string, def: AgentDef, entrada: unknow
   const d = await db();
   try {
     const r = await correrConClaude(def, entrada);
-    await guardarSalida(entregaId, r.salida, r.modelo, r.uso);
+    await guardarSalida(entregaId, def, r.salida, r.modelo, r.uso);
   } catch (err) {
     await d
       .update(schema.entregas)
@@ -294,9 +345,9 @@ export async function ejecutar(entregaId: string, def: AgentDef, entrada: unknow
   }
 }
 
-async function guardarSalida(entregaId: string, salida: unknown, modelo: string, uso?: unknown) {
+async function guardarSalida(entregaId: string, def: AgentDef, salida: unknown, modelo: string, uso?: unknown) {
   const d = await db();
-  const problemas = validarEvidencia(salida);
+  const problemas = validarEvidencia(salida, "salida", { sinNivel1: def.sinNivel1 });
   await d
     .update(schema.entregas)
     .set({
@@ -367,7 +418,7 @@ export async function entregarResultado(entregaId: string, salidaCruda: unknown,
       error: "La respuesta no cumple el formato del agente.",
       detalle: r.error.issues.slice(0, 10).map((i) => `${i.path.join(".")}: ${i.message}`),
     };
-  const problemas = await guardarSalida(entregaId, r.data, origen);
+  const problemas = await guardarSalida(entregaId, def, r.data, origen);
   return { ok: true as const, status: 200, estado: problemas.length ? "error" : "pendiente", problemas };
 }
 

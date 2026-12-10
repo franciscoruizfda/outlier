@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Clapperboard, Clock3, Eye, FileTe
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
-import { cicloDesde, entregasDelCliente, type NodoCiclo } from "@/engine/motor";
+import { avisoFaltan, cicloDesde, entregasDelCliente, FALTA_PUBLICAR, yaPublico, type NodoCiclo } from "@/engine/motor";
 import { agregarMaterial, borrarCliente, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
@@ -20,13 +20,14 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   const { error, area: areaPedida } = await searchParams;
   const d = await db();
   // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
-  const [[cliente], entregas, materiales] = await Promise.all([
+  const [[cliente], entregas, materiales, publico] = await Promise.all([
     d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
     entregasDelCliente(id),
     d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, id)).orderBy(desc(schema.materiales.creadoEn)),
+    yaPublico(id),
   ]);
   if (!cliente) notFound();
-  const ciclo = cicloDesde(cliente, entregas);
+  const ciclo = cicloDesde(cliente, entregas, publico);
   const estratega = ciclo.find((n) => n.agente.id === "estratega");
   // La última ficha aprobada sigue vigente aunque el Estratega esté rehaciéndola.
   const ultimaFicha = entregas
@@ -47,8 +48,12 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   // Una pantalla por área. Si no eligieron una, se abre donde hay algo para hacer.
   const areas = ORDEN_CICLO.map((areaId) => {
     const nodos = ciclo.filter((n) => n.agente.area === areaId && n.estado !== "no-aplica");
+    // Growth y Comercial analizan lo que ya salió: esperan a la primera publicación.
+    const esperanPublicar = nodos.filter((n) => n.faltan.includes(FALTA_PUBLICAR)).length;
     return {
       id: areaId,
+      esperanPublicar,
+      cerrada: esperanPublicar > 0 && esperanPublicar === nodos.length,
       info: AREAS.find((a) => a.id === areaId)!,
       nodos,
       hechos: nodos.filter((n) => n.estado === "aprobada").length,
@@ -204,7 +209,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
               <span
                 className={`group relative block h-full rounded-2xl border p-4 transition ${
                   activa ? `${E.borde} ${E.fondo} ring-1 ring-inset ${E.borde}` : "border-borde bg-panel/60 hover:border-borde-fuerte hover:bg-panel"
-                }`}
+                } ${a.cerrada && !activa ? "opacity-60" : ""}`}
               >
                 <span className="flex items-center gap-3">
                   <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${E.borde} bg-fondo/60`}>
@@ -219,9 +224,15 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                   <span className={`block h-full rounded-full ${E.barra}`} style={{ width: `${(a.hechos / a.nodos.length) * 100}%` }} />
                 </span>
                 <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                  <span className="tabular-nums text-suave">
-                    {a.hechos}/{a.nodos.length} aprobados
-                  </span>
+                  {a.cerrada ? (
+                    <span className="inline-flex items-center gap-1 text-tenue">
+                      <Lock className="size-3" /> Se habilita al publicar
+                    </span>
+                  ) : (
+                    <span className="tabular-nums text-suave">
+                      {a.hechos}/{a.nodos.length} aprobados
+                    </span>
+                  )}
                   {a.paraAprobar > 0 && (
                     <span className="inline-flex items-center gap-1 font-medium text-orange-300">
                       <Clock3 className="size-3" /> {a.paraAprobar} para aprobar
@@ -259,6 +270,24 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                     </div>
                   </div>
                 </header>
+
+                {a.esperanPublicar > 0 && (
+                  <div className="mb-8 flex gap-4 rounded-2xl border border-borde bg-fondo/50 p-5">
+                    <Lock className="mt-0.5 size-5 shrink-0 text-tenue" />
+                    <div className="text-base">
+                      <p className="font-medium text-texto">
+                        {a.cerrada ? "Esta área se habilita cuando publiques la primera pieza." : "Algunos agentes de esta área se habilitan cuando publiques la primera pieza."}
+                      </p>
+                      <p className="mt-1 text-suave">
+                        Analiza lo que ya salió, así que va después de Publicación. Se abre sola cuando marques una pieza como Publicada en{" "}
+                        <Link href={`/clientes/${id}/piezas`} className="text-texto underline underline-offset-2 hover:text-marca">
+                          Guiones y videos
+                        </Link>{" "}
+                        o cuando aprueben la entrega del Publicador.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid items-start gap-6 lg:grid-cols-2">
                   {a.nodos.map((n) => (
@@ -440,7 +469,7 @@ function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }
       {estado === "bloqueado" && (
         <p className="mt-4 flex gap-2 rounded-xl bg-fondo/50 px-4 py-3 text-base text-tenue">
           <Lock className="mt-0.5 size-4 shrink-0" />
-          <span>Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</span>
+          <span>{avisoFaltan(faltan)}</span>
         </p>
       )}
       {(a.estado === "listo" || ultima || sePuedeCorrer) && (
