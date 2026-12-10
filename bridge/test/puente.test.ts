@@ -11,6 +11,9 @@ import { argumentosBorrador, filtroEncuadre, filtroColor, filtroVoz } from "../s
 import { generarXmlPremiere, pathUrl } from "../src/premiere-xml.ts";
 import * as memoria from "../src/memoria.ts";
 import { problemasDeRespaldo } from "../src/contrato.ts";
+import { prepararProyecto, copiarAProyecto, estructuraDeProyecto } from "../src/proyecto.ts";
+import { escalaParaCubrir } from "../src/premiere-xml.ts";
+import { fpsFfmpeg } from "../src/render.ts";
 
 const decision = {
   decision: "Abrir con la objeción más fuerte",
@@ -22,6 +25,7 @@ function planBase(fuente: string, broll: string) {
   return PlanEdicion.parse({
     formato: "vertical",
     modo: "venta",
+    resolucion: { ancho: 1080, alto: 1920, fps: 30 },
     duracionObjetivo: 4,
     gancho: { descripcion: "Pregunta directa", primerosDosSegundos: "Primer plano + texto" },
     estructura: [
@@ -93,6 +97,17 @@ test("subtítulos: palabras pasan a la línea de tiempo y se agrupan", () => {
   assert.ok(Math.abs(palabras[3].inicio - 1.7) < 1e-9); // 3.2 - 3 + 1.5
   const bloques = agruparEnBloques(palabras, 2);
   assert.deepEqual(bloques.map((b) => b.palabras.join(" ")), ["hola cómo", "va.", "más ventas", "ya"]);
+  // Configuración de Ger: hasta 20 caracteres por línea y 2,5 s mínimos, estirando hasta el siguiente sin espacio.
+  const largas = [
+    { palabra: "transformá", inicio: 0, fin: 0.4 },
+    { palabra: "tu", inicio: 0.4, fin: 0.5 },
+    { palabra: "negocio", inicio: 0.5, fin: 0.9 },
+    { palabra: "hoy", inicio: 3, fin: 3.3 },
+  ];
+  const ger = agruparEnBloques(largas, 8, { maxCaracteres: 20, duracionMinima: 2.5 });
+  assert.deepEqual(ger.map((b) => b.palabras.join(" ")), ["transformá tu", "negocio", "hoy"]);
+  assert.ok(ger.every((b) => b.palabras.join(" ").length <= 20));
+  assert.deepEqual(ger.map((b) => +b.fin.toFixed(2)), [0.5, 3, 5.5]);
   const ass = generarAss(plan, palabras);
   assert.match(ass, /PlayResY: 1920/);
   assert.match(ass, /\{\\c&H0000E5FF&\}VENTAS/);
@@ -117,7 +132,7 @@ test("encuadre 9:16 desde 16:9", () => {
 
 test("audio y color: filtros", () => {
   const plan = planBase("/a.mp4", "/b.mp4");
-  assert.equal(filtroVoz(plan.audio), "highpass=f=80,afftdn=nr=12:nf=-40,acompressor=threshold=-18dB:ratio=3:attack=10:release=120:makeup=2,");
+  assert.equal(filtroVoz(plan.audio), "highpass=f=55,afftdn=nr=12:nf=-40,acompressor=threshold=-18dB:ratio=3:attack=10:release=120:makeup=2,");
   assert.equal(filtroVoz({ pasaAltosHz: 0, reduccionRuidoDb: 0, compresor: false }), "");
   assert.equal(filtroColor(plan.color), "");
   assert.equal(filtroColor({ brillo: 0.05, contraste: 1.1, saturacion: 1.2 }, "lut.cube"), ",eq=brightness=0.05:contrast=1.1:saturation=1.2,lut3d=lut.cube");
@@ -274,6 +289,17 @@ test("música: bandas, tempo, tonalidad y filtros", async () => {
   const m = momentosDe(senal, f);
   assert.equal(m.length, 1);
   assert.ok(Math.abs(m[0].segundo - 10) <= 1, `drop en ${m[0].segundo}`);
+  // Riser: 10 s parejos, 4 s de subida de 20 dB y golpe en el segundo 14. Un tono parejo no tiene risers.
+  const { risersDe, finesDeFraseDe } = await import("../src/musica.ts");
+  const amp = (t: number) => (t < 10 ? 0.03 : t < 14 ? 0.03 * 10 ** ((t - 10) / 4) : 0.4);
+  const conRiser = new Float32Array(20 * f).map((_, i) => amp(i / f) * Math.sin((2 * Math.PI * 220 * i) / f));
+  const rs = risersDe(conRiser, f);
+  assert.equal(rs.length, 1);
+  assert.ok(Math.abs(rs[0].hasta - 14) <= 0.5 && rs[0].desde <= 11 && rs[0].subidaDb >= 15, JSON.stringify(rs));
+  assert.deepEqual(risersDe(new Float32Array(20 * f).map((_, i) => 0.2 * Math.sin((2 * Math.PI * 220 * i) / f)), f), []);
+  // A 120 BPM una frase de 4 compases dura 8 s: anclada en 14, cierra en 6, 14 y 22.
+  assert.deepEqual(finesDeFraseDe(120, 14, 25), [6, 14, 22]);
+  assert.deepEqual(finesDeFraseDe(null, 14, 25), []);
 });
 
 test("zonas seguras: perfiles, subtítulos dentro y guía PNG", async () => {
@@ -305,4 +331,39 @@ test("zonas seguras: perfiles, subtítulos dentro y guía PNG", async () => {
   const arriba = await pixel(540, 100);
   assert.ok(arriba[0] > 200 && arriba[3] > 60 && arriba[3] < 140, `franja: ${arriba}`);
   assert.equal((await pixel(540, 960))[3], 0);
+});
+
+test("secuencia y carpetas de Ger", async () => {
+  // Secuencia por defecto: 1080 × 1920 a 23,976 fps; en el XML va como base 24 NTSC.
+  const { resolucion, ...sinResolucion } = planBase("/a.mp4", "/b.mp4");
+  assert.equal(resolucion.fps, 30);
+  const plan = PlanEdicion.parse(sinResolucion);
+  assert.deepEqual(plan.resolucion, { ancho: 1080, alto: 1920, fps: 23.976 });
+  assert.equal(fpsFfmpeg(23.976), "24000/1001");
+  assert.equal(fpsFfmpeg(30), "30");
+  // Crudo vertical 4K a escala 50, como lo pone Ger; uno que ya coincide no lleva filtro.
+  assert.equal(escalaParaCubrir({ ancho: 2160, alto: 3840 }, 1080, 1920), 50);
+  assert.equal(escalaParaCubrir({ ancho: 1080, alto: 1920 }, 1080, 1920), 100);
+  const xml = generarXmlPremiere(plan, {
+    "/a.mp4": { archivo: "", duracion: 10, ancho: 2160, alto: 3840, fps: 23.976, tieneAudio: true },
+    "/b.mp4": { archivo: "", duracion: 3, ancho: 1080, alto: 1920, fps: 23.976, tieneAudio: false },
+  }, "g");
+  assert.match(xml, /<timebase>24<\/timebase><ntsc>TRUE<\/ntsc>/);
+  assert.equal((xml.match(/<value>50<\/value>/g) ?? []).length, 2);
+  assert.equal((xml.match(/Basic Motion/g) ?? []).length, 2);
+  // Carpetas con R1…Rn en cada carpeta final y copia de recursos sin pisar.
+  assert.equal(estructuraDeProyecto(2).length, 18);
+  const raiz = await fs.mkdtemp(path.join(os.tmpdir(), "proyecto-"));
+  const { carpeta } = await prepararProyecto(raiz, "Pablo", 2);
+  assert.equal(path.basename(carpeta), "Pablo");
+  await fs.access(path.join(carpeta, "01. MEDIA", "02. AUDIO", "02. SFX", "R2"));
+  await fs.access(path.join(carpeta, "03. RENDERS", "VERTICAL", "R1"));
+  const sfx = path.join(raiz, "whoosh.wav");
+  await fs.writeFile(sfx, "a");
+  const destino = await copiarAProyecto(carpeta, "sfx", 2, sfx);
+  assert.equal(destino, path.join(carpeta, "01. MEDIA", "02. AUDIO", "02. SFX", "R2", "whoosh.wav"));
+  await fs.writeFile(sfx, "b");
+  await copiarAProyecto(carpeta, "sfx", 2, sfx);
+  assert.equal(await fs.readFile(destino, "utf8"), "a");
+  await assert.rejects(prepararProyecto(raiz, "  ", 1), /cliente/);
 });

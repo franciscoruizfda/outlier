@@ -42,9 +42,19 @@ export interface Bloque {
 }
 
 /** Agrupa palabras en bloques de N, cortando también en pausas y fines de frase. */
-export function agruparEnBloques(palabras: Palabra[], porBloque: number): Bloque[] {
+/**
+ * Arma los bloques de subtítulo con la configuración de Ger en Premiere: una sola línea, hasta 20 caracteres,
+ * duración mínima 2,5 s y 0 cuadros entre subtítulos (base para los patrones de texto de 2, 3 y 4).
+ */
+export function agruparEnBloques(
+  palabras: Palabra[],
+  porBloque: number,
+  o: { maxCaracteres?: number; duracionMinima?: number } = {},
+): Bloque[] {
+  const maxCar = o.maxCaracteres ?? Infinity;
   const bloques: Bloque[] = [];
   let actual: Palabra[] = [];
+  const largo = (ps: Palabra[]) => ps.map((p) => p.palabra).join(" ").length;
   const cerrar = () => {
     if (!actual.length) return;
     bloques.push({ inicio: actual[0].inicio, fin: actual[actual.length - 1].fin, palabras: actual.map((p) => p.palabra) });
@@ -53,12 +63,17 @@ export function agruparEnBloques(palabras: Palabra[], porBloque: number): Bloque
   palabras.forEach((p, i) => {
     const anterior = palabras[i - 1];
     if (anterior && p.inicio - anterior.fin > 0.6) cerrar();
+    if (actual.length && largo([...actual, p]) > maxCar) cerrar();
     actual.push(p);
     if (actual.length >= porBloque || /[.!?…]$/.test(p.palabra)) cerrar();
   });
   cerrar();
-  // Que un bloque no se pise con el siguiente.
-  for (let i = 0; i < bloques.length - 1; i++) bloques[i].fin = Math.min(bloques[i].fin, bloques[i + 1].inicio);
+  // Duración mínima (se estira hasta el siguiente, sin espacio entre subtítulos) y que no se pisen.
+  const min = o.duracionMinima ?? 0;
+  for (let i = 0; i < bloques.length; i++) {
+    const siguiente = bloques[i + 1]?.inicio ?? Infinity;
+    bloques[i].fin = Math.min(Math.max(bloques[i].fin, bloques[i].inicio + min), siguiente);
+  }
   return bloques;
 }
 
@@ -102,7 +117,7 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
   const resaltar = new Set(plan.subtitulos.resaltar.map(limpia));
   const eventos: string[] = [];
   if (plan.subtitulos.activar) {
-    for (const b of agruparEnBloques(palabras, plan.subtitulos.palabrasPorBloque)) {
+    for (const b of agruparEnBloques(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos)) {
       const texto = b.palabras
         .map((p) => {
           const t = escaparAss(plan.subtitulos.mayusculas ? p.toUpperCase() : p);
@@ -135,9 +150,14 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
 }
 
 /** Subtítulos en SRT, para importarlos en Premiere como pista de subtítulos. */
-export function generarSrt(palabras: Palabra[], porBloque: number, mayusculas: boolean): string {
+export function generarSrt(
+  palabras: Palabra[],
+  porBloque: number,
+  mayusculas: boolean,
+  o: { maxCaracteres?: number; duracionMinima?: number } = {},
+): string {
   const t = (s: number) => tiempoAss(s).replace(/^(\d):/, "0$1:").replace(".", ",") + "0";
-  return agruparEnBloques(palabras, porBloque)
+  return agruparEnBloques(palabras, porBloque, o)
     .map((b, i) => {
       const texto = b.palabras.join(" ");
       return `${i + 1}\n${t(b.inicio)} --> ${t(b.fin)}\n${mayusculas ? texto.toUpperCase() : texto}\n`;
