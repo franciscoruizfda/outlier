@@ -1,6 +1,8 @@
 /** Etiquetas en español para las claves de las salidas de los agentes. */
 export const ETIQUETAS: Record<string, string> = {
   publicoNuevo: "Público nuevo",
+  oportunidadesDePublico: "Dónde hay público nuevo",
+  comparacionConElCliente: "Vos frente a la competencia",
   senalesDelAlgoritmo: "Señales del algoritmo",
   senal: "Señal",
   queLosAtrae: "Qué los atrae",

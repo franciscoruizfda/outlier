@@ -39,6 +39,13 @@ export interface AgentDef<Out extends z.ZodType = z.ZodType> {
   insumos: string[];
   /** Insumos que suman si existen pero no bloquean. */
   insumosOpcionales?: string[];
+  /**
+   * Analiza lo que ya salió: no se habilita hasta que el cliente publicó por primera vez
+   * (una pieza marcada "Publicada" o una entrega del Publicador aprobada). Growth y Comercial.
+   */
+  trasPublicar?: boolean;
+  /** Su evidencia tiene que ser de otras cuentas: no acepta respaldo nivel 1 (piezas del propio cliente). */
+  sinNivel1?: boolean;
   /** A quién le pasa el trabajo una vez aprobado. */
   siguientes: string[];
   /** Tipos de material cargado por el humano que el agente necesita leer. */

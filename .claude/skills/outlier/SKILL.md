@@ -55,7 +55,9 @@ deja **pendiente de aprobación** para que lo revise una persona (Ger, Fran o el
    con `titulo` (el título exacto del video), `creador`, `link` y `datos` (los números, en pocas
    palabras), y que los de nivel 3 expliquen la `adaptacion`. Escribí corto: descripciones de una o
    dos oraciones. Si algo no tiene
-   respaldo, sacalo y ponelo en `descartado` (si el esquema lo tiene).
+   respaldo, sacalo y ponelo en `descartado` (si el esquema lo tiene). En Competencia y Tendencias
+   el respaldo es de otras cuentas (nivel 2 o 3): la app rechaza respaldos nivel 1. Los agentes de
+   Inteligencia solo analizan: no proponen ideas de contenido, eso lo hace Dirección creativa.
 
 4. Enviá la salida:
    ```bash

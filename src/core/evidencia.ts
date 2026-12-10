@@ -54,10 +54,14 @@ export interface ProblemaEvidencia {
  * Recorre cualquier salida de agente y verifica la regla de respaldo en cada objeto que
  * tenga un campo `respaldo`. Devuelve la lista de problemas (vacía si todo está bien).
  */
-export function validarEvidencia(valor: unknown, ruta = "salida"): ProblemaEvidencia[] {
+export function validarEvidencia(
+  valor: unknown,
+  ruta = "salida",
+  opciones: { sinNivel1?: boolean } = {},
+): ProblemaEvidencia[] {
   const problemas: ProblemaEvidencia[] = [];
   if (Array.isArray(valor)) {
-    valor.forEach((v, i) => problemas.push(...validarEvidencia(v, `${ruta}[${i}]`)));
+    valor.forEach((v, i) => problemas.push(...validarEvidencia(v, `${ruta}[${i}]`, opciones)));
     return problemas;
   }
   if (valor && typeof valor === "object") {
@@ -72,13 +76,18 @@ export function validarEvidencia(valor: unknown, ruta = "salida"): ProblemaEvide
           if (!rr.titulo?.trim() && !rr.creador?.trim() && !rr.fuente?.trim())
             problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Respaldo sin video ni creador." });
           if (!rr.datos?.trim()) problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Respaldo sin números." });
+          if (opciones.sinNivel1 && rr.nivel === 1)
+            problemas.push({
+              ruta: `${ruta}.respaldo[${i}]`,
+              problema: "Este análisis se respalda con cuentas de otros (nivel 2 o 3), no con piezas del propio cliente.",
+            });
           if (rr.nivel === 3 && !rr.adaptacion?.trim())
             problemas.push({ ruta: `${ruta}.respaldo[${i}]`, problema: "Nivel 3 sin explicar la adaptación al nicho." });
         });
       }
     }
     for (const [k, v] of Object.entries(obj)) {
-      if (k !== "respaldo") problemas.push(...validarEvidencia(v, `${ruta}.${k}`));
+      if (k !== "respaldo") problemas.push(...validarEvidencia(v, `${ruta}.${k}`, opciones));
     }
   }
   return problemas;
