@@ -34,6 +34,18 @@ deja **pendiente de aprobación** para que lo revise una persona (Ger, Fran o el
      indicaciones y, si la versión anterior se devolvió, los comentarios a corregir).
    - `esquema`: el JSON Schema exacto de la salida.
    - `usaWeb`: si es `true`, buscá en la web para encontrar casos con números.
+   - `tipo`: `entrega` es el trabajo del agente en el ciclo. `consulta` es un mensaje que Ger o
+     Fran le mandaron por el chat de ese agente (`pedidoDeLaPersona` en el mensaje): respondé
+     exactamente eso, desde el rol del agente, usando su última entrega y la conversación anterior.
+     La salida de una consulta es corta: `titulo`, `respuesta` (texto con listas y **negritas**) y
+     `usoDeLaBiblioteca`.
+
+   El mensaje trae `bibliotecaDelCliente`: un índice de todo lo aprobado por los demás agentes y
+   de los recursos cargados, con un extracto de cada uno. Si para este trabajo necesitás el
+   contenido completo de algo del índice, pedilo y usalo:
+   ```bash
+   curl -s "${OUTLIER_URL:-http://localhost:3000}/api/biblioteca/<id>" ${OUTLIER_TOKEN:+-H "Authorization: Bearer $OUTLIER_TOKEN"}
+   ```
 
    Razoná el trabajo completo como ese agente y escribí la salida en un archivo JSON que cumpla
    el esquema: todos los campos requeridos, sin campos extra, con los enums exactos. Los textos

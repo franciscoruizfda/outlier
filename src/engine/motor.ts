@@ -7,6 +7,7 @@ import type { AgentDef } from "@/core/types";
 import { validarEvidencia } from "@/core/evidencia";
 import { correrConClaude } from "./claude";
 import { armarPrompt } from "./prompt";
+import { defConsulta, resumenDe } from "./consulta";
 import {
   AGENTE_POR_FORMATO,
   SalidaEdicion,
@@ -39,13 +40,53 @@ export interface NodoCiclo {
   faltan: string[];
 }
 
+/** Las entregas del ciclo (sin las consultas del chat), de la más nueva a la más vieja. */
 async function entregasDelCliente(clienteId: string) {
   const d = await db();
   return d
     .select()
     .from(schema.entregas)
-    .where(eq(schema.entregas.clienteId, clienteId))
+    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.tipo, "entrega")))
     .orderBy(desc(schema.entregas.creadaEn));
+}
+
+/**
+ * La biblioteca del cliente que pueden consultar todos los agentes: todo lo aprobado (entregas y
+ * respuestas del chat) y los recursos cargados para cada agente. Va como índice con un extracto;
+ * la skill puede pedir el contenido completo en /api/biblioteca/<id>.
+ */
+export async function bibliotecaParaAgentes(clienteId: string, excluir: string[] = []) {
+  const d = await db();
+  const aprobadas = await d
+    .select()
+    .from(schema.entregas)
+    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.estado, "aprobada")))
+    .orderBy(desc(schema.entregas.decididaEn));
+  const recursos = await d
+    .select()
+    .from(schema.materiales)
+    .where(eq(schema.materiales.clienteId, clienteId));
+  return [
+    ...aprobadas
+      .filter((e) => !excluir.includes(e.id))
+      .map((e) => ({
+        id: e.id,
+        tipo: e.tipo === "consulta" ? "respuesta del chat" : "entrega aprobada",
+        agente: agente(e.agenteId).nombre,
+        version: e.tipo === "entrega" ? e.version : undefined,
+        fecha: e.decididaEn?.toISOString().slice(0, 10),
+        extracto: resumenDe(e.salida),
+      })),
+    ...recursos
+      .filter((m) => m.agenteId)
+      .map((m) => ({
+        id: m.id,
+        tipo: "recurso cargado",
+        agente: agente(m.agenteId!).nombre,
+        fecha: m.creadoEn.toISOString().slice(0, 10),
+        extracto: `${m.titulo}: ${m.contenido.slice(0, 280)}`,
+      })),
+  ];
 }
 
 function ultimaPorAgente(entregas: Entrega[]) {
@@ -87,7 +128,12 @@ export async function estadoDelCiclo(clienteId: string): Promise<NodoCiclo[]> {
 /* Armado de la entrada de cada agente                                 */
 /* ------------------------------------------------------------------ */
 
-export async function armarEntrada(clienteId: string, def: AgentDef, indicaciones: string) {
+export async function armarEntrada(
+  clienteId: string,
+  def: AgentDef,
+  indicaciones: string,
+  opciones: { sinExigirInsumos?: boolean } = {},
+) {
   const d = await db();
   const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
   if (!cliente) throw new Error("Cliente no encontrado");
@@ -95,19 +141,23 @@ export async function armarEntrada(clienteId: string, def: AgentDef, indicacione
   const aprobadas = ultimaAprobadaPorAgente(entregas);
 
   const faltan = def.insumos.filter((i) => !aprobadas.has(i));
-  if (faltan.length) throw new Error(`Faltan aprobar: ${faltan.map((f) => agente(f).nombre).join(", ")}`);
+  if (faltan.length && !opciones.sinExigirInsumos) throw new Error(`Faltan aprobar: ${faltan.map((f) => agente(f).nombre).join(", ")}`);
 
   const insumos: Record<string, unknown> = {};
+  const usadas: string[] = [];
   for (const id of [...def.insumos, ...(def.insumosOpcionales ?? [])]) {
     const e = aprobadas.get(id);
-    if (e) insumos[agente(id).nombre] = e.salida;
+    if (e) {
+      insumos[agente(id).nombre] = e.salida;
+      usadas.push(e.id);
+    }
   }
 
   const ficha = (aprobadas.get("estratega")?.salida as { ficha?: unknown } | undefined)?.ficha ?? null;
 
   const mats = await d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, clienteId));
   const materiales = mats
-    .filter((m) => !def.materiales || def.materiales.includes(m.tipo as never) || m.tipo === "contexto")
+    .filter((m) => (m.agenteId ? m.agenteId === def.id : !def.materiales || def.materiales.includes(m.tipo as never) || m.tipo === "contexto"))
     .map((m) => ({ tipo: m.tipo, titulo: m.titulo, contenido: m.contenido }));
 
   // Si la última entrega de este agente se devolvió, va con sus comentarios para corregir.
@@ -130,6 +180,7 @@ export async function armarEntrada(clienteId: string, def: AgentDef, indicacione
     materiales,
     indicacionesDeLaPersona: indicaciones || undefined,
     versionDevuelta: devuelta,
+    bibliotecaDelCliente: await bibliotecaParaAgentes(clienteId, usadas),
   };
 }
 
@@ -166,6 +217,44 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
     })
     .returning({ id: schema.entregas.id });
   return { id: e.id, entrada, def, ejecutor };
+}
+
+/**
+ * Chat con un agente: una pregunta o pedido libre. Responde con su rol, lo que sabe del cliente,
+ * su última entrega y la conversación anterior. Queda "pendiente" hasta que Ger o Fran la aprueban
+ * para la biblioteca.
+ */
+export async function iniciarConsulta(clienteId: string, agenteId: string, pregunta: string) {
+  const def = agente(agenteId);
+  if (def.estado !== "listo") throw new Error(`${def.nombre} no tiene chat todavía.`);
+  if (!pregunta.trim()) throw new Error("Escribí qué querés pedirle.");
+  const d = await db();
+  const base = await armarEntrada(clienteId, def, "", { sinExigirInsumos: true });
+  const delAgente = await d
+    .select()
+    .from(schema.entregas)
+    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)))
+    .orderBy(desc(schema.entregas.creadaEn));
+  const ultimaEntrega = delAgente.find((e) => e.tipo === "entrega" && (e.estado === "aprobada" || e.estado === "pendiente"));
+  const conversacion = delAgente
+    .filter((e) => e.tipo === "consulta" && e.salida)
+    .slice(0, 8)
+    .reverse()
+    .map((e) => ({ pregunta: e.indicaciones, respuesta: (e.salida as { respuesta?: string }).respuesta, estado: e.estado }));
+  const entrada = {
+    ...base,
+    tuUltimaEntrega: ultimaEntrega ? { version: ultimaEntrega.version, estado: ultimaEntrega.estado, salida: ultimaEntrega.salida } : undefined,
+    conversacionAnterior: conversacion.length ? conversacion : undefined,
+    pedidoDeLaPersona: pregunta.trim(),
+  };
+  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  const ejecutor: "api" | "cola" = cliente.razonamiento === "api" ? "api" : "cola";
+  const n = delAgente.filter((e) => e.tipo === "consulta").length;
+  const [e] = await d
+    .insert(schema.entregas)
+    .values({ clienteId, agenteId, tipo: "consulta", version: n + 1, estado: "corriendo", ejecutor, indicaciones: pregunta.trim(), entrada })
+    .returning({ id: schema.entregas.id });
+  return { id: e.id, entrada, def: defConsulta(def), ejecutor };
 }
 
 export async function ejecutar(entregaId: string, def: AgentDef, entrada: unknown) {
@@ -213,9 +302,10 @@ export async function trabajosClaude() {
   return filas
     .filter((e) => agente(e.agenteId).estado === "listo")
     .map((e) => {
-      const def = agente(e.agenteId);
+      const def = e.tipo === "consulta" ? defConsulta(agente(e.agenteId)) : agente(e.agenteId);
       return {
         entregaId: e.id,
+        tipo: e.tipo,
         agente: { id: def.id, nombre: def.nombre },
         version: e.version,
         ...armarPrompt(def, e.entrada),
@@ -233,7 +323,7 @@ export async function entregarResultado(entregaId: string, salidaCruda: unknown,
   if (!e) return { ok: false as const, status: 404, error: "Entrega no encontrada" };
   if (e.estado !== "corriendo" || e.ejecutor !== "cola")
     return { ok: false as const, status: 409, error: `La entrega no está esperando resultado (estado ${e.estado}).` };
-  const def = agente(e.agenteId);
+  const def = e.tipo === "consulta" ? defConsulta(agente(e.agenteId)) : agente(e.agenteId);
   if (!def.salida) return { ok: false as const, status: 400, error: "Este agente no recibe resultados por acá." };
 
   let valor = salidaCruda;

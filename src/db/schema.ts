@@ -25,6 +25,8 @@ export const materiales = pgTable("materiales", {
   tipo: text("tipo").notNull(),
   titulo: text("titulo").notNull(),
   contenido: text("contenido").notNull(),
+  /** Si es un recurso de la biblioteca de un agente, su id: lo recibe ese agente aunque no sea de los tipos que lee. */
+  agenteId: text("agente_id"),
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -41,6 +43,8 @@ export const entregas = pgTable("entregas", {
     .notNull()
     .references(() => clientes.id, { onDelete: "cascade" }),
   agenteId: text("agente_id").notNull(),
+  /** entrega: el trabajo del agente en el ciclo. consulta: una pregunta o pedido por el chat del agente. */
+  tipo: text("tipo", { enum: ["entrega", "consulta"] }).notNull().default("entrega"),
   version: integer("version").notNull().default(1),
   estado: text("estado", { enum: ["corriendo", "pendiente", "aprobada", "devuelta", "error"] }).notNull(),
   /** api: la app llama a Claude. cola: espera que Claude (skill o copiar/pegar) o el puente de edición entregue. */

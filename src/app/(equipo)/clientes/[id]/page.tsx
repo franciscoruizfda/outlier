@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { AlertTriangle, ArrowLeft, ArrowRight, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
@@ -123,6 +123,12 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                 </form>
               </span>
             )}
+            <Link
+              href={`/clientes/${id}/biblioteca`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-panel-2 px-2.5 py-0.5 text-xs font-medium text-texto transition hover:border-borde-fuerte"
+            >
+              <Library className="size-3.5 text-violet-300" /> Biblioteca
+            </Link>
             {cliente.nicho && <Pildora>{cliente.nicho}</Pildora>}
             {cliente.canales.map((c, i) => (
               <Pildora key={i}>
@@ -410,7 +416,11 @@ function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }
     >
       <span className={`absolute inset-y-0 left-0 w-2 ${E.barra} ${apagado ? "opacity-30" : ""}`} />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="text-2xl font-semibold leading-tight tracking-tight text-texto">{a.nombre}</h3>
+        <h3 className="text-2xl font-semibold leading-tight tracking-tight text-texto">
+          <Link href={`/clientes/${clienteId}/agentes/${a.id}`} className="hover:underline">
+            {a.nombre}
+          </Link>
+        </h3>
         <Estado estado={estado === "en-cola" && externo ? "externo-cola" : estado} />
       </div>
       <p className="mt-3 text-base leading-relaxed text-suave">{a.resumen}</p>
@@ -436,8 +446,16 @@ function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }
           <span>Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</span>
         </p>
       )}
-      {(ultima || sePuedeCorrer) && (
+      {(a.estado === "listo" || ultima || sePuedeCorrer) && (
         <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-borde/60 pt-5 [&:not(:first-child)]:mt-6">
+          {a.estado === "listo" && (
+            <Link
+              href={`/clientes/${clienteId}/agentes/${a.id}`}
+              className="inline-flex items-center gap-2 rounded-xl border border-borde-fuerte bg-panel-2 px-5 py-3 text-base font-medium text-texto transition hover:border-suave/50"
+            >
+              <MessagesSquare className="size-5" /> Abrir chat
+            </Link>
+          )}
           {ultima && (
             <Link
               href={`/clientes/${clienteId}/entregas/${ultima.id}`}

@@ -29,7 +29,7 @@ export default async function Portal({ params }: PageProps<"/portal/[token]">) {
   const aprobadas = await d
     .select()
     .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, cliente.id), eq(schema.entregas.estado, "aprobada")))
+    .where(and(eq(schema.entregas.clienteId, cliente.id), eq(schema.entregas.estado, "aprobada"), eq(schema.entregas.tipo, "entrega")))
     .orderBy(desc(schema.entregas.decididaEn));
 
   // La última versión aprobada de cada agente.
