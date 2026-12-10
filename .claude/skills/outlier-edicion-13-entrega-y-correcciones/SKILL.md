@@ -18,6 +18,9 @@ description: Paso 13 de la edición: mostrarle a Ger, entregar en Outlier y conv
    `subtitulos.srt`.
 1b. Horizontal para YouTube: exportá el final en 4K aunque se haya grabado en 1080; YouTube usa un códec mejor y
    comprime menos (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
+1c. **Reeditar ganadores:** cuando un video del cliente funcionó, proponé reeditarlo (otro gancho, otro ritmo o
+   formato) y republicarlo como pieza fija del calendario; anotalo en la entrega para Publicación
+   (fuente: Víctor Heras, OK de Ger y Fran).
 2. Correcciones: pedilas con el formato **segundo · elemento · qué cambiar · por qué**. Aplicalas en el paso que
    corresponda y volvé a renderizar.
 3. Con el OK de Ger: link del video final (Drive) y del proyecto; `entregar` con notas de edición y marcas (momentos
