@@ -57,6 +57,7 @@ type Salida = {
   patronesDelNicho?: { categoria?: string; patron: string; piezasQueLoUsan?: number | null; respaldo?: RespaldoVista[] }[];
   tomar?: Decision[];
   diferenciarnos?: Decision[];
+  ideasDeContenido?: { titulo: string; idea?: string; loQueYaHacias?: string; loQueFuncionaHoy?: string; formato?: string; respaldo?: RespaldoVista[] }[];
   faltaDeDatos?: string[];
   descartado?: { idea: string; motivo?: string }[];
 };
@@ -70,7 +71,8 @@ const PLATAFORMA: Record<string, { nombre: string; icono: typeof Play }> = {
 const TIPO: Record<string, { nombre: string; clase: string }> = {
   directo: { nombre: "Competidor directo", clase: "border-rose-500/40 bg-rose-500/10 text-rose-200" },
   indirecto: { nombre: "Competidor indirecto", clase: "border-amber-500/40 bg-amber-500/10 text-amber-200" },
-  referente: { nombre: "Referente del nicho", clase: "border-sky-500/40 bg-sky-500/10 text-sky-200" },
+  referente: { nombre: "Referente", clase: "border-sky-500/40 bg-sky-500/10 text-sky-200" },
+  puente: { nombre: "Cuenta puente", clase: "border-violet-500/40 bg-violet-500/10 text-violet-200" },
 };
 const CATEGORIA: Record<string, { nombre: string; icono: typeof Play }> = {
   gancho: { nombre: "Gancho", icono: Magnet },
@@ -237,6 +239,45 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
         />
         <Dato icono={Layers} etiqueta="Patrones del nicho" valor={s.patronesDelNicho?.length ?? 0} />
       </div>
+
+      {(s.ideasDeContenido?.length ?? 0) > 0 && (
+        <section>
+          <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-texto">
+            <Lightbulb className="size-5 text-amber-300" /> Ideas de contenido para vos
+          </h3>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {s.ideasDeContenido!.map((d, i) => {
+              const color = colorDe(i);
+              return (
+                <article key={i} className={`flex flex-col rounded-2xl border p-5 ${color.caja}`}>
+                  <header className="flex items-start gap-3">
+                    <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold ${color.numero}`}>{i + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-base font-semibold leading-snug text-texto">{d.titulo}</h4>
+                      {d.formato && <span className="mt-1.5 inline-block rounded-full border border-white/10 bg-fondo/50 px-2 py-0.5 text-xs text-suave">{d.formato}</span>}
+                    </div>
+                  </header>
+                  {d.idea && <p className="mt-3 text-sm leading-relaxed text-texto/90">{d.idea}</p>}
+                  {(d.loQueYaHacias || d.loQueFuncionaHoy) && (
+                    <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2 text-xs">
+                      <div className="rounded-xl border border-white/10 bg-fondo/50 p-3">
+                        <div className="mb-1 font-semibold uppercase tracking-wider text-tenue">Lo que ya hacías</div>
+                        <div className="text-suave">{d.loQueYaHacias || "—"}</div>
+                      </div>
+                      <span className="self-center text-lg text-tenue">+</span>
+                      <div className="rounded-xl border border-white/10 bg-fondo/50 p-3">
+                        <div className="mb-1 font-semibold uppercase tracking-wider text-tenue">Lo que funciona hoy</div>
+                        <div className="text-suave">{d.loQueFuncionaHoy || "—"}</div>
+                      </div>
+                    </div>
+                  )}
+                  <Evidencia items={d.respaldo} ocultar={ocultar} />
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {competidores.length > 0 && (
         <section>
