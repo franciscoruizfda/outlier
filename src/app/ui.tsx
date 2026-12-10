@@ -173,7 +173,7 @@ function etiqueta(clave: string) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-type RespaldoVista = {
+export type RespaldoVista = {
   nivel: 1 | 2 | 3;
   titulo?: string;
   creador?: string;
@@ -191,7 +191,7 @@ const NIVEL_CLASE: Record<number, string> = {
 };
 
 /** El id de un video de YouTube a partir de su link, para mostrar la miniatura. */
-function idYoutube(url: string): string | null {
+export function idYoutube(url: string): string | null {
   const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url);
   return m ? m[1] : null;
 }
@@ -200,7 +200,7 @@ function idYoutube(url: string): string | null {
  * La evidencia, mínima: título del video, creador y link (con miniatura si es de YouTube).
  * Los números siguen guardados (la regla de respaldo los exige) y se ven al pasar el mouse.
  */
-function Respaldos({ items }: { items: RespaldoVista[] }) {
+export function Respaldos({ items }: { items: RespaldoVista[] }) {
   if (!items?.length) return <p className="text-xs font-medium text-red-400">Sin respaldo</p>;
   return (
     <ul className="mt-2 space-y-2">
@@ -243,7 +243,7 @@ const COLORES_TARJETA = [
   { caja: "border-fuchsia-500/40 bg-fuchsia-500/[0.07]", numero: "bg-fuchsia-500/25 text-fuchsia-100", porque: "border-fuchsia-400/30 bg-fuchsia-500/10", etiqueta: "text-fuchsia-300" },
   { caja: "border-orange-500/40 bg-orange-500/[0.07]", numero: "bg-orange-500/25 text-orange-100", porque: "border-orange-400/30 bg-orange-500/10", etiqueta: "text-orange-300" },
 ];
-const colorDe = (i: number) => COLORES_TARJETA[i % COLORES_TARJETA.length];
+export const colorDe = (i: number) => COLORES_TARJETA[i % COLORES_TARJETA.length];
 
 /** Claves que no se muestran como etiqueta en las tarjetas: no aportan a la lectura. */
 const SIN_ETIQUETA = ["tipo", "id", "ideaId"];

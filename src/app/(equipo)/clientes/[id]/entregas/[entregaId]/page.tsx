@@ -12,9 +12,10 @@ import { promptParaCopiar } from "@/engine/prompt";
 import { estadoDelCiclo, quienesSeDesbloquean } from "@/engine/motor";
 import { BotonCopiar } from "./copiar";
 import { Borrador } from "@/app/borrador";
-import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Tarjeta, Valor } from "@/app/ui";
+import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Tarjeta } from "@/app/ui";
 import { Refrescar } from "../../refrescar";
 
+import { SalidaAgente } from "@/app/vistas/salida";
 export const dynamic = "force-dynamic";
 
 export default async function EntregaPagina({ params, searchParams }: PageProps<"/clientes/[id]/entregas/[entregaId]">) {
@@ -111,7 +112,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
         </Tarjeta>
       ) : e.salida ? (
         <Tarjeta className="p-7">
-          <Valor valor={e.salida} />
+          <SalidaAgente agenteId={e.agenteId} salida={e.salida} />
         </Tarjeta>
       ) : null}
 

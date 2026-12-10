@@ -5,8 +5,9 @@ import { CalendarCheck, Check, ExternalLink, MessageCircleWarning, Send, Sparkle
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO, agentesDeArea } from "@/agents/registry";
 import { AREAS } from "@/core/types";
-import { AREA_ESTILO, Boton, campo, IconoArea, Logo, Valor } from "@/app/ui";
+import { AREA_ESTILO, Boton, campo, IconoArea, Logo } from "@/app/ui";
 import { EstadoPiezaPill, NOMBRE_FORMATO } from "@/app/piezas-ui";
+import { SalidaAgente } from "@/app/vistas/salida";
 import { feedbackDelCliente } from "../acciones";
 
 export const dynamic = "force-dynamic";
@@ -234,7 +235,7 @@ export default async function Portal({ params, searchParams }: PageProps<"/porta
                             </span>
                           </summary>
                           <div className="border-t border-borde px-6 py-6">
-                            <Valor valor={e.salida} ocultar={OCULTAR} />
+                            <SalidaAgente agenteId={e.agenteId} salida={e.salida} ocultar={OCULTAR} />
                           </div>
                         </details>
                       );

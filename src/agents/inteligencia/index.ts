@@ -67,26 +67,35 @@ Si no hay estadísticas o comentarios cargados, no inventes: hacé el análisis 
 /* ------------------------------------------------------------------ */
 
 const SalidaCompetencia = z.object({
-  resumen: z.string(),
+  resumen: z.string().describe("Lo más importante en una o dos oraciones."),
   competidores: z.array(
     z.object({
-      cuenta: z.string().describe("Nombre y plataforma; link si se conoce."),
+      nombre: z.string().describe("Nombre de la cuenta, tal cual (por ejemplo @cuenta)."),
+      plataforma: z.enum(["youtube", "instagram", "tiktok", "otra"]),
+      link: z.string().describe("Link al perfil o canal. Vacío si no lo tenés."),
       tipo: z.enum(["directo", "indirecto", "referente"]),
-      tamano: z.string().describe("Seguidores y vistas promedio si se conocen."),
-      fuertes: z.array(z.string()),
-      debiles: z.array(z.string()),
+      seguidores: z.number().nullable().describe("Seguidores o suscriptores, como número (125000). null si no se pudo verificar."),
+      vistasPromedio: z.number().nullable().describe("Vistas promedio por pieza, como número. null si no se pudo verificar."),
+      frecuencia: z.string().describe("Cada cuánto publica, corto (por ejemplo: 3 por semana). Vacío si no se sabe."),
+      fuertes: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
+      debiles: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
       piezasDestacadas: z.array(
         z.object({
-          pieza: z.string(),
-          numeros: z.string().describe("Vistas y cuánto supera el promedio de esa cuenta."),
-          porQueFunciona: z.string(),
+          titulo: z.string().describe("Título exacto de la pieza."),
+          link: z.string().describe("Link directo a la pieza. Vacío si no lo tenés."),
+          formato: z.string().describe("Por ejemplo: video largo, short, reel, carrusel."),
+          vistas: z.number().nullable().describe("Vistas como número. null si no se pudo verificar."),
+          vecesSuPromedio: z.number().nullable().describe("Cuántas veces supera el promedio de esa cuenta (por ejemplo 4.5). null si no se puede calcular."),
+          porQueFunciona: z.string().describe("En una oración."),
         }),
       ),
     }),
   ),
   patronesDelNicho: z.array(
     z.object({
-      patron: z.string().describe("Formato, gancho, tema, estructura o empaquetado que se repite en lo que funciona."),
+      categoria: z.enum(["gancho", "tema", "formato", "estructura", "titulo", "miniatura", "duracion", "otro"]),
+      patron: z.string().describe("El patrón que se repite en lo que funciona, en una oración."),
+      piezasQueLoUsan: z.number().nullable().describe("En cuántas de las piezas destacadas que analizaste aparece. null si no lo contaste."),
       respaldo: z.array(Respaldo),
     }),
   ),
@@ -117,7 +126,8 @@ Método:
 3. Extraé los patrones que se repiten en esos outliers (temas, ganchos, estructuras, títulos, miniaturas, duración, formato). Cada patrón es evidencia nivel 2 con sus números.
 4. Cruzá con la audiencia del cliente: qué patrones le sirven a sus segmentos y a su foco.
 5. "Tomar": lo que el cliente debería incorporar, adaptado a su voz. "Diferenciarnos": huecos del nicho (temas sin cubrir, formatos que nadie hace bien, promesas que nadie cumple) y cómo ocuparlos.
-6. No recomiendes copiar: recomendá el principio que hace funcionar la pieza.`,
+6. No recomiendes copiar: recomendá el principio que hace funcionar la pieza.
+7. La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su promedio" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null: nunca lo estimes.`,
   salida: SalidaCompetencia,
 };
 
