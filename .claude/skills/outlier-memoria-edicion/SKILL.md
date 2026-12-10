@@ -17,6 +17,11 @@ manejás con las herramientas `memoria_*` del servidor `outlier-edicion`. Si no 
 - **Nada de material con derechos dudosos en la memoria compartida:** las referencias de terceros se guardan como
   ficha (link + análisis), no como copia para usar en clientes.
 
+## Conexiones (para el gráfico de Obsidian)
+Toda nota nueva termina con una sección `## Conexiones` con enlaces `[[nombre-de-nota]]` a las notas con las que se
+relaciona (criterio del formato, ficha del referente, paso de la edición, cliente, recursos). Sin enlaces, la nota
+queda como un punto suelto en el gráfico.
+
 ## Procesar la bandeja (`entrada/`)
 `memoria_listar` con `carpeta: "entrada"`. Para cada archivo:
 
