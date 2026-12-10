@@ -17,7 +17,9 @@ Imagen pareja y con el look de la marca.
 
 ## Cómo
 1. Mirá fotogramas de cada fuente (bruto y B-roll): exposición, balance (piel natural), si es LOG o plano.
-2. Si es LOG de Sony u otra cámara, usá la LUT de conversión del inventario (`recursos/luts`) primero.
+0. **Solo si hace falta** (como Ger): si el material se ve bien, no se corrige.
+2. Si es LOG, usá la LUT específica de log del inventario (`recursos/luts`, hay unas 4) y **después ajustala a
+   criterio**: nunca dejes la LUT sola, suele saturar de más (fuente: Ger, proceso de edición, `proceso-de-ger.md`).
 3. **Color con intención:** el color no es casual. Partí del concepto de la marca (qué tiene que transmitir) y
    de su identidad visual si la tiene: cálido o frío, y una paleta que respetan títulos, fondos, overlays,
    gráficos y transiciones, para que el cliente se reconozca en el scroll (fuente: Diego Hernández, "3 reglas del

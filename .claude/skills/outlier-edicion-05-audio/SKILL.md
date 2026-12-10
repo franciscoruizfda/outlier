@@ -24,6 +24,8 @@ Voz clara, pareja y adelante.
    - `compresor`: true salvo que la voz ya venga muy comprimida.
 3. El borrador sale en -14 LUFS (redes). En Premiere se afina con los presets de Ger (Essential Sound o los de su
    inventario).
+2b. **Cadena de voz de Ger en Premiere:** mastering, quitar reverberación y EQ paramétrica, con sus presets (sirven
+   para casi cualquier micrófono). Anotá en `notas` que se apliquen en ese orden (fuente: Ger, proceso de edición, `proceso-de-ger.md`).
 3b. **Jerarquía sonora:** voz, después música, después ambientes y SFX. Nada le pasa por encima a la voz (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 4. Si la voz está tapada por música de fondo en el bruto, Ultimate Vocal Remover puede aislarla (ver inventario):
    decile a Ger, no lo corras solo.

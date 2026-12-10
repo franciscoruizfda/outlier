@@ -16,6 +16,10 @@ description: Paso 2 de la edición: analizar los brutos y elegir las mejores tom
 Saber qué hay en el material y quedarse con lo mejor antes de cortar.
 
 ## Cómo
+0. **Primero entender y ordenar (como Ger):** mirá los crudos y definí a dónde apunta el video y qué quiere
+   transmitir el cliente. Ordená todo en la carpeta raíz del trabajo con subcarpetas (footage, SFX, gráficos,
+   proyectos, render…; la estructura exacta la pasa Ger) y anotá en `notas` los bins de Premiere espejo (crudos,
+   música, sonido, gráficos) (fuente: Ger, proceso de edición, `proceso-de-ger.md`).
 1. `analizar_material` con la voz principal (`transcribir: true`); B-roll, música y SFX con `transcribir: false`.
 2. Leé la transcripción contra el guion: marcá qué frases del guion están, cuáles faltan y qué se dijo de más.
 3. **Tomas repetidas:** si una frase se dijo varias veces, compará con `ver_fotogramas` (expresión, mirada, foco) y

@@ -76,9 +76,13 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
 | 12 | `outlier-edicion-12-control` | Controles, rúbrica, correcciones (máximo 2 vueltas) | No |
 | 13 | `outlier-edicion-13-entrega-y-correcciones` | Mostrar a Ger, entregar, lecciones | Sí |
 
-- **Orden de trabajo (sistema de Diego):** corte sucio (4) → audio (5) → **música y narrativa sonora (11, solo
-  música)** escuchando sin mirar → encuadre y color (6, 7) → B-roll (10) → zooms suaves (6) → subtítulos, textos y
-  pantallas (8, 9) → diseño sonoro (11, SFX y ambientes). Los números son las skills; el orden es este.
+- **Orden de trabajo (el de Ger, manda sobre el de Diego; detalle en [proceso-de-ger.md](proceso-de-ger.md)):**
+  revisar material y ordenar carpetas y bins (2, 3) → recortes (4) → voz (5) → encuadre (6) → color solo si hace
+  falta (7) → subtítulos y patrones de texto (8) → montaje: B-roll y pantallas (9, 10) → efectos → animación de
+  textos (8, 9) → música (11) → diseño sonoro con la música pausada (11, SFX y ambientes).
+  **La música cambia de lugar según el modo:** en storytelling o con desarrollo narrativo va **al inicio**,
+  después de los recortes (narrativa sonora de Diego); en venta o pieza poco narrativa, un tema general de fondo
+  **al final**. Los números son las skills.
 - Menos es más: cada elemento necesita un porqué y nada compite con el mensaje. Tensión narrativa: anticipar,
   dejar crecer y recién después revelar.
 - Los pasos 4 a 11 van llenando un solo plan ([plan.md](plan.md)). Guardalo con `guardar_plan` al terminar el 11;
