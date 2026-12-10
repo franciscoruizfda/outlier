@@ -204,7 +204,10 @@ export function momentosDe(senal: Float32Array, frecuencia: number, maximo = 5) 
   const prom = (a: number, b: number) => niveles.slice(a, b).reduce((x, y) => x + y, 0) / Math.max(1, b - a);
   const candidatos: { segundo: number; subidaDb: number }[] = [];
   for (let i = 4; i + 4 <= niveles.length; i++) {
-    const subida = prom(i, i + 4) - prom(i - 4, i);
+    const antes = prom(i - 4, i);
+    const subida = prom(i, i + 4) - antes;
+    // La entrada desde silencio al principio no es un drop.
+    if (i / 2 < 4 || antes < -50) continue;
     if (subida >= 4) candidatos.push({ segundo: i / 2, subidaDb: Math.round(subida * 10) / 10 });
   }
   candidatos.sort((a, b) => b.subidaDb - a.subidaDb);
