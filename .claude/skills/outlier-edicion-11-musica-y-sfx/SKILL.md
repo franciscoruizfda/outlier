@@ -16,7 +16,7 @@ description: Paso 11 de la edición: musicalizar y poner efectos de sonido. Tema
 Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y textos.
 
 ## Cómo
-0. **Narrativa sonora:** el sonido no acompaña la imagen, construye la emoción. La misma frase con música épica
+0. **Narrativa sonora (Ger la arma antes de la música cuando el video tiene muchos cambios de tono o ritmo):** el sonido no acompaña la imagen, construye la emoción. La misma frase con música épica
    en crescendo suena a inspiración; casi en silencio, a verdad dura; con música melancólica, a despedida. Decidí
    primero qué tiene que sentir el público en cada tramo y elegí el sonido para eso; la imagen se acomoda después
    (fuente: Diego Hernández, "3 reglas del cine").

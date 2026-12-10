@@ -78,7 +78,8 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
 
 - **Orden de trabajo (el de Ger, manda sobre el de Diego; detalle en [proceso-de-ger.md](proceso-de-ger.md)):**
   revisar material y ordenar carpetas y bins (2, 3) → recortes (4) → voz (5) → encuadre (6) → color solo si hace
-  falta (7) → **música (11, solo la música)** → subtítulos y patrones de texto (8) → montaje: B-roll y pantallas
+  falta (7) → **narrativa sonora** si el video tiene muchos cambios de tono o ritmo (11, paso 0) → **música (11, solo
+  la música)** → subtítulos y patrones de texto (8) → montaje: B-roll y pantallas
   (9, 10) → efectos → animación de textos (8, 9) → diseño sonoro con la música pausada (11, SFX y ambientes).
   En venta o pieza poco narrativa, un tema general de fondo; en storytelling, la música que construye la
   narrativa. Los números son las skills.

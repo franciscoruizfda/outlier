@@ -13,12 +13,13 @@ Guía base y roadmap del agente de edición. Es el orden en que edita Ger y mand
 | 4 | Recortar | Crudo principal a la línea de tiempo; recorte lo más limpio posible, con ritmo de la música o de lo que narra el cliente | 04 recortes |
 | 5 | Mejorar la voz | Presets propios de mastering, quitar reverberación y EQ paramétrica; sirven para casi cualquier micrófono | 05 audio |
 | 6 | Corregir color (solo si hace falta) | Si viene en log, LUT específico de log (hay unos 4 en recursos) y ajuste a criterio: nunca dejar el LUT solo porque satura | 07 color |
-| 7 | Música | Después de corregir color y antes de subtitular. En venta o video poco narrativo, un tema general de fondo; en storytelling o desarrollo narrativo, la música que construye la narrativa | 11 música |
-| 8 | Subtitular | Corregir la transcripción (ortografía, sin comas ni puntos) y preparar los patrones de texto | 08 subtítulos |
-| 9 | Montaje | B-roll, pantallas y todo el armado visual | 09 textos y motion, 10 B-roll |
-| 10 | Efectos | Con todo montado: efectos en pantallas animadas, B-roll y también en los subtítulos (glow, ruido) | 09, 10 |
-| 11 | Animar los textos | Animación y efectos de subtítulos y textos | 08, 09 |
-| 12 | Diseño sonoro | Pausar la música, sacar las voces y trabajar solo el sonido: qué lleva sonido, cambios de ritmo, dónde cambiar o transicionar la música | 11 SFX |
+| 7 | Narrativa sonora (si el video tiene muchos cambios de tono o ritmo) | Antes de elegir música: marcar por tramo qué tiene que sentir el público y dónde cambia el tono o el ritmo, para que la música y el sonido acompañen esa curva (como lo explica Diego Hernández, ficha de Diego, sección 3 "Narrativa sonora y curvas emocionales") | 11 música, paso 0 |
+| 8 | Música | Después de corregir color y antes de subtitular. En venta o video poco narrativo, un tema general de fondo; en storytelling o desarrollo narrativo, la música que construye la narrativa | 11 música |
+| 9 | Subtitular | Corregir la transcripción (ortografía, sin comas ni puntos) y preparar los patrones de texto | 08 subtítulos |
+| 10 | Montaje | B-roll, pantallas y todo el armado visual | 09 textos y motion, 10 B-roll |
+| 11 | Efectos | Con todo montado: efectos en pantallas animadas, B-roll y también en los subtítulos (glow, ruido) | 09, 10 |
+| 12 | Animar los textos | Animación y efectos de subtítulos y textos | 08, 09 |
+| 13 | Diseño sonoro | Pausar la música, sacar las voces y trabajar solo el sonido: qué lleva sonido, cambios de ritmo, dónde cambiar o transicionar la música | 11 SFX |
 
 ## Patrones de texto
 
