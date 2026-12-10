@@ -24,10 +24,11 @@ export type TipoDeRecurso = keyof typeof CARPETAS_DE_GER;
 /** Bins de Premiere de Ger (etiqueta naranja). */
 export const BINS_DE_GER = ["AUDIO", "BROLL", "FOOTAGE", "ICONS", "MUSICA", "SFX", "TRANSICIONES"] as const;
 
+/** La raíz de la plantilla ("00_NOMBRE DE TU PROYECTO") se renombra con el cliente, tal cual (por ejemplo "Pablo"). */
 export function nombreDeProyecto(cliente: string): string {
-  const limpio = cliente.replace(/[<>:"/\\|?*]/g, "").trim().toUpperCase();
+  const limpio = cliente.replace(/[<>:"/\\|?*]/g, "").trim();
   if (!limpio) throw new Error("Falta el nombre del cliente");
-  return `00_${limpio}`;
+  return limpio;
 }
 
 /** Rutas relativas de todas las carpetas, con R1…Rn en cada carpeta final. */

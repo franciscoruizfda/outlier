@@ -190,7 +190,7 @@ servidor.registerTool(
   "preparar_proyecto",
   {
     description:
-      "Crea la carpeta del proyecto con la plantilla de Ger (00_CLIENTE con 01. MEDIA, 02. PROYECTOS y 03. RENDERS) y una subcarpeta R1, R2… por video en cada carpeta final. Devuelve la ruta y los bins de Premiere que usa Ger. No pisa nada.",
+      "Crea la carpeta del proyecto con la plantilla de Ger (raíz con el nombre del cliente, con 01. MEDIA, 02. PROYECTOS y 03. RENDERS) y una subcarpeta R1, R2… por video en cada carpeta final. Devuelve la ruta y los bins de Premiere que usa Ger. No pisa nada.",
     inputSchema: {
       cliente: z.string().min(1),
       videos: z.number().int().min(1).max(50).default(1),

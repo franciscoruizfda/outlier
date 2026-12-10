@@ -355,7 +355,7 @@ test("secuencia y carpetas de Ger", async () => {
   assert.equal(estructuraDeProyecto(2).length, 18);
   const raiz = await fs.mkdtemp(path.join(os.tmpdir(), "proyecto-"));
   const { carpeta } = await prepararProyecto(raiz, "Pablo", 2);
-  assert.equal(path.basename(carpeta), "00_PABLO");
+  assert.equal(path.basename(carpeta), "Pablo");
   await fs.access(path.join(carpeta, "01. MEDIA", "02. AUDIO", "02. SFX", "R2"));
   await fs.access(path.join(carpeta, "03. RENDERS", "VERTICAL", "R1"));
   const sfx = path.join(raiz, "whoosh.wav");
