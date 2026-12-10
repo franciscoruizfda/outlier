@@ -23,6 +23,10 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    en el medio y subpalabras arriba y abajo) y de 4 (como el de 3 con otra palabra importante abajo). La palabra
    clave siempre va en el medio y destacada. Los efectos (glow, ruido) y la animación de subtítulos van al final,
    con todo montado (fuente: Ger, proceso de edición, `proceso-de-ger.md`).
+1d. **Configuración de Ger en Premiere** (Transcribir y crear subtítulos): diseño **una sola línea**, longitud
+   máxima **20 caracteres**, duración mínima **2,5 s**, espacio entre subtítulos **0 cuadros**. Es la base para que
+   los patrones de 2, 3 y 4 salgan bien. En el plan: `maxCaracteres: 20`, `duracionMinima: 2.5` (vienen por
+   defecto) y anotalo en `notas` para Premiere.
 2. `palabrasPorBloque`: 2 o 3 en venta, 3 o 4 en storytelling.
 3. `resaltar`: solo las palabras que cargan el mensaje (beneficio, número, dolor, nombre del producto); 1 por
    frase como máximo.

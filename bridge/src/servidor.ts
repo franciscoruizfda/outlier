@@ -304,7 +304,7 @@ servidor.registerTool(
       const transcripciones = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.transcripcion]));
       const palabras = palabrasEnLinea(plan, transcripciones);
       await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras), "utf8");
-      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas), "utf8");
+      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas, plan.subtitulos), "utf8");
       const xml = path.join(dir, "secuencia-premiere.xml");
       await fs.writeFile(xml, generarXmlPremiere(plan, sondeos, `Outlier ${trabajo}`), "utf8");
       const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan) };

@@ -93,6 +93,17 @@ test("subtítulos: palabras pasan a la línea de tiempo y se agrupan", () => {
   assert.ok(Math.abs(palabras[3].inicio - 1.7) < 1e-9); // 3.2 - 3 + 1.5
   const bloques = agruparEnBloques(palabras, 2);
   assert.deepEqual(bloques.map((b) => b.palabras.join(" ")), ["hola cómo", "va.", "más ventas", "ya"]);
+  // Configuración de Ger: hasta 20 caracteres por línea y 2,5 s mínimos, estirando hasta el siguiente sin espacio.
+  const largas = [
+    { palabra: "transformá", inicio: 0, fin: 0.4 },
+    { palabra: "tu", inicio: 0.4, fin: 0.5 },
+    { palabra: "negocio", inicio: 0.5, fin: 0.9 },
+    { palabra: "hoy", inicio: 3, fin: 3.3 },
+  ];
+  const ger = agruparEnBloques(largas, 8, { maxCaracteres: 20, duracionMinima: 2.5 });
+  assert.deepEqual(ger.map((b) => b.palabras.join(" ")), ["transformá tu", "negocio", "hoy"]);
+  assert.ok(ger.every((b) => b.palabras.join(" ").length <= 20));
+  assert.deepEqual(ger.map((b) => +b.fin.toFixed(2)), [0.5, 3, 5.5]);
   const ass = generarAss(plan, palabras);
   assert.match(ass, /PlayResY: 1920/);
   assert.match(ass, /\{\\c&H0000E5FF&\}VENTAS/);

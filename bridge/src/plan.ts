@@ -135,11 +135,15 @@ export const PlanEdicion = z.object({
     .object({
       activar: z.boolean().default(true),
       palabrasPorBloque: z.number().int().min(1).max(8).default(3),
+      /** Configuración de Ger en Premiere: una sola línea de hasta 20 caracteres. */
+      maxCaracteres: z.number().int().min(8).max(60).default(20),
+      /** Segundos mínimos en pantalla (Premiere: 2,5); se estira hasta el siguiente, con 0 cuadros de espacio. */
+      duracionMinima: z.number().min(0).max(5).default(2.5),
       /** Palabras a resaltar en color (en minúscula, sin signos). */
       resaltar: z.array(z.string()).default([]),
       mayusculas: z.boolean().default(true),
     })
-    .default({ activar: true, palabrasPorBloque: 3, resaltar: [], mayusculas: true }),
+    .default({ activar: true, palabrasPorBloque: 3, maxCaracteres: 20, duracionMinima: 2.5, resaltar: [], mayusculas: true }),
   /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
   audio: z
     .object({

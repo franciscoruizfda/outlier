@@ -30,6 +30,15 @@ Se repiten en las referencias y son estéticos:
 
 La palabra clave siempre va en el medio y destacada.
 
+Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), base para que los patrones salgan bien:
+
+| Opción | Valor |
+| --- | --- |
+| Diseño | Una sola línea |
+| Longitud máxima | 20 caracteres |
+| Duración mínima | 2,5 segundos |
+| Espacio entre subtítulos | 0 fotogramas |
+
 ## Pendiente de Ger
 
 - [ ] Estructura exacta de carpetas del proyecto (Ger la pasa).
