@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { AlertTriangle, ArrowLeft, ArrowRight, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Clapperboard, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
@@ -128,6 +128,12 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
               className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-panel-2 px-2.5 py-0.5 text-xs font-medium text-texto transition hover:border-borde-fuerte"
             >
               <Library className="size-3.5 text-violet-300" /> Biblioteca
+            </Link>
+            <Link
+              href={`/clientes/${id}/piezas`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-borde bg-panel-2 px-2.5 py-0.5 text-xs font-medium text-texto transition hover:border-borde-fuerte"
+            >
+              <Clapperboard className="size-3.5 text-produccion" /> Guiones y videos
             </Link>
             {cliente.nicho && <Pildora>{cliente.nicho}</Pildora>}
             {cliente.canales.map((c, i) => (

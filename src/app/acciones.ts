@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { decidir, ejecutar, encolarDesbloqueados, entregarResultado, iniciarConsulta, iniciarEntrega } from "@/engine/motor";
+import { linkValido, piezasDesdeEntrega, traerGuionesAprobados, type EstadoPieza } from "@/engine/piezas";
 import { claveCorrecta, claveEquipo, COOKIE_SESION, esMiembro, firmarSesion, leerSesion, type Miembro } from "@/core/sesion";
 
 /**
@@ -161,6 +162,12 @@ export async function decidirEntrega(fd: FormData) {
   }
   // Al aprobar, los agentes que solo esperaban esta entrega arrancan solos (las respuestas del chat no encadenan).
   if (aprobada && e.tipo === "entrega") {
+    // Cada guion aprobado pasa a ser una pieza en "Piezas".
+    try {
+      await piezasDesdeEntrega({ ...e, estado: "aprobada" });
+    } catch (err) {
+      console.error("No se pudieron crear las piezas del guion:", err);
+    }
     try {
       const nuevas = await encolarDesbloqueados(e.clienteId, e.agenteId);
       for (const n of nuevas) if (n.ejecutor === "api") after(() => ejecutar(n.id, n.def, n.entrada));
@@ -222,4 +229,115 @@ export async function borrarCliente(fd: FormData) {
   await d.delete(schema.clientes).where(eq(schema.clientes.id, clienteId));
   revalidatePath("/");
   redirect("/");
+}
+
+/* ------------------------------------------------------------------ */
+/* Piezas: guiones, links de Drive y feedback                          */
+/* ------------------------------------------------------------------ */
+
+async function piezaDelCliente(piezaId: string, clienteId: string) {
+  const d = await db();
+  const [p] = await d.select().from(schema.piezas).where(eq(schema.piezas.id, piezaId));
+  if (!p || p.clienteId !== clienteId) throw new Error("La pieza no es de este cliente.");
+  return p;
+}
+
+export async function crearPieza(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const titulo = texto(fd, "titulo");
+  if (!titulo) redirect(`/clientes/${clienteId}/piezas?error=${encodeURIComponent("Ponele un título a la pieza.")}`);
+  const formato = (["horizontal", "vertical", "otro"].includes(texto(fd, "formato")) ? texto(fd, "formato") : "otro") as
+    | "horizontal"
+    | "vertical"
+    | "otro";
+  const guion = texto(fd, "guion");
+  const d = await db();
+  const [p] = await d
+    .insert(schema.piezas)
+    .values({ clienteId, titulo, formato, plataforma: texto(fd, "plataforma"), guion: guion ? { texto: guion } : null })
+    .returning({ id: schema.piezas.id });
+  redirect(`/clientes/${clienteId}/piezas/${p.id}`);
+}
+
+export async function traerGuiones(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const n = await traerGuionesAprobados(clienteId);
+  revalidatePath(`/clientes/${clienteId}/piezas`);
+  redirect(`/clientes/${clienteId}/piezas?traidas=${n}`);
+}
+
+export async function guardarLinks(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const piezaId = texto(fd, "piezaId");
+  const destino = `/clientes/${clienteId}/piezas/${piezaId}`;
+  try {
+    const p = await piezaDelCliente(piezaId, clienteId);
+    const links: Record<string, string> = {};
+    for (const k of ["crudo", "video", "miniatura", "publicado"] as const) {
+      const v = linkValido(texto(fd, k));
+      if (v === null) throw new Error("Revisá los links: tienen que empezar con https://");
+      if (v) links[k] = v;
+    }
+    // Si llega el material crudo y la pieza recién tenía guion, pasa a edición.
+    const estado = p.estado === "guion" && links.crudo ? "edicion" : p.estado;
+    const d = await db();
+    await d.update(schema.piezas).set({ links, estado, actualizadaEn: new Date() }).where(eq(schema.piezas.id, piezaId));
+  } catch (err) {
+    redirect(`${destino}?error=${encodeURIComponent(mensaje(err))}`);
+  }
+  revalidatePath(destino);
+  redirect(destino);
+}
+
+export async function cambiarEstadoPieza(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const piezaId = texto(fd, "piezaId");
+  const estado = texto(fd, "estado") as EstadoPieza;
+  const destino = `/clientes/${clienteId}/piezas/${piezaId}`;
+  try {
+    const p = await piezaDelCliente(piezaId, clienteId);
+    if (!["guion", "edicion", "revision", "cambios", "aprobada", "publicada"].includes(estado)) throw new Error("Estado desconocido.");
+    if (estado === "revision" && !p.links.video) throw new Error("Para mandarla al cliente primero cargá el link del video.");
+    if (estado === "publicada" && !p.links.publicado) throw new Error("Cargá el link de la publicación para marcarla como publicada.");
+    const d = await db();
+    await d.update(schema.piezas).set({ estado, actualizadaEn: new Date() }).where(eq(schema.piezas.id, piezaId));
+  } catch (err) {
+    redirect(`${destino}?error=${encodeURIComponent(mensaje(err))}`);
+  }
+  revalidatePath(destino);
+  redirect(destino);
+}
+
+export async function comentarPieza(fd: FormData) {
+  const miembro = await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const piezaId = texto(fd, "piezaId");
+  const destino = `/clientes/${clienteId}/piezas/${piezaId}`;
+  const comentario = texto(fd, "texto");
+  if (!comentario) redirect(destino);
+  await piezaDelCliente(piezaId, clienteId);
+  const d = await db();
+  await d.insert(schema.comentariosPieza).values({
+    piezaId,
+    autor: miembro ?? (esMiembro(texto(fd, "quien")) ? texto(fd, "quien") : "Equipo"),
+    visibleCliente: texto(fd, "visibleCliente") === "si",
+    texto: comentario,
+  });
+  revalidatePath(destino);
+  redirect(`${destino}#comentarios`);
+}
+
+export async function borrarPieza(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const piezaId = texto(fd, "piezaId");
+  await piezaDelCliente(piezaId, clienteId);
+  const d = await db();
+  await d.delete(schema.piezas).where(eq(schema.piezas.id, piezaId));
+  revalidatePath(`/clientes/${clienteId}/piezas`);
+  redirect(`/clientes/${clienteId}/piezas`);
 }

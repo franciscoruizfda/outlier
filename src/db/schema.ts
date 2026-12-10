@@ -1,4 +1,4 @@
-import { json, jsonb, pgTable, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
+import { boolean, json, jsonb, pgTable, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
 
 export const clientes = pgTable("clientes", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -64,3 +64,50 @@ export const entregas = pgTable("entregas", {
 export type Cliente = typeof clientes.$inferSelect;
 export type Material = typeof materiales.$inferSelect;
 export type Entrega = typeof entregas.$inferSelect;
+
+/**
+ * Una pieza de contenido (un video): nace de un guion aprobado o se carga a mano, junta los links
+ * de Drive (material, video editado, miniatura) y el feedback del cliente hasta que se publica.
+ */
+export const piezas = pgTable("piezas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  clienteId: uuid("cliente_id")
+    .notNull()
+    .references(() => clientes.id, { onDelete: "cascade" }),
+  titulo: text("titulo").notNull(),
+  formato: text("formato", { enum: ["horizontal", "vertical", "otro"] }).notNull(),
+  plataforma: text("plataforma").notNull().default(""),
+  /**
+   * guion: hay guion y falta el video. edicion: se está editando. revision: el cliente la puede ver y
+   * opinar. cambios: el cliente pidió cambios. aprobada: el cliente la aprobó. publicada: ya salió.
+   */
+  estado: text("estado", { enum: ["guion", "edicion", "revision", "cambios", "aprobada", "publicada"] })
+    .notNull()
+    .default("guion"),
+  /** El guion: la salida del agente de guion para esta pieza, o { texto } si se cargó a mano. */
+  guion: jsonb("guion"),
+  /** De qué entrega de guion salió y en qué posición, para no duplicarla. */
+  origenEntregaId: uuid("origen_entrega_id"),
+  origenIndice: integer("origen_indice"),
+  links: jsonb("links").$type<{ crudo?: string; video?: string; miniatura?: string; publicado?: string }>().notNull().default({}),
+  creadaEn: timestamp("creada_en", { withTimezone: true }).notNull().defaultNow(),
+  actualizadaEn: timestamp("actualizada_en", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Comentarios de una pieza: del equipo (internos o visibles para el cliente) y del cliente. */
+export const comentariosPieza = pgTable("comentarios_pieza", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  piezaId: uuid("pieza_id")
+    .notNull()
+    .references(() => piezas.id, { onDelete: "cascade" }),
+  autor: text("autor").notNull(),
+  deCliente: boolean("de_cliente").notNull().default(false),
+  visibleCliente: boolean("visible_cliente").notNull().default(false),
+  /** comentario, cambios (el cliente pidió cambios) o aprobacion (el cliente aprobó). */
+  tipo: text("tipo", { enum: ["comentario", "cambios", "aprobacion"] }).notNull().default("comentario"),
+  texto: text("texto").notNull(),
+  creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Pieza = typeof piezas.$inferSelect;
+export type ComentarioPieza = typeof comentariosPieza.$inferSelect;

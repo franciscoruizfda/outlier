@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, ne } from "drizzle-orm";
-import { ArrowLeft, Bot, FileText, Library, MessageSquare, Package } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bot, Clapperboard, FileText, Library, MessageSquare, Package } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, AGENTES, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
@@ -108,6 +108,20 @@ export default async function Biblioteca({ params, searchParams }: PageProps<"/c
           <Library className="size-8 text-violet-300" /> {cliente.nombre}
         </span>
       </Titulo>
+
+      <Link
+        href={`/clientes/${id}/piezas`}
+        className="mb-8 flex items-center justify-between gap-4 rounded-2xl border border-produccion/30 bg-produccion/10 px-5 py-4 transition hover:border-produccion/60"
+      >
+        <span className="flex items-center gap-3">
+          <Clapperboard className="size-6 text-produccion" />
+          <span>
+            <span className="block font-medium text-texto">Guiones y videos</span>
+            <span className="block text-sm text-suave">Cada guion aprobado, sus links de Drive y lo que opina el cliente.</span>
+          </span>
+        </span>
+        <ArrowRight className="size-5 text-tenue" />
+      </Link>
 
       <div className="mb-8 space-y-3">
         <div className="flex flex-wrap gap-2">
