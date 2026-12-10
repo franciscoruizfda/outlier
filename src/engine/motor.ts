@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns } from "drizzle-orm";
 import { db, schema } from "@/db";
-import type { Entrega } from "@/db/schema";
+import type { Cliente, Entrega } from "@/db/schema";
 import { AGENTES, agente } from "@/agents/registry";
 import type { AgentDef } from "@/core/types";
 import { validarEvidencia } from "@/core/evidencia";
@@ -40,14 +40,27 @@ export interface NodoCiclo {
   faltan: string[];
 }
 
-/** Las entregas del ciclo (sin las consultas del chat), de la más nueva a la más vieja. */
-async function entregasDelCliente(clienteId: string) {
+/**
+ * Columnas de entregas sin `entrada`: la entrada de cada agente es pesada (lleva todo lo que se le
+ * pasó) y las pantallas no la muestran. Con la base lejos, traerla en cada listado hace lenta la app.
+ */
+const { entrada: _entrada, ...COLUMNAS_LIVIANAS } = getTableColumns(schema.entregas);
+void _entrada;
+
+/** Entregas de un cliente sin la entrada (queda en null), filtradas como se pida. */
+export async function entregasLivianas(...condiciones: Parameters<typeof and>) {
   const d = await db();
-  return d
-    .select()
+  const filas = await d
+    .select(COLUMNAS_LIVIANAS)
     .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.tipo, "entrega")))
+    .where(and(...condiciones))
     .orderBy(desc(schema.entregas.creadaEn));
+  return filas.map((f) => ({ ...f, entrada: null }) as Entrega);
+}
+
+/** Las entregas del ciclo (sin las consultas del chat), de la más nueva a la más vieja. */
+export function entregasDelCliente(clienteId: string) {
+  return entregasLivianas(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.tipo, "entrega"));
 }
 
 /**
@@ -57,15 +70,14 @@ async function entregasDelCliente(clienteId: string) {
  */
 export async function bibliotecaParaAgentes(clienteId: string, excluir: string[] = []) {
   const d = await db();
-  const aprobadas = await d
-    .select()
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.estado, "aprobada")))
-    .orderBy(desc(schema.entregas.decididaEn));
-  const recursos = await d
-    .select()
-    .from(schema.materiales)
-    .where(eq(schema.materiales.clienteId, clienteId));
+  const [aprobadas, recursos] = await Promise.all([
+    d
+      .select(COLUMNAS_LIVIANAS)
+      .from(schema.entregas)
+      .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.estado, "aprobada")))
+      .orderBy(desc(schema.entregas.decididaEn)),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, clienteId)),
+  ]);
   return [
     ...aprobadas
       .filter((e) => !excluir.includes(e.id))
@@ -103,9 +115,16 @@ function ultimaAprobadaPorAgente(entregas: Entrega[]) {
 
 export async function estadoDelCiclo(clienteId: string): Promise<NodoCiclo[]> {
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  const [[cliente], entregas] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
+    entregasDelCliente(clienteId),
+  ]);
   if (!cliente) throw new Error("Cliente no encontrado");
-  const entregas = await entregasDelCliente(clienteId);
+  return cicloDesde(cliente, entregas);
+}
+
+/** El estado del ciclo a partir del cliente y sus entregas ya leídas (sin ir a la base). */
+export function cicloDesde(cliente: Cliente, entregas: Entrega[]): NodoCiclo[] {
   const ultimas = ultimaPorAgente(entregas);
   const aprobadas = ultimaAprobadaPorAgente(entregas);
 
@@ -135,9 +154,14 @@ export async function armarEntrada(
   opciones: { sinExigirInsumos?: boolean } = {},
 ) {
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
+  const [[cliente], entregas, mats, biblioteca] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
+    entregasDelCliente(clienteId),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, clienteId)),
+    bibliotecaParaAgentes(clienteId),
+  ]);
   if (!cliente) throw new Error("Cliente no encontrado");
-  const entregas = await entregasDelCliente(clienteId);
   const aprobadas = ultimaAprobadaPorAgente(entregas);
 
   const faltan = def.insumos.filter((i) => !aprobadas.has(i));
@@ -155,7 +179,6 @@ export async function armarEntrada(
 
   const ficha = (aprobadas.get("estratega")?.salida as { ficha?: unknown } | undefined)?.ficha ?? null;
 
-  const mats = await d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, clienteId));
   const materiales = mats
     .filter((m) => (m.agenteId ? m.agenteId === def.id : !def.materiales || def.materiales.includes(m.tipo as never) || m.tipo === "contexto"))
     .map((m) => ({ tipo: m.tipo, titulo: m.titulo, contenido: m.contenido }));
@@ -180,7 +203,8 @@ export async function armarEntrada(
     materiales,
     indicacionesDeLaPersona: indicaciones || undefined,
     versionDevuelta: devuelta,
-    bibliotecaDelCliente: await bibliotecaParaAgentes(clienteId, usadas),
+    // Lo que ya va completo en insumosAprobados no se repite en la biblioteca.
+    bibliotecaDelCliente: biblioteca.filter((b) => !usadas.includes(b.id)),
   };
 }
 
@@ -193,17 +217,19 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
   const def = agente(agenteId);
   if (def.estado === "pendiente") throw new Error(`${def.nombre} todavía no se puede correr.`);
   const d = await db();
-  const base = await armarEntrada(clienteId, def, indicaciones);
+  const [base, [cliente], previas] = await Promise.all([
+    armarEntrada(clienteId, def, indicaciones),
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
+    d
+      .select({ version: schema.entregas.version })
+      .from(schema.entregas)
+      .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)))
+      .orderBy(desc(schema.entregas.version))
+      .limit(1),
+  ]);
   const formato = Object.entries(AGENTE_POR_FORMATO).find(([, id]) => id === def.id)?.[0] as FormatoEdicion | undefined;
   const entrada = formato ? entradaEdicion(formato, base) : base;
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
   const ejecutor: "api" | "cola" = def.estado === "listo" && cliente.razonamiento === "api" ? "api" : "cola";
-  const previas = await d
-    .select({ version: schema.entregas.version })
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)))
-    .orderBy(desc(schema.entregas.version))
-    .limit(1);
   const [e] = await d
     .insert(schema.entregas)
     .values({
@@ -229,12 +255,11 @@ export async function iniciarConsulta(clienteId: string, agenteId: string, pregu
   if (def.estado !== "listo") throw new Error(`${def.nombre} no tiene chat todavía.`);
   if (!pregunta.trim()) throw new Error("Escribí qué querés pedirle.");
   const d = await db();
-  const base = await armarEntrada(clienteId, def, "", { sinExigirInsumos: true });
-  const delAgente = await d
-    .select()
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)))
-    .orderBy(desc(schema.entregas.creadaEn));
+  const [base, delAgente, [cliente]] = await Promise.all([
+    armarEntrada(clienteId, def, "", { sinExigirInsumos: true }),
+    entregasLivianas(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)),
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
+  ]);
   const ultimaEntrega = delAgente.find((e) => e.tipo === "entrega" && (e.estado === "aprobada" || e.estado === "pendiente"));
   const conversacion = delAgente
     .filter((e) => e.tipo === "consulta" && e.salida)
@@ -247,7 +272,6 @@ export async function iniciarConsulta(clienteId: string, agenteId: string, pregu
     conversacionAnterior: conversacion.length ? conversacion : undefined,
     pedidoDeLaPersona: pregunta.trim(),
   };
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
   const ejecutor: "api" | "cola" = cliente.razonamiento === "api" ? "api" : "cola";
   const n = delAgente.filter((e) => e.tipo === "consulta").length;
   const [e] = await d

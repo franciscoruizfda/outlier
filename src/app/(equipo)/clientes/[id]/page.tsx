@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { AlertTriangle, ArrowLeft, ArrowRight, Clapperboard, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
-import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
+import { cicloDesde, entregasDelCliente, type NodoCiclo } from "@/engine/motor";
 import { agregarMaterial, borrarCliente, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
@@ -18,22 +18,19 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   const { id } = await params;
   const { error, area: areaPedida } = await searchParams;
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
+  const [[cliente], entregas, materiales] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    entregasDelCliente(id),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, id)).orderBy(desc(schema.materiales.creadoEn)),
+  ]);
   if (!cliente) notFound();
-  const ciclo = await estadoDelCiclo(id);
-  const materiales = await d
-    .select()
-    .from(schema.materiales)
-    .where(eq(schema.materiales.clienteId, id))
-    .orderBy(desc(schema.materiales.creadoEn));
+  const ciclo = cicloDesde(cliente, entregas);
   const estratega = ciclo.find((n) => n.agente.id === "estratega");
   // La última ficha aprobada sigue vigente aunque el Estratega esté rehaciéndola.
-  const [ultimaFicha] = await d
-    .select({ salida: schema.entregas.salida })
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, "estratega"), eq(schema.entregas.estado, "aprobada")))
-    .orderBy(desc(schema.entregas.decididaEn))
-    .limit(1);
+  const ultimaFicha = entregas
+    .filter((e) => e.agenteId === "estratega" && e.estado === "aprobada")
+    .sort((a, b) => (b.decididaEn?.getTime() ?? 0) - (a.decididaEn?.getTime() ?? 0))[0];
   const fichaAprobada = ultimaFicha ? (ultimaFicha.salida as { ficha: unknown }).ficha : null;
   const fichaFoco = (fichaAprobada as { objetivo?: { foco?: string } } | null)?.objetivo?.foco;
   const focoDesfasado = !!fichaFoco && fichaFoco !== cliente.foco;

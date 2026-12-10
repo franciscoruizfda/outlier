@@ -89,26 +89,7 @@ export function Tarjeta({ children, className = "" }: { children: ReactNode; cla
   return <div className={`rounded-2xl border border-borde bg-panel/80 p-5 backdrop-blur ${className}`}>{children}</div>;
 }
 
-export function Boton({
-  children,
-  variante = "primario",
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: "primario" | "secundario" | "peligro" | "exito" }) {
-  const estilos = {
-    primario: "bg-gradient-to-r from-marca to-fuchsia-500 text-white shadow-lg shadow-marca/25 hover:brightness-110",
-    exito: "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:brightness-110",
-    secundario: "border border-borde-fuerte bg-panel-2 text-texto hover:border-suave/50",
-    peligro: "border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
-  }[variante];
-  return (
-    <button
-      {...props}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:opacity-40 ${estilos} ${props.className ?? ""}`}
-    >
-      {children}
-    </button>
-  );
-}
+export { Boton } from "./boton";
 
 export const campo =
   "w-full rounded-xl border border-borde bg-fondo/60 px-3 py-2.5 text-sm text-texto placeholder:text-tenue outline-none transition focus:border-marca focus:ring-2 focus:ring-marca/20";

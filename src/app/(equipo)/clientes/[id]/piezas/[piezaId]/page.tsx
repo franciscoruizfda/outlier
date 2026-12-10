@@ -28,19 +28,21 @@ export default async function PiezaPagina({ params, searchParams }: PageProps<"/
   const { id, piezaId } = await params;
   const { error } = await searchParams;
   const d = await db();
-  const [p] = await d.select().from(schema.piezas).where(eq(schema.piezas.id, piezaId));
-  if (!p || p.clienteId !== id) notFound();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
-  const comentarios = await d
-    .select()
-    .from(schema.comentariosPieza)
-    .where(eq(schema.comentariosPieza.piezaId, piezaId))
-    .orderBy(asc(schema.comentariosPieza.creadoEn));
-  const [origen] = p.origenEntregaId
-    ? await d.select().from(schema.entregas).where(eq(schema.entregas.id, p.origenEntregaId))
-    : [];
   const clave = claveEquipo();
-  const miembro = clave ? await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave) : null;
+  // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
+  const [[fila], [cliente], comentarios, miembro] = await Promise.all([
+    d
+      .select({ p: schema.piezas, origen: { id: schema.entregas.id, agenteId: schema.entregas.agenteId, version: schema.entregas.version } })
+      .from(schema.piezas)
+      .leftJoin(schema.entregas, eq(schema.entregas.id, schema.piezas.origenEntregaId))
+      .where(eq(schema.piezas.id, piezaId)),
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    d.select().from(schema.comentariosPieza).where(eq(schema.comentariosPieza.piezaId, piezaId)).orderBy(asc(schema.comentariosPieza.creadoEn)),
+    clave ? cookies().then((c) => leerSesion(c.get(COOKIE_SESION)?.value, clave)) : null,
+  ]);
+  const p = fila?.p;
+  if (!p || p.clienteId !== id || !cliente) notFound();
+  const origen = fila.origen ?? undefined;
   const guionManual = (p.guion as { texto?: string } | null)?.texto;
   const indiceEstado = ESTADOS_PIEZA.findIndex((e) => e.id === p.estado);
 

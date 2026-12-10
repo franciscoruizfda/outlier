@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { desc, eq, ne } from "drizzle-orm";
 import { ArrowLeft, ArrowRight, Bot, Clapperboard, FileText, Library, MessageSquare, Package } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, AGENTES, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { resumenDe } from "@/engine/consulta";
+import { entregasLivianas } from "@/engine/motor";
 import { AREA_ESTILO, Estado, IconoArea, Titulo } from "@/app/ui";
 
 export const dynamic = "force-dynamic";
@@ -32,19 +33,13 @@ export default async function Biblioteca({ params, searchParams }: PageProps<"/c
   const agenteFiltro = uno(sp.agente);
   const todo = uno(sp.todo);
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
+  const [[cliente], entregas, materiales] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    entregasLivianas(eq(schema.entregas.clienteId, id), ne(schema.entregas.estado, "corriendo"), ne(schema.entregas.estado, "error")),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, id)).orderBy(desc(schema.materiales.creadoEn)),
+  ]);
   if (!cliente) notFound();
-
-  const entregas = await d
-    .select()
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, id), ne(schema.entregas.estado, "corriendo"), ne(schema.entregas.estado, "error")))
-    .orderBy(desc(schema.entregas.creadaEn));
-  const materiales = await d
-    .select()
-    .from(schema.materiales)
-    .where(eq(schema.materiales.clienteId, id))
-    .orderBy(desc(schema.materiales.creadoEn));
 
   const verTodo = todo === "1";
   const items: Item[] = [

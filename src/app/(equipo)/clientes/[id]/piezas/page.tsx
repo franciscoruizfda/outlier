@@ -18,16 +18,22 @@ export default async function Piezas({ params, searchParams }: PageProps<"/clien
   const filtro = uno(sp.estado);
   const traidas = uno(sp.traidas);
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
+  const [[cliente], piezas, comentarios] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    d.select().from(schema.piezas).where(eq(schema.piezas.clienteId, id)).orderBy(desc(schema.piezas.actualizadaEn)),
+    d
+      .select()
+      .from(schema.comentariosPieza)
+      .where(
+        inArray(
+          schema.comentariosPieza.piezaId,
+          d.select({ id: schema.piezas.id }).from(schema.piezas).where(eq(schema.piezas.clienteId, id)),
+        ),
+      )
+      .orderBy(desc(schema.comentariosPieza.creadoEn)),
+  ]);
   if (!cliente) notFound();
-  const piezas = await d.select().from(schema.piezas).where(eq(schema.piezas.clienteId, id)).orderBy(desc(schema.piezas.actualizadaEn));
-  const comentarios = piezas.length
-    ? await d
-        .select()
-        .from(schema.comentariosPieza)
-        .where(inArray(schema.comentariosPieza.piezaId, piezas.map((p) => p.id)))
-        .orderBy(desc(schema.comentariosPieza.creadoEn))
-    : [];
   const orden = ESTADOS_PIEZA.map((e) => e.id as string);
   const visibles = piezas
     .filter((p) => !filtro || p.estado === filtro)
