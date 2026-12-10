@@ -44,5 +44,5 @@ export function agentesDeArea(area: AreaId) {
   return AGENTES.filter((a) => a.area === area);
 }
 
-/** Orden del ciclo para mostrar en la interfaz. */
-export const ORDEN_CICLO: AreaId[] = ["comercial", "inteligencia", "produccion", "publicacion", "growth"];
+/** Orden de los pasos en la interfaz: Comercial va al final (reportes y renovación). */
+export const ORDEN_CICLO: AreaId[] = ["inteligencia", "produccion", "publicacion", "growth", "comercial"];
