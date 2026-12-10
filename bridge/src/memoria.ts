@@ -162,7 +162,9 @@ export async function contextoAprobado(formato: "vertical" | "horizontal", clien
     }
   };
   await agregar(`criterio/${formato}.md`);
-  const carpetas = ["lecciones/general", `lecciones/${formato}`];
+  // La formación aprobada (por ejemplo las reglas de Diego Hernández) es teoría que el agente tiene que tener en
+  // mente en cada edición: entra junto al criterio. Las propuestas (Víctor Heras) quedan afuera hasta el OK de Ger.
+  const carpetas = ["formacion", "recursos/zonas-seguras", "lecciones/general", `lecciones/${formato}`];
   if (cliente) carpetas.push(`lecciones/clientes/${slug(cliente)}`);
   for (const c of carpetas) {
     let entradas: Entrada[] = [];

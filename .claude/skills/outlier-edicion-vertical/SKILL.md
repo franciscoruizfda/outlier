@@ -45,7 +45,9 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
   escritorio la ruta local sirve igual).
 
 ### Cargar el criterio
-- `memoria_contexto` con `formato: "vertical"` y el nombre del cliente.
+- `memoria_contexto` con `formato: "vertical"` y el nombre del cliente. Trae el criterio, las fichas aprobadas de
+  `formacion/` (las reglas de Diego), la ficha de zonas seguras y las lecciones aprobadas: tenelo todo en mente
+  en cada paso, no solo en el que lo nombra.
 - `memoria_buscar` con el nicho, el modo y palabras del brief para encontrar 2 a 4 referencias parecidas en
   `referencias/vertical`. Leé sus fichas con `memoria_leer`.
 - Elegí el **modo** (venta, storytelling o correcta) según brief, guion y foco del cliente.
