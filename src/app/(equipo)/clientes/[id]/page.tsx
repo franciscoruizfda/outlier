@@ -18,22 +18,21 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   const { id } = await params;
   const { error, area: areaPedida } = await searchParams;
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
-  if (!cliente) notFound();
-  const ciclo = await estadoDelCiclo(id);
-  const materiales = await d
-    .select()
-    .from(schema.materiales)
-    .where(eq(schema.materiales.clienteId, id))
-    .orderBy(desc(schema.materiales.creadoEn));
+  // Todas las consultas a la vez: con la base lejos, cada una en fila sumaba su demora.
+  const [[cliente], ciclo, materiales, [ultimaFicha]] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    estadoDelCiclo(id).catch(() => null),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, id)).orderBy(desc(schema.materiales.creadoEn)),
+    // La última ficha aprobada sigue vigente aunque el Estratega esté rehaciéndola.
+    d
+      .select({ salida: schema.entregas.salida })
+      .from(schema.entregas)
+      .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, "estratega"), eq(schema.entregas.estado, "aprobada")))
+      .orderBy(desc(schema.entregas.decididaEn))
+      .limit(1),
+  ]);
+  if (!cliente || !ciclo) notFound();
   const estratega = ciclo.find((n) => n.agente.id === "estratega");
-  // La última ficha aprobada sigue vigente aunque el Estratega esté rehaciéndola.
-  const [ultimaFicha] = await d
-    .select({ salida: schema.entregas.salida })
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, "estratega"), eq(schema.entregas.estado, "aprobada")))
-    .orderBy(desc(schema.entregas.decididaEn))
-    .limit(1);
   const fichaAprobada = ultimaFicha ? (ultimaFicha.salida as { ficha: unknown }).ficha : null;
   const fichaFoco = (fichaAprobada as { objetivo?: { foco?: string } } | null)?.objetivo?.foco;
   const focoDesfasado = !!fichaFoco && fichaFoco !== cliente.foco;
@@ -68,7 +67,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
 
   return (
     <div className="mx-auto max-w-screen-2xl">
-      {hayCorriendo && <Refrescar />}
+      {hayCorriendo && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
 
       <Titulo

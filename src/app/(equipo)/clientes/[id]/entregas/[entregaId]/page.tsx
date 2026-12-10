@@ -21,20 +21,24 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
   const { id, entregaId } = await params;
   const { error } = await searchParams;
   const d = await db();
-  const [e] = await d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId));
-  if (!e || e.clienteId !== id) notFound();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  const clave = claveEquipo();
+  // Todas las consultas a la vez: con la base lejos, cada una en fila sumaba su demora.
+  const [[e], [cliente], ciclo, miembro] = await Promise.all([
+    d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId)),
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    estadoDelCiclo(id).catch(() => null),
+    clave ? cookies().then((c) => leerSesion(c.get(COOKIE_SESION)?.value, clave)) : Promise.resolve(null),
+  ]);
+  if (!e || e.clienteId !== id || !cliente) notFound();
   const a = agente(e.agenteId);
   const E = AREA_ESTILO[a.area];
   const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
-  const clave = claveEquipo();
-  const miembro = clave ? await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave) : null;
-  const siguientes = e.estado === "pendiente" ? quienesSeDesbloquean(await estadoDelCiclo(id), a.id).map((n) => n.agente.nombre) : [];
+  const siguientes = e.estado === "pendiente" && ciclo ? quienesSeDesbloquean(ciclo, a.id).map((n) => n.agente.nombre) : [];
   const visibleParaCliente = cliente.modo === "agencia" && (a.area !== "comercial" || a.id === "gestor-cuenta");
 
   return (
     <div className="mx-auto max-w-4xl">
-      {e.estado === "corriendo" && <Refrescar />}
+      {e.estado === "corriendo" && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
       <Link
         href={`/clientes/${id}`}

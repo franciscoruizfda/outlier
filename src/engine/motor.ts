@@ -103,9 +103,11 @@ function ultimaAprobadaPorAgente(entregas: Entrega[]) {
 
 export async function estadoDelCiclo(clienteId: string): Promise<NodoCiclo[]> {
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId));
+  const [[cliente], entregas] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, clienteId)),
+    entregasDelCliente(clienteId),
+  ]);
   if (!cliente) throw new Error("Cliente no encontrado");
-  const entregas = await entregasDelCliente(clienteId);
   const ultimas = ultimaPorAgente(entregas);
   const aprobadas = ultimaAprobadaPorAgente(entregas);
 

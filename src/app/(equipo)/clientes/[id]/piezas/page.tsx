@@ -18,9 +18,12 @@ export default async function Piezas({ params, searchParams }: PageProps<"/clien
   const filtro = uno(sp.estado);
   const traidas = uno(sp.traidas);
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  // En paralelo: con la base lejos, cada consulta en fila sumaba su demora.
+  const [[cliente], piezas] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    d.select().from(schema.piezas).where(eq(schema.piezas.clienteId, id)).orderBy(desc(schema.piezas.actualizadaEn)),
+  ]);
   if (!cliente) notFound();
-  const piezas = await d.select().from(schema.piezas).where(eq(schema.piezas.clienteId, id)).orderBy(desc(schema.piezas.actualizadaEn));
   const comentarios = piezas.length
     ? await d
         .select()

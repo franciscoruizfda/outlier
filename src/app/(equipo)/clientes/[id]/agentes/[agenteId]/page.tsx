@@ -41,24 +41,27 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
   const { error } = await searchParams;
   if (!existeAgente(agenteId)) notFound();
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
-  if (!cliente) notFound();
+  const clave = claveEquipo();
+  // Todas las consultas a la vez: con la base lejos, cada una en fila sumaba su demora.
+  const [[cliente], ciclo, historial, recursos, miembro] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    estadoDelCiclo(id).catch(() => null),
+    d
+      .select()
+      .from(schema.entregas)
+      .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, agenteId)))
+      .orderBy(asc(schema.entregas.creadaEn)),
+    d
+      .select()
+      .from(schema.materiales)
+      .where(and(eq(schema.materiales.clienteId, id), eq(schema.materiales.agenteId, agenteId)))
+      .orderBy(desc(schema.materiales.creadoEn)),
+    clave ? cookies().then((c) => leerSesion(c.get(COOKIE_SESION)?.value, clave)) : Promise.resolve(null),
+  ]);
+  if (!cliente || !ciclo) notFound();
   const a = agente(agenteId);
   const E = AREA_ESTILO[a.area];
-  const nodo = (await estadoDelCiclo(id)).find((n) => n.agente.id === agenteId)!;
-  const historial = await d
-    .select()
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, agenteId)))
-    .orderBy(asc(schema.entregas.creadaEn));
-  const recursos = await d
-    .select()
-    .from(schema.materiales)
-    .where(and(eq(schema.materiales.clienteId, id), eq(schema.materiales.agenteId, agenteId)))
-    .orderBy(desc(schema.materiales.creadoEn));
-
-  const clave = claveEquipo();
-  const miembro = clave ? await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave) : null;
+  const nodo = ciclo.find((n) => n.agente.id === agenteId)!;
   const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
   const aqui = `/clientes/${id}/agentes/${agenteId}`;
   const hayChat = a.estado === "listo";
@@ -82,7 +85,7 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
 
   return (
     <div className="mx-auto max-w-screen-2xl">
-      {trabajando && <Refrescar />}
+      {trabajando && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
       <Link
         href={`/clientes/${id}?area=${a.area}#ciclo`}

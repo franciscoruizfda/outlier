@@ -32,19 +32,17 @@ export default async function Biblioteca({ params, searchParams }: PageProps<"/c
   const agenteFiltro = uno(sp.agente);
   const todo = uno(sp.todo);
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  // Todas las consultas a la vez: con la base lejos, cada una en fila sumaba su demora.
+  const [[cliente], entregas, materiales] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    d
+      .select()
+      .from(schema.entregas)
+      .where(and(eq(schema.entregas.clienteId, id), ne(schema.entregas.estado, "corriendo"), ne(schema.entregas.estado, "error")))
+      .orderBy(desc(schema.entregas.creadaEn)),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, id)).orderBy(desc(schema.materiales.creadoEn)),
+  ]);
   if (!cliente) notFound();
-
-  const entregas = await d
-    .select()
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, id), ne(schema.entregas.estado, "corriendo"), ne(schema.entregas.estado, "error")))
-    .orderBy(desc(schema.entregas.creadaEn));
-  const materiales = await d
-    .select()
-    .from(schema.materiales)
-    .where(eq(schema.materiales.clienteId, id))
-    .orderBy(desc(schema.materiales.creadoEn));
 
   const verTodo = todo === "1";
   const items: Item[] = [
