@@ -251,3 +251,24 @@ test("música: bandas, tempo, tonalidad y filtros", async () => {
   assert.equal(m.length, 1);
   assert.ok(Math.abs(m[0].segundo - 10) <= 1, `drop en ${m[0].segundo}`);
 });
+
+test("zonas seguras: perfiles, subtítulos dentro y guía PNG", async () => {
+  const { zonaSegura, guiaPng } = await import("../src/zonas.ts");
+  assert.deepEqual(zonaSegura(1080, 1920, "organico"), { arriba: 310, abajo: 490, izquierda: 50, derecha: 140 });
+  assert.deepEqual(zonaSegura(1080, 1920, "anuncio"), { arriba: 310, abajo: 680, izquierda: 120, derecha: 200 });
+  assert.equal(zonaSegura(2160, 3840, "anuncio").abajo, 1360);
+  const margenSub = (destino: string) => {
+    const ass = generarAss(PlanEdicion.parse({ ...planBase("/a.mp4", "/b.mp4"), destino }), []);
+    const sub = ass.split("\n").find((l) => l.startsWith("Style: Sub,"))!.split(",");
+    return { L: Number(sub[19]), R: Number(sub[20]), V: Number(sub[21]) };
+  };
+  const org = margenSub("organico");
+  const ads = margenSub("anuncio");
+  assert.ok(org.V >= 490 && ads.V >= 680 && ads.V > org.V, JSON.stringify({ org, ads }));
+  assert.ok(org.R >= 140 && ads.L >= 120);
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "zona-"));
+  const png = await guiaPng("anuncio", path.join(dir, "guia.png"));
+  const s = await sondear(png);
+  assert.equal(s.ancho, 1080);
+  assert.equal(s.alto, 1920);
+});

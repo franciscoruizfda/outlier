@@ -11,6 +11,7 @@ Tiempos:
 {
   "formato": "vertical",
   "modo": "venta",
+  "destino": "organico",
   "resolucion": { "ancho": 1080, "alto": 1920, "fps": 30 },
   "duracionObjetivo": 30,
   "gancho": {

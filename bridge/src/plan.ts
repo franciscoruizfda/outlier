@@ -109,6 +109,8 @@ export const PlanEdicion = z.object({
   formato: z.enum(["vertical", "horizontal"]),
   /** vertical: venta | storytelling | correcta. horizontal: storytelling | podcast | correcta. */
   modo: z.enum(["venta", "storytelling", "podcast", "correcta"]),
+  /** Dónde se publica: define la zona segura de textos y subtítulos (anuncio deja más lugar abajo). */
+  destino: z.enum(["organico", "anuncio"]).default("organico"),
   resolucion: z
     .object({ ancho: z.number().int(), alto: z.number().int(), fps: z.number().positive() })
     .default({ ancho: 1080, alto: 1920, fps: 30 }),

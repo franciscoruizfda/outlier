@@ -19,6 +19,7 @@ import { palabrasEnLinea, generarAss, generarSrt } from "./subtitulos.ts";
 import { argumentosBorrador } from "./render.ts";
 import { generarXmlPremiere } from "./premiere-xml.ts";
 import * as memoria from "./memoria.ts";
+import { guiaPng, ZONAS_9x16 } from "./zonas.ts";
 import { analizarTema, analizarCarpeta, filtrarTemas } from "./musica.ts";
 import * as outlier from "./outlier.ts";
 
@@ -160,11 +161,12 @@ servidor.registerTool(
       hasta: z.number().positive(),
       columnas: z.number().int().min(2).max(8).default(4),
       filas: z.number().int().min(1).max(6).default(3),
+      zona: z.enum(["organico", "anuncio"]).optional().describe("Pinta la zona segura: rojo = lo que tapa la interfaz; verde = zona útil. Para el control de textos y subtítulos."),
     },
   },
-  async ({ archivo, desde, hasta, columnas, filas }) => {
+  async ({ archivo, desde, hasta, columnas, filas, zona }) => {
     try {
-      const ruta = await hojaDeContactos(archivo, desde, hasta, path.join(config.trabajosDir, "_fotogramas"), { columnas, filas });
+      const ruta = await hojaDeContactos(archivo, desde, hasta, path.join(config.trabajosDir, "_fotogramas"), { columnas, filas, zona });
       return {
         content: [
           {
@@ -177,6 +179,26 @@ servidor.registerTool(
           { type: "image" as const, data: (await fs.readFile(ruta)).toString("base64"), mimeType: "image/jpeg" },
         ],
       };
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "guias_zona_segura",
+  {
+    description:
+      "Genera las guías PNG transparentes de zona segura (orgánico y anuncio) para poner en la pista de arriba en Premiere y apagar antes de exportar. Devuelve también los márgenes en píxeles sobre 1080x1920.",
+    inputSchema: { carpeta: z.string(), ancho: z.number().int().default(1080), alto: z.number().int().default(1920) },
+  },
+  async ({ carpeta, ancho, alto }) => {
+    try {
+      await fs.mkdir(carpeta, { recursive: true });
+      const archivos = [];
+      for (const d of ["organico", "anuncio"] as const)
+        archivos.push(await guiaPng(d, path.join(carpeta, `zona-segura-${d}-${ancho}x${alto}.png`), ancho, alto));
+      return json({ archivos, margenes1080x1920: ZONAS_9x16 });
     } catch (e) {
       return error(e);
     }

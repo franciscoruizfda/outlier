@@ -33,7 +33,9 @@ El modo sale del brief y del guion. Si no está claro, se elige el más simple q
 ## Subtítulos y textos
 - Subtítulos siempre (gran parte del público mira sin sonido), en bloques cortos, legibles en celular.
 - Resaltar solo las palabras que cargan el mensaje (beneficio, número, dolor).
-- Respetar zonas seguras: nada importante en el 15 % de abajo ni pegado a los bordes, donde la plataforma pone botones.
+- Zonas seguras (TikTok, Reels, Shorts, Meta), dos perfiles según dónde se publica: orgánico: 310 arriba, 490 abajo, 50 izquierda, 140 derecha; anuncio: 310, 680, 120, 200 (px sobre 1080x1920). Textos, subtítulos,
+  CTA y caras dentro de la zona útil; fondo y B-roll pueden ocupar todo el cuadro. Guías PNG en
+  `recursos/zonas-seguras`.
 
 ## Imagen
 - Formato 1080x1920. El sujeto centrado en el reencuadre; ojos en el tercio superior.

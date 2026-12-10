@@ -7,7 +7,7 @@ Se aprueba con todos los criterios en 4 o más. Ger puede cambiar los criterios 
 ## Controles que no se negocian
 Se revisan primero, con `hoja_de_contactos` y `ver_fotogramas`. Si falla uno, se corrige antes de puntuar.
 
-- Ningún texto cortado, fuera de pantalla ni en la zona de la interfaz (15 % de abajo, bordes, columna de botones a la derecha).
+- Ningún texto, subtítulo, CTA ni cara clave fuera de la zona segura del `destino` (revisalo con `hoja_de_contactos` y `zona`).
 - Nada tapa el CTA ni la cara del que habla en el momento clave.
 - Cada texto y cada resaltado aparecen con su palabra (±0,1 s), no antes ni después.
 - Nada queda visualmente quieto más de 2 s en modo venta (en storytelling, solo si es una pausa buscada y anotada).

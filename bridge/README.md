@@ -25,6 +25,7 @@ Outlier (app)  ── cola HTTP /api/edicion/trabajos ──>  Claude Code en la
 | `renderizar_borrador` | Subtítulos `.ass`/`.srt`, `secuencia-premiere.xml` y borrador `.mp4` (GPU NVIDIA si hay), con limpieza de voz, color/LUT y motion |
 | `hoja_de_contactos` | Varios cuadros de un tramo en una sola imagen (gancho, cambios de tramo) |
 | `analizar_musica` | Graves, medios (zona de la voz) y agudos, choque con la voz, BPM, rítmica o ambiental, tonalidad estimada y LUFS de un tema o de toda la biblioteca, con filtros |
+| `guias_zona_segura` | Guías PNG transparentes de zona segura (orgánico y anuncio) para Premiere |
 | `render_motion` | Renderiza una composición de HyperFrames con fondo transparente (MOV ProRes 4444 para Premiere, WebM para el borrador) |
 | `entregar`, `reportar_error` | Devuelve el resultado a Outlier (pendiente de aprobación) |
 | `memoria_*` | Memoria de edición: bandeja, referencias, formación, recursos, lecciones |

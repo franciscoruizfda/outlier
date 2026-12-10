@@ -21,7 +21,8 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 2. `palabrasPorBloque`: 2 o 3 en venta, 3 o 4 en storytelling.
 3. `resaltar`: solo las palabras que cargan el mensaje (beneficio, número, dolor, nombre del producto); 1 por
    frase como máximo.
-4. Zona segura: ni en el 15 % de abajo ni pegados a la columna de botones de la derecha.
+4. Zona segura según `destino` del plan (`organico` o `anuncio`; preguntá si no está claro): orgánico: 310 arriba, 490 abajo, 50 izquierda, 140 derecha; anuncio: 310, 680, 120, 200 (px sobre 1080x1920). El borrador ya
+   ubica subtítulos y textos adentro; en Premiere usá la guía PNG de `recursos/zonas-seguras` en la pista de arriba.
 5. Estilo: si Ger tiene preset o MOGRT de subtítulos en el inventario (Captions, KH Text Pack, Presets_S), anotá cuál
    usar en Premiere.
 

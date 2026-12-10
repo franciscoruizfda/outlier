@@ -17,7 +17,8 @@ Que a Ger le llegue algo que ya pasó todos los controles.
 
 ## Cómo
 1. `analizar_material` del `borrador.mp4` (con transcripción: confirma que se entiende y la sonoridad).
-2. `hoja_de_contactos` de los primeros 3 s y de cada cambio de tramo; `ver_fotogramas` en momentos puntuales.
+2. `hoja_de_contactos` de los primeros 3 s y de cada cambio de tramo, con `zona` igual al `destino` del plan (lo
+   rojo es lo que tapa la interfaz: ningún texto ni cara clave ahí); `ver_fotogramas` en momentos puntuales.
 3. **Controles que no se negocian** de [rubrica.md](../outlier-edicion-vertical/rubrica.md): si falla uno, corregí
    el paso que corresponde, volvé a renderizar y revisá de nuevo. **Si una captura está mal, el video está mal.**
 4. Sonido: revisá que no haya silencios muertos y que la voz se entienda por encima de la música. Pedile a Ger

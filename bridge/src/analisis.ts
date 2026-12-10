@@ -3,6 +3,7 @@
  * Todo corre local con FFmpeg y Whisper; no sube el material a ningún lado.
  */
 import fs from "node:fs/promises";
+import { zonaSegura, filtroZona, type Destino } from "./zonas.ts";
 import path from "node:path";
 import { config, correr, correrOFallar } from "./config.ts";
 
@@ -210,12 +211,20 @@ export function resumenParaAgente(a: AnalisisArchivo): string {
  * Hoja de contactos: una sola imagen con N fotogramas seguidos de un tramo (grilla), para ver
  * transiciones, zooms y cortes rápidos que se pierden entre fotogramas sueltos.
  */
+/** Si se pide, pinta la zona segura sobre cada cuadro (rojo = lo que tapa la interfaz). */
+async function capaZona(archivo: string, destino?: Destino): Promise<string> {
+  if (!destino) return "";
+  const s = await sondear(archivo);
+  if (!s.ancho || !s.alto) return "";
+  return filtroZona(zonaSegura(s.ancho, s.alto, destino), s.ancho, s.alto, 0.3) + ",";
+}
+
 export async function hojaDeContactos(
   archivo: string,
   desde: number,
   hasta: number,
   carpeta: string,
-  opciones: { columnas?: number; filas?: number; ancho?: number } = {},
+  opciones: { columnas?: number; filas?: number; ancho?: number; zona?: Destino } = {},
 ): Promise<string> {
   const columnas = opciones.columnas ?? 4;
   const filas = opciones.filas ?? 3;
@@ -227,7 +236,7 @@ export async function hojaDeContactos(
   await correrOFallar(config.ffmpeg, [
     "-hide_banner", "-loglevel", "error", "-y",
     "-ss", String(desde), "-t", String(duracion), "-i", archivo,
-    "-vf", `fps=${(cuadros / duracion).toFixed(4)},scale=${opciones.ancho ?? 240}:-2,tile=${columnas}x${filas}:padding=4:margin=4`,
+    "-vf", `fps=${(cuadros / duracion).toFixed(4)},${await capaZona(archivo, opciones.zona)}scale=${opciones.ancho ?? 240}:-2,tile=${columnas}x${filas}:padding=4:margin=4`,
     "-frames:v", "1", "-q:v", "4", ruta,
   ]);
   return ruta;

@@ -17,6 +17,7 @@ Que Ger corrija la idea en palabras, antes de que se renderice nada.
 
 ## Cómo
 1. Elegí el **modo** (venta, storytelling o correcta) según brief, guion y foco del cliente.
+1b. **Destino:** orgánico o anuncio (define la zona segura). Si el brief no lo dice, preguntá.
 2. **Concepto de la marca:** 1 o 2 palabras de cómo tiene que sentirse el cliente (por ejemplo "misterio",
    "cercanía", "autoridad"). Buscalo en la ficha o en lecciones del cliente; si no hay, proponelo. De ahí salen
    paleta, música, sonidos y transiciones de toda la pieza (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).

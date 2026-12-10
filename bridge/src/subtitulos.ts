@@ -4,6 +4,7 @@
  * cortos de palabras, como se usan en vertical.
  */
 import type { Palabra, FraseTranscripta } from "./analisis.ts";
+import { zonaSegura } from "./zonas.ts";
 import { lineaDeTiempo, type PlanEdicion } from "./plan.ts";
 
 export interface PalabraEnLinea extends Palabra {
@@ -83,15 +84,20 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
   const { ancho, alto } = plan.resolucion;
   const vertical = alto > ancho;
   const base = Math.round(alto * (vertical ? 0.045 : 0.06));
-  const margenSub = Math.round(alto * (vertical ? 0.3 : 0.08));
+  // Todo dentro de la zona segura del destino (ver zonas.ts).
+  const z = zonaSegura(ancho, alto, plan.destino);
+  const margenSub = z.abajo + Math.round(alto * 0.02);
+  const L = z.izquierda + Math.round(ancho * 0.02);
+  const R = z.derecha + Math.round(ancho * 0.02);
+  const arriba = z.arriba + Math.round(alto * 0.01);
   // Colores ASS: &HAABBGGRR
   const estilos = [
-    `Style: Sub,Arial Black,${base},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 9)},2,2,60,60,${margenSub},1`,
-    `Style: gancho,Arial Black,${Math.round(base * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,60,60,${Math.round(alto * 0.12)},1`,
-    `Style: enfasis,Arial Black,${Math.round(base * 1.4)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,5,60,60,0,1`,
-    `Style: cta,Arial Black,${Math.round(base * 1.1)},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(base / 4)},0,2,60,60,${Math.round(alto * 0.18)},1`,
-    `Style: titulo,Arial Black,${Math.round(base * 1.2)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},2,8,60,60,${Math.round(alto * 0.08)},1`,
-    `Style: dato,Arial Black,${Math.round(base * 1.6)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,60,60,${Math.round(alto * 0.2)},1`,
+    `Style: Sub,Arial Black,${base},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 9)},2,2,${L},${R},${margenSub},1`,
+    `Style: gancho,Arial Black,${Math.round(base * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,${L},${R},${arriba},1`,
+    `Style: enfasis,Arial Black,${Math.round(base * 1.4)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,5,${L},${R},0,1`,
+    `Style: cta,Arial Black,${Math.round(base * 1.1)},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(base / 4)},0,2,${L},${R},${margenSub + Math.round(alto * 0.04)},1`,
+    `Style: titulo,Arial Black,${Math.round(base * 1.2)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},2,8,${L},${R},${arriba},1`,
+    `Style: dato,Arial Black,${Math.round(base * 1.6)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,${L},${R},${arriba + Math.round(alto * 0.06)},1`,
   ];
   const resaltar = new Set(plan.subtitulos.resaltar.map(limpia));
   const eventos: string[] = [];
