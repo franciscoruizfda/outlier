@@ -289,6 +289,17 @@ test("música: bandas, tempo, tonalidad y filtros", async () => {
   const m = momentosDe(senal, f);
   assert.equal(m.length, 1);
   assert.ok(Math.abs(m[0].segundo - 10) <= 1, `drop en ${m[0].segundo}`);
+  // Riser: 10 s parejos, 4 s de subida de 20 dB y golpe en el segundo 14. Un tono parejo no tiene risers.
+  const { risersDe, finesDeFraseDe } = await import("../src/musica.ts");
+  const amp = (t: number) => (t < 10 ? 0.03 : t < 14 ? 0.03 * 10 ** ((t - 10) / 4) : 0.4);
+  const conRiser = new Float32Array(20 * f).map((_, i) => amp(i / f) * Math.sin((2 * Math.PI * 220 * i) / f));
+  const rs = risersDe(conRiser, f);
+  assert.equal(rs.length, 1);
+  assert.ok(Math.abs(rs[0].hasta - 14) <= 0.5 && rs[0].desde <= 11 && rs[0].subidaDb >= 15, JSON.stringify(rs));
+  assert.deepEqual(risersDe(new Float32Array(20 * f).map((_, i) => 0.2 * Math.sin((2 * Math.PI * 220 * i) / f)), f), []);
+  // A 120 BPM una frase de 4 compases dura 8 s: anclada en 14, cierra en 6, 14 y 22.
+  assert.deepEqual(finesDeFraseDe(120, 14, 25), [6, 14, 22]);
+  assert.deepEqual(finesDeFraseDe(null, 14, 25), []);
 });
 
 test("zonas seguras: perfiles, subtítulos dentro y guía PNG", async () => {

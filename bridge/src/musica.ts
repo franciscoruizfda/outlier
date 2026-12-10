@@ -32,6 +32,14 @@ export interface AnalisisTema {
   sonoridadLufs: number | null;
   /** Segundos donde la energía sube fuerte (drops, entradas): para hacerlos coincidir con un cambio del video. */
   momentos: { segundo: number; subidaDb: number }[];
+  /**
+   * Subidas del propio tema (riser, redoble, build): la energía crece de forma sostenida de `desde` a `hasta`.
+   * `hasta` es el golpe donde conviene cambiar de tema o de tramo.
+   */
+  risers: { desde: number; hasta: number; subidaDb: number }[];
+  /** Cierres de frase de 4 compases estimados con el BPM y anclados en el golpe más fuerte: puntos para cortar
+   * o cambiar de tema. Son estimados: se confirman escuchando. */
+  finesDeFrase: number[];
   /** En una carpeta: qué % de los temas tiene menos medios que este (0 = el que menos pisa la voz). */
   percentilMedios?: number;
 }
@@ -219,6 +227,78 @@ export function momentosDe(senal: Float32Array, frecuencia: number, maximo = 5) 
   return elegidos.sort((a, b) => a.segundo - b.segundo);
 }
 
+/**
+ * Risers del tema: nivel cada 0,25 s; se buscan tramos de 2 a 8 s con una subida sostenida (recta que ajusta bien,
+ * R² ≥ 0,7). Después se afina cada uno: `hasta` es el primer punto donde el nivel ya llegó a su techo (a 1 dB del
+ * máximo del tramo), que es el golpe; `desde`, el último punto bajo antes de la subida. Quedan los de 4 dB o más,
+ * separados por al menos 4 s, hasta `maximo`.
+ */
+export function risersDe(senal: Float32Array, frecuencia: number, maximo = 5) {
+  const paso = Math.floor(frecuencia / 4);
+  const crudos: number[] = [];
+  for (let i = 0; i + paso <= senal.length; i += paso) {
+    let e = 0;
+    for (let j = 0; j < paso; j++) e += senal[i + j] ** 2;
+    crudos.push(10 * Math.log10(e / paso + 1e-10));
+  }
+  // Promedio centrado de 0,75 s: los golpes del beat no cortan la subida.
+  const niveles = crudos.map((_, i) => {
+    const v = crudos.slice(Math.max(0, i - 1), i + 2);
+    return v.reduce((x, y) => x + y, 0) / v.length;
+  });
+  const recta = (a: number, b: number) => {
+    const n = b - a;
+    const ys = niveles.slice(a, b);
+    const mx = (n - 1) / 2;
+    const my = ys.reduce((x, y) => x + y, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) {
+      sxy += (i - mx) * (ys[i] - my);
+      sxx += (i - mx) ** 2;
+      syy += (ys[i] - my) ** 2;
+    }
+    return { pendiente: sxy / (sxx || 1), r2: syy > 0 ? (sxy * sxy) / (sxx * syy) : 0, minimo: Math.min(...ys) };
+  };
+  const candidatos: { desde: number; hasta: number; subidaDb: number }[] = [];
+  for (let fin = 8; fin <= niveles.length; fin++) {
+    for (const seg of [8, 6, 4, 3, 2]) {
+      const ini = fin - seg * 4;
+      if (ini < 0) continue;
+      const a = recta(ini, fin);
+      // Una subida desde silencio total es una entrada, no un riser.
+      if (a.minimo < -60 || a.pendiente * (fin - ini - 1) < 4 || a.r2 < 0.7) continue;
+      // Afinar: el golpe es donde el nivel llega a su techo; el arranque, el último punto bajo antes.
+      const techo = Math.max(...niveles.slice(ini, fin));
+      let h = ini;
+      while (h < fin - 1 && niveles[h] < techo - 1) h++;
+      const piso = Math.min(...niveles.slice(ini, h + 1));
+      let d = h;
+      while (d > ini && niveles[d - 1] > piso + 1) d--;
+      if (d > ini) d--;
+      const subida = niveles[h] - niveles[d];
+      if (subida >= 4 && h - d >= 6) candidatos.push({ desde: d / 4, hasta: h / 4, subidaDb: Math.round(subida * 10) / 10 });
+      break;
+    }
+  }
+  candidatos.sort((a, b) => b.subidaDb - a.subidaDb);
+  const elegidos: typeof candidatos = [];
+  for (const c of candidatos) {
+    if (elegidos.every((e) => Math.abs(e.hasta - c.hasta) >= 4)) elegidos.push(c);
+    if (elegidos.length === maximo) break;
+  }
+  return elegidos.sort((a, b) => a.hasta - b.hasta);
+}
+
+/** Cierres de frase de 4 compases (16 tiempos) a partir de un golpe ancla, dentro del tema. */
+export function finesDeFraseDe(bpm: number | null, ancla: number | null, duracion: number, maximo = 12): number[] {
+  if (!bpm || ancla === null) return [];
+  const frase = (16 * 60) / bpm;
+  const primero = ancla - Math.floor(ancla / frase) * frase;
+  const out: number[] = [];
+  for (let t = primero; t <= duracion && out.length < maximo; t += frase) if (t > 0.5) out.push(Math.round(t * 10) / 10);
+  return out;
+}
+
 export function tempoDe(senal: Float32Array, frecuencia: number) {
   // Flujo espectral: suma de los aumentos de magnitud por banda entre cuadros. Un tono sostenido no suma nada.
   const n = 1024;
@@ -291,6 +371,11 @@ export async function analizarTema(archivo: string): Promise<AnalisisTema> {
   const energia = repartoDeBandas(esp.potencia, esp.resolucion);
   const tono = espectro(baja, 11025, 8192);
   const { bpm, pulso } = tempoDe(baja, 11025);
+  const momentos = momentosDe(completa, 4000);
+  const risers = risersDe(completa, 4000);
+  // El ancla de las frases es el golpe más fuerte: el drop más grande o, si no hay, el final del riser más grande.
+  const ancla = [...momentos].sort((a, b) => b.subidaDb - a.subidaDb)[0]?.segundo
+    ?? [...risers].sort((a, b) => b.subidaDb - a.subidaDb)[0]?.hasta ?? null;
   return {
     archivo,
     nombre: path.basename(archivo),
@@ -305,7 +390,9 @@ export async function analizarTema(archivo: string): Promise<AnalisisTema> {
     ...(pulso < 0.2 ? { bpm: null } : {}),
     tonalidad: tonalidadDe(tono.croma),
     sonoridadLufs: lufs,
-    momentos: momentosDe(completa, 4000),
+    momentos,
+    risers,
+    finesDeFrase: finesDeFraseDe(pulso < 0.2 ? null : bpm, ancla, s.duracion),
   };
 }
 
@@ -345,7 +432,8 @@ export async function analizarCarpeta(
     const mtime = (await fs.stat(a)).mtimeMs;
     const clave = path.relative(carpeta, a);
     try {
-      if (cache[clave]?.mtime === mtime) temas.push(cache[clave].analisis);
+      // Un análisis viejo, sin risers, se rehace.
+      if (cache[clave]?.mtime === mtime && cache[clave].analisis.risers) temas.push(cache[clave].analisis);
       else {
         const analisis = await analizarTema(a);
         cache[clave] = { mtime, analisis };

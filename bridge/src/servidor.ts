@@ -255,7 +255,7 @@ servidor.registerTool(
   "analizar_musica",
   {
     description:
-      "Mide temas de música para elegir la pista: reparto de energía en graves, medios (300-3400 Hz, donde vive la voz) y agudos, choque con la voz (bajo/medio/alto), BPM estimado, si es rítmica o ambiental, tonalidad estimada (mayor/menor, confiable desde 0,6), LUFS y los segundos donde la energía sube fuerte (drops), para hacerlos coincidir con el arranque de la solución. Con `archivo` analiza un tema; con `carpeta` analiza toda la biblioteca (con caché, se puede repetir para seguir) y devuelve los que pasan los filtros, ordenados de menos a más choque con la voz. Es una ayuda: la decisión final se escucha.",
+      "Mide temas de música para elegir la pista: reparto de energía en graves, medios (300-3400 Hz, donde vive la voz) y agudos, choque con la voz (bajo/medio/alto), BPM estimado, si es rítmica o ambiental, tonalidad estimada (mayor/menor, confiable desde 0,6), LUFS, los segundos donde la energía sube fuerte (drops), los risers del propio tema (desde/hasta: `hasta` es el golpe donde conviene cambiar de tema o de tramo) y los cierres de frase de 4 compases estimados, para cortar o cambiar de tema en un punto musical. Con `archivo` analiza un tema; con `carpeta` analiza toda la biblioteca (con caché, se puede repetir para seguir) y devuelve los que pasan los filtros, ordenados de menos a más choque con la voz. Es una ayuda: la decisión final se escucha.",
     inputSchema: {
       archivo: z.string().optional(),
       carpeta: z.string().optional(),
@@ -287,6 +287,8 @@ servidor.registerTool(
           tonalidad: t.tonalidad,
           sonoridadLufs: t.sonoridadLufs,
           momentos: t.momentos,
+          risers: t.risers,
+          finesDeFrase: t.finesDeFrase,
         })),
         errores: errores.slice(0, 10),
       });
