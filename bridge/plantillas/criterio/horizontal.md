@@ -5,6 +5,14 @@
 Edición senior de formato largo (YouTube y podcasts), persuasiva, con retención sostenida, narrativa
 desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphics y diseño sonoro excepcional.
 
+
+## Base: sistema de Diego Hernández
+- Concepto rector de 1 o 2 palabras por marca; paleta en 3 decisiones (contraste, color de fondo, acento); ritmo
+  base de la marca y plantillas propias.
+- Orden: corte sucio → duplicar secuencia → narrativa sonora sin mirar → premontaje → B-roll → zooms suaves →
+  textos y pantallas → diseño sonoro → entrega.
+- No competir con el mensaje: menos es más, cada elemento necesita un porqué.
+- Tensión narrativa: anticipar, dejar crecer y recién después revelar.
 ## Imagen
 - B-roll: nunca stock literal de lo que se dice. Con narrativa o storytelling para desarrollar, metáfora que
   enriquezca la historia ("te venden humo" → un payaso vendiendo una fórmula mágica). Sin narrativa, algo que tenga

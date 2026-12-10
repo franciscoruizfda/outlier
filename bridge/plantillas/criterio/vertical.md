@@ -3,6 +3,14 @@
 > Base inicial armada con la descripción aprobada del agente. Ger la reemplaza y la completa con su criterio;
 > todo lo que dice "a validar" es una hipótesis de arranque, no una regla probada.
 
+
+## Base: sistema de Diego Hernández
+- Concepto rector de 1 o 2 palabras por marca; paleta en 3 decisiones (contraste, color de fondo, acento); ritmo
+  base de la marca y plantillas propias.
+- Orden: corte sucio → duplicar secuencia → narrativa sonora sin mirar → premontaje → B-roll → zooms suaves →
+  textos y pantallas → diseño sonoro → entrega.
+- No competir con el mensaje: menos es más, cada elemento necesita un porqué.
+- Tensión narrativa: anticipar, dejar crecer y recién después revelar.
 ## Qué es una buena edición vertical en Outlier
 Edición persuasiva de alto impacto que frena el scroll. Tiene tres modos:
 
