@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { AlertTriangle, ArrowRight, Eye, FileText, HeartHandshake, Lock, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Cliente({ params, searchParams }: PageProps<"/clientes/[id]">) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, area: areaPedida } = await searchParams;
   const d = await db();
   const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
   if (!cliente) notFound();
@@ -46,8 +46,28 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   const avance = activos.length ? Math.round((aprobados / activos.length) * 100) : 0;
   const inicial = cliente.nombre.trim().charAt(0).toUpperCase() || "?";
 
+  // Una pantalla por área. Si no eligieron una, se abre donde hay algo para hacer.
+  const areas = ORDEN_CICLO.map((areaId) => {
+    const nodos = ciclo.filter((n) => n.agente.area === areaId && n.estado !== "no-aplica");
+    return {
+      id: areaId,
+      info: AREAS.find((a) => a.id === areaId)!,
+      nodos,
+      hechos: nodos.filter((n) => n.estado === "aprobada").length,
+      paraAprobar: nodos.filter((n) => n.estado === "pendiente").length,
+      listos: nodos.filter((n) => n.estado === "disponible" || n.estado === "externo" || n.estado === "devuelta").length,
+    };
+  }).filter((a) => a.nodos.length);
+  const areaElegida =
+    areas.find((a) => a.id === areaPedida) ??
+    areas.find((a) => a.paraAprobar) ??
+    areas.find((a) => a.listos) ??
+    areas.find((a) => a.hechos < a.nodos.length) ??
+    areas[0];
+  const indiceArea = areas.indexOf(areaElegida);
+
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-screen-2xl">
       {hayCorriendo && <Refrescar />}
       <AvisoError error={error} />
 
@@ -85,6 +105,24 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                 ),
               )}
             </form>
+            {cliente.modo === "agencia" && (
+              <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-marca/30 bg-marca/10 py-0.5 pl-2.5 pr-1 text-xs">
+                <Eye className="size-3.5 text-violet-300" />
+                <span className="text-violet-200" title="Ve solo lo que ustedes aprueban. Nada del proceso.">
+                  Vista del cliente
+                </span>
+                <LinkPortal ruta={`/portal/${cliente.portal}`} compacto />
+                <form action={regenerarPortal}>
+                  <input type="hidden" name="clienteId" value={id} />
+                  <button
+                    className="inline-flex cursor-pointer items-center rounded-full p-1 text-tenue transition hover:text-texto"
+                    title="Cambiar link: el anterior deja de funcionar"
+                  >
+                    <RefreshCw className="size-3" />
+                  </button>
+                </form>
+              </span>
+            )}
             {cliente.nicho && <Pildora>{cliente.nicho}</Pildora>}
             {cliente.canales.map((c, i) => (
               <Pildora key={i}>
@@ -146,60 +184,115 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
         </div>
       )}
 
-      {cliente.modo === "agencia" && (
-        <div className="mb-10 flex flex-wrap items-center gap-4 rounded-2xl border border-marca/30 bg-gradient-to-r from-marca/15 via-panel to-panel p-4">
-          <span className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-marca to-fuchsia-500 shadow-lg shadow-marca/30">
-              <Eye className="size-5 text-white" />
-            </span>
-            <span>
-              <span className="block text-sm font-semibold text-texto">Vista del cliente</span>
-              <span className="block text-xs text-suave">Ve solo lo que ustedes aprueban. Nada del proceso.</span>
-            </span>
-          </span>
-          <LinkPortal ruta={`/portal/${cliente.portal}`} />
-          <form action={regenerarPortal}>
-            <input type="hidden" name="clienteId" value={id} />
-            <button
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2 py-2 text-xs text-tenue transition hover:text-texto"
-              title="El link anterior deja de funcionar"
-            >
-              <RefreshCw className="size-3.5" /> Cambiar link
-            </button>
-          </form>
-        </div>
-      )}
-
-      <Seccion titulo="Ciclo">
-        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-5">
-          {ORDEN_CICLO.map((areaId) => {
-            const nodos = ciclo.filter((n) => n.agente.area === areaId && n.estado !== "no-aplica");
-            if (!nodos.length) return null;
-            const E = AREA_ESTILO[areaId];
-            const hechos = nodos.filter((n) => n.estado === "aprobada").length;
+      <section id="ciclo" className="mb-12 scroll-mt-6">
+        <nav className="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5" aria-label="Áreas del ciclo">
+          {areas.map((a, i) => {
+            const E = AREA_ESTILO[a.id];
+            const activa = a.id === areaElegida.id;
             return (
-              <div key={areaId} className={`rounded-2xl border ${E.borde} ${E.fondo} p-3`}>
-                <div className="mb-3 flex items-center justify-between px-1">
-                  <span className="flex items-center gap-2">
-                    <span className={`grid size-7 place-items-center rounded-lg border ${E.borde} bg-fondo/60`}>
-                      <IconoArea area={areaId} className="size-4" />
+              <Link
+                key={a.id}
+                href={`?area=${a.id}#ciclo`}
+                scroll={false}
+                aria-current={activa ? "step" : undefined}
+                className={`group relative rounded-2xl border p-4 transition ${
+                  activa ? `${E.borde} ${E.fondo} ring-1 ring-inset ${E.borde}` : "border-borde bg-panel/60 hover:border-borde-fuerte hover:bg-panel"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl border ${E.borde} bg-fondo/60`}>
+                    <IconoArea area={a.id} className="size-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-tenue">Paso {i + 1}</span>
+                    <span className={`block truncate text-base font-semibold ${activa ? E.texto : "text-texto"}`}>{a.info.nombre}</span>
+                  </span>
+                </span>
+                <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-panel-2">
+                  <span className={`block h-full rounded-full ${E.barra}`} style={{ width: `${(a.hechos / a.nodos.length) * 100}%` }} />
+                </span>
+                <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                  <span className="tabular-nums text-suave">
+                    {a.hechos}/{a.nodos.length} aprobados
+                  </span>
+                  {a.paraAprobar > 0 && (
+                    <span className="inline-flex items-center gap-1 font-medium text-orange-300">
+                      <Clock3 className="size-3" /> {a.paraAprobar} para aprobar
                     </span>
-                    <span className={`text-sm font-semibold ${E.texto}`}>{AREAS.find((a) => a.id === areaId)!.nombre}</span>
-                  </span>
-                  <span className="text-xs tabular-nums text-tenue">
-                    {hechos}/{nodos.length}
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  {nodos.map((n) => (
-                    <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
-                  ))}
-                </div>
-              </div>
+                  )}
+                  {a.listos > 0 && (
+                    <span className="inline-flex items-center gap-1 font-medium text-sky-300">
+                      <Play className="size-3" /> {a.listos} {a.listos === 1 ? "listo" : "listos"}
+                    </span>
+                  )}
+                </span>
+              </Link>
             );
           })}
-        </div>
-      </Seccion>
+        </nav>
+
+        {(() => {
+          const a = areaElegida;
+          const E = AREA_ESTILO[a.id];
+          const anterior = areas[indiceArea - 1];
+          const siguiente = areas[indiceArea + 1];
+          return (
+            <div className={`min-h-[70vh] rounded-3xl border ${E.borde} ${E.fondo} p-5 sm:p-8`}>
+              <header className="mb-8 flex flex-wrap items-center justify-between gap-6">
+                <div className="flex items-center gap-4">
+                  <span className={`grid size-14 place-items-center rounded-2xl border ${E.borde} bg-fondo/60`}>
+                    <IconoArea area={a.id} className="size-7" />
+                  </span>
+                  <div>
+                    <h2 className={`text-2xl font-semibold tracking-tight sm:text-3xl ${E.texto}`}>{a.info.nombre}</h2>
+                    <p className="mt-1 text-base text-suave">{a.info.descripcion}</p>
+                  </div>
+                </div>
+                <div className="w-full max-w-xs">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-suave">Avance del área</span>
+                    <span className="font-semibold tabular-nums text-texto">
+                      {a.hechos} de {a.nodos.length}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-fondo/60">
+                    <div className={`h-full rounded-full ${E.barra}`} style={{ width: `${(a.hechos / a.nodos.length) * 100}%` }} />
+                  </div>
+                </div>
+              </header>
+
+              <div className="grid items-start gap-5 md:grid-cols-2 2xl:grid-cols-3">
+                {a.nodos.map((n) => (
+                  <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
+                ))}
+              </div>
+
+              <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-borde/60 pt-6">
+                {anterior ? (
+                  <Link
+                    href={`?area=${anterior.id}#ciclo`}
+                    scroll={false}
+                    className="inline-flex items-center gap-2 rounded-xl border border-borde bg-panel/70 px-4 py-2.5 text-sm text-suave transition hover:border-borde-fuerte hover:text-texto"
+                  >
+                    <ArrowLeft className="size-4" /> {anterior.info.nombre}
+                  </Link>
+                ) : (
+                  <span />
+                )}
+                {siguiente && (
+                  <Link
+                    href={`?area=${siguiente.id}#ciclo`}
+                    scroll={false}
+                    className="inline-flex items-center gap-2 rounded-xl border border-borde bg-panel/70 px-4 py-2.5 text-sm text-suave transition hover:border-borde-fuerte hover:text-texto"
+                  >
+                    Siguiente: {siguiente.info.nombre} <ArrowRight className="size-4" />
+                  </Link>
+                )}
+              </footer>
+            </div>
+          );
+        })()}
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion titulo={`Material del cliente · ${materiales.length}`}>
@@ -310,45 +403,55 @@ function NodoTarjeta({ nodo, clienteId }: { nodo: NodoCiclo; clienteId: string }
   const IconoVerbo = externo ? Send : Play;
   const apagado = estado === "bloqueado" || estado === "sin-razonamiento";
   return (
-    <div
-      className={`relative overflow-hidden rounded-xl border border-borde bg-panel/90 p-3 pl-4 transition hover:border-borde-fuerte ${
-        apagado ? "opacity-60" : ""
+    <article
+      className={`relative flex flex-col overflow-hidden rounded-2xl border border-borde bg-panel/95 p-5 pl-6 shadow-lg shadow-black/20 transition hover:border-borde-fuerte ${
+        apagado ? "opacity-70" : ""
       }`}
     >
-      <span className={`absolute inset-y-0 left-0 w-1 ${E.barra} ${apagado ? "opacity-30" : ""}`} />
-      <div className="text-sm font-medium leading-snug text-texto">{a.nombre}</div>
-      <div className="mt-2">
+      <span className={`absolute inset-y-0 left-0 w-1.5 ${E.barra} ${apagado ? "opacity-30" : ""}`} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h3 className="text-lg font-semibold leading-snug text-texto">{a.nombre}</h3>
         <Estado estado={estado === "en-cola" && externo ? "externo-cola" : estado} />
       </div>
+      <p className="mt-2 text-sm leading-relaxed text-suave">{a.resumen}</p>
       {estado === "bloqueado" && (
-        <p className="mt-2 flex gap-1.5 text-xs text-tenue">
-          <Lock className="mt-0.5 size-3 shrink-0" />
+        <p className="mt-3 flex gap-2 rounded-xl bg-fondo/50 px-3 py-2 text-sm text-tenue">
+          <Lock className="mt-0.5 size-4 shrink-0" />
           <span>Falta aprobar: {faltan.map((f) => agente(f).nombre).join(", ")}</span>
         </p>
       )}
-      {ultima && (
-        <Link
-          href={`/clientes/${clienteId}/entregas/${ultima.id}`}
-          className={`mt-2.5 inline-flex items-center gap-1 text-xs font-medium ${E.texto} hover:underline`}
-        >
-          Ver entrega v{ultima.version} <ArrowRight className="size-3" />
-        </Link>
+      {(ultima || sePuedeCorrer) && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-borde/60 pt-4">
+          {ultima && (
+            <Link
+              href={`/clientes/${clienteId}/entregas/${ultima.id}`}
+              className={`inline-flex items-center gap-1.5 rounded-xl border ${E.borde} px-3.5 py-2 text-sm font-medium ${E.texto} transition hover:bg-fondo/40`}
+            >
+              {estado === "pendiente" ? "Revisar entrega" : "Ver entrega"} v{ultima.version} <ArrowRight className="size-4" />
+            </Link>
+          )}
+          {sePuedeCorrer && (
+            <form action={correrAgente} className="contents">
+              <input type="hidden" name="clienteId" value={clienteId} />
+              <input type="hidden" name="agenteId" value={a.id} />
+              <Boton type="submit">
+                <IconoVerbo className="size-4" /> {verbo}
+              </Boton>
+              <details className="w-full">
+                <summary className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-tenue transition hover:text-texto">
+                  <MessageSquarePlus className="size-4" /> Agregar indicaciones
+                </summary>
+                <textarea
+                  name="indicaciones"
+                  rows={3}
+                  placeholder="Qué querés que tenga en cuenta esta vez (opcional)"
+                  className={`${campo} mt-2`}
+                />
+              </details>
+            </form>
+          )}
+        </div>
       )}
-      {sePuedeCorrer && (
-        <details className="group mt-2.5">
-          <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-marca/40 bg-marca/10 px-2.5 py-1 text-xs font-medium text-violet-200 transition hover:bg-marca/20">
-            <IconoVerbo className="size-3" /> {verbo}
-          </summary>
-          <form action={correrAgente} className="mt-2 space-y-2">
-            <input type="hidden" name="clienteId" value={clienteId} />
-            <input type="hidden" name="agenteId" value={a.id} />
-            <textarea name="indicaciones" rows={2} placeholder="Indicaciones (opcional)" className={`${campo} text-xs`} />
-            <Boton type="submit" className="w-full">
-              <IconoVerbo className="size-4" /> {verbo}
-            </Boton>
-          </form>
-        </details>
-      )}
-    </div>
+    </article>
   );
 }
