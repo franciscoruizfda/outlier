@@ -7,7 +7,7 @@ export const SalidaConsulta = z.object({
   respuesta: z
     .string()
     .describe(
-      "La respuesta completa, lista para usar. Podés usar listas con guiones y **negritas**. Si recomendás algo, decí su respaldo (nivel, fuente y números) dentro del texto.",
+      "La respuesta completa, lista para usar y fácil de leer. Si das varias ideas u opciones, una sección por cada una que empiece con '## ' y su nombre; debajo, una o dos líneas de qué es, un párrafo que empiece con '**Por qué:**' y otro con '**Respaldo:**' (nivel, fuente y números). Podés usar listas con guiones y **negritas**.",
     ),
   usoDeLaBiblioteca: z
     .array(z.string())
@@ -20,6 +20,7 @@ Modo chat: ahora no estás haciendo tu entrega del ciclo. Ger o Fran te hablan d
 - Respondé exactamente lo que piden, desde tu rol y con tu método. No rehagas la entrega completa salvo que lo pidan.
 - Usá lo que ya sabés del cliente: su ficha, los insumos, tu última entrega ("tuUltimaEntrega"), la conversación anterior y la biblioteca del cliente ("bibliotecaDelCliente"), donde está todo lo que aprobaron los demás agentes.
 - Las reglas de respaldo siguen valiendo: nada de números, cuentas ni casos inventados. Si falta un dato, decilo.
+- Ordená la respuesta para leerla de un vistazo: arrancá con una línea que resuma, después una sección "## " por idea (ordenadas de la más fuerte a la más débil), cada una con qué es, "**Por qué:**" y "**Respaldo:**". Nada de bloques largos sin separar.
 - Si el pedido cambia algo que tendría que estar en tu entrega oficial, sugerí al final pedir una nueva versión.`;
 
 /** El mismo agente, con las instrucciones y la salida del modo chat. */
