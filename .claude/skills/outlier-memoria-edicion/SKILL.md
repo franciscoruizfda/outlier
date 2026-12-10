@@ -49,6 +49,8 @@ manejás con las herramientas `memoria_*` del servidor `outlier-edicion`. Si no 
 2. Extraé reglas concretas, atajos, flujos, presets que nombra. Una nota en `formacion/<slug>.md` con el resumen
    y, aparte, cada regla como lección propuesta en `lecciones/vertical|horizontal|general/<slug>.md`.
 3. Si contradice el criterio, señalalo y preguntá cuál vale.
+   **Excepción, Diego Hernández:** es el referente de Ger y lo que enseña es regla. Sus lecciones entran como
+   `estado: aprobada` con `origen: Diego Hernández, <video>`; avisale a Ger qué se sumó.
 4. Etiquetá cada nota y lección con el paso de la edición al que aplica, en el frontmatter (`paso: recortes`).
    Así la skill de ese paso la encuentra con `memoria_buscar`. Pasos: `referencia`, `material`, `mapa-de-escenas`,
    `recortes`, `audio`, `encuadre`, `color`, `subtitulos`, `textos-y-motion`, `broll-y-recursos`, `musica-y-sfx`,
