@@ -17,6 +17,8 @@
   quiero transmitir acá?
 - Cuando lo piden Ger, Fran o el cliente: formatos naturales (calle, selfie, charla a cámara) sin música, y un
   video ganador reeditado y republicado como pieza fija (Víctor Heras, OK de Ger y Fran).
+- Cortes en J y en L (audio desfasado 0,3 a 0,5 s de la imagen) para que los cambios de plano no se noten; no
+  en los cortes secos buscados (Mr Edit).
 - Ritmo interno de la toma y dirección del movimiento coherente entre tomas; una sola cosa domina el cuadro.
 - Jerarquía sonora: voz, música, ambientes, SFX. Silencio para resaltar; espacio con reverb, paneo y ambientes;
   atención selectiva (sonidos de afuera para el entorno, respiración y latidos para lo interno).

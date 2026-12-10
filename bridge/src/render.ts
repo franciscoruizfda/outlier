@@ -5,7 +5,7 @@
  * Los zooms, MOGRTs y efectos finos se resuelven en Premiere.
  */
 import type { Sondeo } from "./analisis.ts";
-import { lineaDeTiempo, type PlanEdicion } from "./plan.ts";
+import { lineaDeTiempo, tramosDeAudio, type PlanEdicion } from "./plan.ts";
 
 interface Encuadre {
   centroX?: number;
@@ -78,16 +78,19 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   const linea = lineaDeTiempo(plan);
   const total = linea.length ? linea[linea.length - 1].fin : 0;
 
+  const audios = tramosDeAudio(plan);
   linea.forEach(({ segmento: s }, i) => {
     const sondeo = sondeos[s.fuente];
     if (!sondeo) throw new Error(`Falta el análisis de ${s.fuente}`);
     const k = entrada(s.fuente);
     const dur = r3(s.salida - s.entrada);
     filtros.push(`[${k}:v]trim=start=${r3(s.entrada)}:end=${r3(s.salida)},setpts=PTS-STARTPTS,${filtroEncuadre(sondeo, ancho, alto, fps, s.reencuadre)}${filtroColor(plan.color, o.lut)}[v${i}]`);
+    const au = audios[i];
     if (sondeo.tieneAudio) {
-      filtros.push(`[${k}:a]atrim=start=${r3(s.entrada)}:end=${r3(s.salida)},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[a${i}]`);
+      // Cortes en J/L: el audio se recorta corrido respecto de la imagen; la suma de duraciones no cambia.
+      filtros.push(`[${k}:a]atrim=start=${r3(au.entrada)}:end=${r3(au.salida)},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[a${i}]`);
     } else {
-      filtros.push(`aevalsrc=0:c=stereo:s=48000:d=${dur}[a${i}]`);
+      filtros.push(`aevalsrc=0:c=stereo:s=48000:d=${r3(au.salida - au.entrada)}[a${i}]`);
     }
   });
   filtros.push(`${linea.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${linea.length}:v=1:a=1[base][vozcruda]`);

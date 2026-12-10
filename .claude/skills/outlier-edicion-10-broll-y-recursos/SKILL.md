@@ -41,6 +41,8 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
 7. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
 - **Ritmo interno:** el dinamismo depende más de cuánto se mueve lo que hay dentro de la toma que de la cantidad de
   cortes. Música rápida con cámara lenta no funciona; un timelapse o una toma rápida da velocidad sin saturar.
+- **Entrar y salir del B-roll con J/L:** el sonido del B-roll (si tiene, `conAudio`) puede entrar un poco antes
+  que su imagen y la voz seguir sobre la imagen que viene; así el cambio no se siente (fuente: Mr Edit, @mredit510, reel "corte en J y en L"; Ger lo pidió).
 - **Dirección del movimiento:** si una toma se mueve de izquierda a derecha, la siguiente sigue igual; de izquierda
   a derecha se siente como avance (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 

@@ -29,6 +29,13 @@ export const Segmento = z.object({
   entrada: z.number().min(0),
   salida: z.number().positive(),
   reencuadre: Reencuadre.optional(),
+  /**
+   * Corte en J o en L con el segmento ANTERIOR, en segundos (la imagen corta igual; se mueve el corte de audio).
+   * Positivo = corte en L: el audio del segmento anterior sigue ese tiempo sobre la imagen de este.
+   * Negativo = corte en J: el audio de este segmento entra ese tiempo antes que su imagen.
+   * Con 0,3 a 0,5 s alcanza. En el primer segmento no se usa.
+   */
+  corteAudio: z.number().min(-2).max(2).default(0),
   /** Para qué está este pedazo (gancho, prueba, objeción, CTA...). */
   nota: z.string().default(""),
 });
@@ -175,6 +182,22 @@ export interface SegmentoEnLinea {
   fin: number;
 }
 
+/**
+ * Tramo de AUDIO de cada segmento, con los cortes en J y en L aplicados: en el archivo fuente
+ * (`entrada`/`salida`) y en la línea de tiempo (`inicio`/`fin`). La duración total no cambia.
+ */
+export function tramosDeAudio(plan: Pick<PlanEdicion, "segmentos">) {
+  const linea = lineaDeTiempo(plan);
+  const corte = (i: number) => (i <= 0 || i >= linea.length ? 0 : linea[i].segmento.corteAudio ?? 0);
+  return linea.map(({ segmento: s, inicio, fin }, i) => ({
+    segmento: s,
+    entrada: s.entrada + corte(i),
+    salida: s.salida + corte(i + 1),
+    inicio: inicio + corte(i),
+    fin: fin + corte(i + 1),
+  }));
+}
+
 /** Ubica cada segmento de la pista principal en la línea de tiempo, uno detrás del otro. */
 export function lineaDeTiempo(plan: Pick<PlanEdicion, "segmentos">): SegmentoEnLinea[] {
   let t = 0;
@@ -201,6 +224,12 @@ export function revisarPlan(plan: PlanEdicion): string[] {
   plan.segmentos.forEach((s, i) => {
     if (s.salida <= s.entrada) p.push(`segmentos[${i}] (${s.id}): la salida tiene que ser mayor que la entrada.`);
   });
+  if (plan.segmentos.every((s) => s.salida > s.entrada)) {
+    tramosDeAudio(plan).forEach((t, i) => {
+      if (t.entrada < 0) p.push(`segmentos[${i}] (${t.segmento.id}): el corte en J pide audio antes del inicio del archivo.`);
+      if (t.salida - t.entrada < 0.1) p.push(`segmentos[${i}] (${t.segmento.id}): los cortes en J/L le dejan menos de 0,1 s de audio.`);
+    });
+  }
   plan.broll.forEach((b, i) => {
     if (b.salida <= b.entrada) p.push(`broll[${i}]: la salida tiene que ser mayor que la entrada.`);
     if (b.enLinea + (b.salida - b.entrada) > total + 0.01) p.push(`broll[${i}]: termina después del final del video.`);

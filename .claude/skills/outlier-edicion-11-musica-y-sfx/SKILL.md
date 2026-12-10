@@ -56,6 +56,8 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    importantes, en capas: grave + medio + agudo.
 6. **Silencio:** cortar la música rompe la monotonía y devuelve la atención; usalo para resaltar una frase o
    anticipar una explosión (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+6c. **Sonido que anticipa (J):** el ambiente o el SFX de la escena siguiente entra 0,3 a 0,5 s antes de su
+   imagen, y el de la escena anterior puede quedar un momento (L) (fuente: Mr Edit, @mredit510, reel "corte en J y en L"; Ger lo pidió).
 7. **Cambio de tema:** riser y whoosh debajo del paso de un bloque a otro (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
 8. **Espacio y atención** (fuente: Diego Hernández, "Cómo editar tus videos como película"):
    - Reverb o EQ en la voz para simular el lugar (sala hueca, detrás de una pared); paneo para ubicar los sonidos

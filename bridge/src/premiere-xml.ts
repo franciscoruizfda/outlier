@@ -7,7 +7,7 @@
  */
 import path from "node:path";
 import type { Sondeo } from "./analisis.ts";
-import { lineaDeTiempo, duracionTotal, type PlanEdicion } from "./plan.ts";
+import { lineaDeTiempo, tramosDeAudio, duracionTotal, type PlanEdicion } from "./plan.ts";
 
 function esc(t: string): string {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -80,9 +80,10 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const v3 = plan.motion
     .filter((m) => m.archivoMov && sondeos[m.archivoMov])
     .map((m) => clip({ fuente: m.archivoMov!, nombre: `motion-${m.id}`, inicio: m.enLinea, fin: m.enLinea + m.duracion, entrada: 0, salida: m.duracion }));
-  const a1 = linea
+  // Con cortes en J/L el audio queda corrido respecto de la imagen, como en Premiere al desvincularlo.
+  const a1 = tramosDeAudio(plan)
     .filter(({ segmento: s }) => sondeos[s.fuente]?.tieneAudio)
-    .map(({ segmento: s, inicio, fin }) => clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada: s.entrada, salida: s.salida, audio: true }));
+    .map(({ segmento: s, inicio, fin, entrada, salida }) => clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada, salida, audio: true }));
   const a2 = plan.musica
     .filter((m) => m.archivo && sondeos[m.archivo])
     .map((m) => clip({ fuente: m.archivo!, nombre: m.tema, inicio: m.desde, fin: m.hasta, entrada: 0, salida: m.hasta - m.desde, audio: true }));

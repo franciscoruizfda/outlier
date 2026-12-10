@@ -6,6 +6,8 @@ Tiempos:
 - `entrada` / `salida`: segundos dentro del archivo fuente.
 - `enLinea`, `desde`, `hasta`: segundos en la línea de tiempo final.
 - La pista principal pega los `segmentos` en orden; no hace falta calcular su posición.
+- `corteAudio` (segundos, en cada segmento salvo el primero) mueve solo el corte de audio con el anterior:
+  positivo = corte en L, negativo = corte en J. El borrador y el XML de Premiere ya lo traen armado.
 
 ```json
 {
@@ -25,7 +27,9 @@ Tiempos:
   ],
   "segmentos": [
     { "id": "s1", "fuente": "D:/Clientes/Acme/toma2.mp4", "entrada": 41.35, "salida": 43.9,
-      "reencuadre": { "centroX": 0.46, "centroY": 0.45, "zoom": 1.15 }, "nota": "gancho" }
+      "reencuadre": { "centroX": 0.46, "centroY": 0.45, "zoom": 1.15 }, "nota": "gancho" },
+    { "id": "s2", "fuente": "D:/Clientes/Acme/toma3.mp4", "entrada": 12.1, "salida": 18.4,
+      "corteAudio": -0.4, "nota": "corte en J: su voz entra 0,4 s antes que su imagen" }
   ],
   "broll": [
     { "fuente": "D:/Clientes/Acme/broll/local.mp4", "entrada": 3, "salida": 5, "enLinea": 6.2, "nota": "ilustra 'el local'" }

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { correrOFallar } from "../src/config.ts";
 import { analizarArchivo, hojaDeContactos, sondear, leerSilencios, leerTranscripcion, encontrarMuletillas, type FraseTranscripta } from "../src/analisis.ts";
-import { PlanEdicion, lineaDeTiempo, revisarPlan, duracionTotal } from "../src/plan.ts";
+import { PlanEdicion, lineaDeTiempo, tramosDeAudio, revisarPlan, duracionTotal } from "../src/plan.ts";
 import { palabrasEnLinea, agruparEnBloques, generarAss, generarSrt, tiempoAss } from "../src/subtitulos.ts";
 import { argumentosBorrador, filtroEncuadre, filtroColor, filtroVoz } from "../src/render.ts";
 import { generarXmlPremiere, pathUrl } from "../src/premiere-xml.ts";
@@ -72,6 +72,16 @@ test("línea de tiempo, revisión y duración", async () => {
   assert.deepEqual(revisarPlan(plan), []);
   const malo = { ...plan, broll: [{ ...plan.broll[0], enLinea: 3.5 }] };
   assert.match(revisarPlan(malo).join(), /termina después/);
+
+  // Cortes en J y en L: la imagen corta igual, el audio se corre y la duración total no cambia.
+  const conL = PlanEdicion.parse({ ...plan, segmentos: [plan.segmentos[0], { ...plan.segmentos[1], corteAudio: 0.4 }] });
+  const l = tramosDeAudio(conL);
+  assert.deepEqual(l.map((t) => [t.entrada, t.salida, t.inicio, t.fin].map((x) => +x.toFixed(3))), [[0.5, 2.4, 0, 1.9], [3.4, 5.5, 1.9, 4]]);
+  const conJ = PlanEdicion.parse({ ...plan, segmentos: [plan.segmentos[0], { ...plan.segmentos[1], corteAudio: -0.5 }] });
+  assert.deepEqual(tramosDeAudio(conJ).map((t) => +t.entrada.toFixed(3)), [0.5, 2.5]);
+  assert.deepEqual(revisarPlan(conJ), []);
+  const imposible = PlanEdicion.parse({ ...plan, segmentos: [{ ...plan.segmentos[0], entrada: 0 }, { ...plan.segmentos[1], entrada: 0.2, corteAudio: -0.5 }] });
+  assert.match(revisarPlan(imposible).join(), /corte en J pide audio antes/);
 });
 
 test("subtítulos: palabras pasan a la línea de tiempo y se agrupan", () => {
@@ -154,6 +164,11 @@ test("XML para Premiere", () => {
   assert.equal((xml.match(/<file id="file-1">/g) ?? []).length, 1);
   assert.match(xml, /Tramo: gancho/);
   assert.match(xml, /Zoom 1.2x/);
+  // Corte en L de 0,4 s: el audio del primer segmento sigue sobre la imagen del segundo.
+  const conL = PlanEdicion.parse({ ...plan, segmentos: [plan.segmentos[0], { ...plan.segmentos[1], corteAudio: 0.4 }] });
+  const xmlL = generarXmlPremiere(conL, sondeos, "L");
+  assert.match(xmlL, /<start>0<\/start><end>57<\/end><in>15<\/in><out>72<\/out>/);
+  assert.match(xmlL, /<start>57<\/start><end>120<\/end><in>102<\/in><out>165<\/out>/);
 });
 
 test("memoria: estructura, estados, rutas seguras y contexto aprobado", async () => {
@@ -209,6 +224,7 @@ test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async (
     motion: [{ id: "m1", descripcion: "prueba", composicion: dir, archivoWebm: motion, enLinea: 0.5, duracion: 1 }],
     color: { brillo: 0.02, contraste: 1.05, saturacion: 1.1 },
   });
+  plan.segmentos[1].corteAudio = -0.3; // corte en J: el borrador lo tiene que poder armar
   const palabras = palabrasEnLinea(plan, { [fuente]: transcripcion });
   await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras));
   const args = argumentosBorrador(plan, { [fuente]: a.sondeo, [broll]: b.sondeo }, { ass: "subtitulos.ass", salida: "borrador.mp4", lut: "lut.cube" });

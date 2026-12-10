@@ -33,7 +33,13 @@ Una pista principal sin aire muerto, con el ritmo del modo.
    o 1 cada 2 o cada 4) y acelerá a medida que sube la curva dramática. Si hay voz y música, combiná los dos
    (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
 7. Cada corte de voz lleva un crossfade de audio corto (2 a 4 cuadros) para que no se escuche (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
+7b. **Cortes en J y en L:** no cortes audio e imagen en el mismo punto. El cerebro sigue el sonido: si el audio
+   no salta, nadie nota el corte. **L** = cambia la imagen y el audio anterior sigue un momento (`corteAudio`
+   positivo). **J** = el audio de lo que viene entra antes que su imagen (`corteAudio` negativo). Con 0,3 a 0,5 s
+   alcanza. Usalos en cambios de cámara o de toma dentro de la misma idea, en entrevistas y podcasts, y para
+   anticipar la frase que viene (J) o dejar respirar una que pega (L). En cortes secos buscados (ráfagas, gancho)
+   no van (fuente: Mr Edit, @mredit510, reel "corte en J y en L"; Ger lo pidió).
 8. Revisá que la duración total quede cerca de `duracionObjetivo`.
 
 ## En el plan
-`segmentos[]` (id, fuente, entrada, salida, nota), `estructura[]`, `duracionObjetivo`.
+`segmentos[]` (id, fuente, entrada, salida, `corteAudio` para J/L con el segmento anterior, nota), `estructura[]`, `duracionObjetivo`.
