@@ -19,6 +19,9 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
 1. **El B-roll apoya la idea sin ser literal:** nada de stock obvio ("estaba cansado" → alguien bostezando).
    Mejor una metáfora visual o una **prueba en pantalla** (captura, foto, dato) de cada afirmación. La imagen no
    compite con el mensaje (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
+   Tres tipos de apoyo: **metáfora** ("sentía que no avanzaba" → alguien en una cinta que no se mueve),
+   **informativo** (gráfico o número cuando el dato cuesta seguirlo de oído) y **prueba** ("trabajé con X" → la
+   foto; "gané X" → la captura).
 2. B-roll: del material del cliente primero; si no alcanza, de `recursos/elementos` (por ejemplo los clips
    verticales) según el inventario. Cada B-roll dura lo que dura la idea (1 a 3 s en venta).
 3. Overlays y transiciones (glitch, light leaks, film burn, wipes): solo en cambios de tramo o para enfatizar; anotá
