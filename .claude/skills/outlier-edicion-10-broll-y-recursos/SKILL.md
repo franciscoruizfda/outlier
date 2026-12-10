@@ -39,6 +39,10 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
 6. Si falta material para ilustrar una idea, no lo rellenes con cualquier cosa: anotá en `notas` el segundo exacto
    y qué haría falta (por ejemplo "0:12 · falta toma del producto en uso"), para que Ger lo pida al cliente.
 7. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
+- **Ritmo interno:** el dinamismo depende más de cuánto se mueve lo que hay dentro de la toma que de la cantidad de
+  cortes. Música rápida con cámara lenta no funciona; un timelapse o una toma rápida da velocidad sin saturar.
+- **Dirección del movimiento:** si una toma se mueve de izquierda a derecha, la siguiente sigue igual; de izquierda
+  a derecha se siente como avance (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 
 ## En el plan
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).

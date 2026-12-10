@@ -17,6 +17,12 @@ desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphic
   curva dramática; con voz, por palabra o por frase. Con las dos, se combinan.
 - Edición consciente: cada plano, corte, pausa y sonido tiene un porqué. Antes de cada toma: ¿se alinea con lo que
   quiero transmitir acá?
+- Ritmo interno de la toma y dirección del movimiento coherente entre tomas; una sola cosa domina el cuadro.
+- Jerarquía sonora: voz, música, ambientes, SFX. Silencio para resaltar; espacio con reverb, paneo y ambientes;
+  atención selectiva (sonidos de afuera para el entorno, respiración y latidos para lo interno).
+- Premontaje con sólidos de color (stock azul, B-roll amarillo, animación rosa), crossfade en cada corte de voz y
+  una secuencia duplicada por etapa.
+- YouTube: exportar en 4K aunque se haya grabado en 1080.
 ## Imagen
 - B-roll: nunca stock literal de lo que se dice. Con narrativa o storytelling para desarrollar, metáfora que
   enriquezca la historia ("te venden humo" → un payaso vendiendo una fórmula mágica). Sin narrativa, algo que tenga

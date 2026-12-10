@@ -52,7 +52,18 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    pausa o baja el ritmo, el sonido de lo que se ve da inmersión. El diseño sonoro también da ritmo: pone acentos
    donde la música no los tiene. Uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
    importantes, en capas: grave + medio + agudo.
-6. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
+6. **Silencio:** cortar la música rompe la monotonía y devuelve la atención; usalo para resaltar una frase o
+   anticipar una explosión (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+7. **Cambio de tema:** riser y whoosh debajo del paso de un bloque a otro (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
+8. **Espacio y atención** (fuente: Diego Hernández, "Cómo editar tus videos como película"):
+   - Reverb o EQ en la voz para simular el lugar (sala hueca, detrás de una pared); paneo para ubicar los sonidos
+     en la escena; los ambientes construyen dónde estamos aunque nadie los registre.
+   - Atención selectiva natural: si se habla del entorno, sonidos de afuera; si se habla de algo interno (miedo,
+     motivación), respiración y latidos. Los sonidos que todos reconocen (una notificación) funcionan, pero poco.
+   - Frecuencias y emoción: graves (20-500 Hz) dan tensión y alerta, medios relajan, agudos resaltan detalles y
+     animaciones. Un grave de unos 60 Hz en los huecos sostiene la alerta.
+   - Memoria colectiva: sonidos que casi todos asocian a una emoción o un recuerdo, para momentos fuertes.
+9. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
 
 ## En el plan
 `musica[]` (tema, link, licencia, archivo, desde, hasta, volumenDb), `sfx[]` (descripcion, enLinea, archivo).

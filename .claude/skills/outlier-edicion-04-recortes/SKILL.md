@@ -32,7 +32,8 @@ Una pista principal sin aire muerto, con el ritmo del modo.
    En los tramos con música (montajes, intros sin voz), cortá en múltiplos del beat (1, 2, 4 u 8 cortes por beat,
    o 1 cada 2 o cada 4) y acelerá a medida que sube la curva dramática. Si hay voz y música, combiná los dos
    (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
-7. Revisá que la duración total quede cerca de `duracionObjetivo`.
+7. Cada corte de voz lleva un crossfade de audio corto (2 a 4 cuadros) para que no se escuche (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
+8. Revisá que la duración total quede cerca de `duracionObjetivo`.
 
 ## En el plan
 `segmentos[]` (id, fuente, entrada, salida, nota), `estructura[]`, `duracionObjetivo`.

@@ -39,6 +39,8 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
    - Lo grande entra lento y lo chico rápido; nada de fundidos genéricos; nada quieto más de 2 s.
    - `render_motion` → MOV ProRes 4444 (Premiere) y WebM con alfa (borrador). Analizá el MOV con
      `analizar_material` (`transcribir: false`) y cargalo en `motion[]` del plan.
+4b. **Peso visual:** una sola cosa domina el cuadro. Si los ojos están arriba, el texto va abajo para
+   equilibrar (no al centro); usá los tercios y dejá aire en los bordes, siempre dentro de la zona útil (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 5. Nada tapa la cara en el momento clave ni el CTA, y todo texto va dentro de la zona segura del `destino`
    (motion de HyperFrames incluido: diseñalo dentro de la zona útil).
 
