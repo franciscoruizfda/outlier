@@ -42,8 +42,8 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    - **Drops:** `momentos` dice en qué segundo del tema sube fuerte la energía. Recortá la música para que ese
      segundo caiga justo donde arranca la solución en el video.
    - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
-1b. **Formatos naturales sin música:** entrevista en la calle, selfie o charla a cámara ("yapping") van sin
-   música; el sonido es la voz y el ambiente real (fuente: Víctor Heras, mentoría con su editor Iván; OK de Ger y Fran).
+1b. **Formatos naturales sin música:** entrevista en la calle, selfie o charla a cámara ("yapping") pueden ir sin
+   música cuando Ger, Fran o el cliente lo piden o la pieza lo requiere; el sonido es la voz y el ambiente real (fuente: Víctor Heras, mentoría con su editor Iván; OK de Ger y Fran).
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
 3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes -20 a -30 dB, SFX -10 a

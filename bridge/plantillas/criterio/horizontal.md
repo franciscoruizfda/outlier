@@ -17,8 +17,8 @@ desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphic
   curva dramática; con voz, por palabra o por frase. Con las dos, se combinan.
 - Edición consciente: cada plano, corte, pausa y sonido tiene un porqué. Antes de cada toma: ¿se alinea con lo que
   quiero transmitir acá?
-- Formatos naturales (calle, selfie, charla a cámara) sin música; un video ganador se reedita y se republica
-  como pieza fija (Víctor Heras, OK de Ger y Fran).
+- Cuando lo piden Ger, Fran o el cliente: formatos naturales (calle, selfie, charla a cámara) sin música, y un
+  video ganador reeditado y republicado como pieza fija (Víctor Heras, OK de Ger y Fran).
 - Ritmo interno de la toma y dirección del movimiento coherente entre tomas; una sola cosa domina el cuadro.
 - Jerarquía sonora: voz, música, ambientes, SFX. Silencio para resaltar; espacio con reverb, paneo y ambientes;
   atención selectiva (sonidos de afuera para el entorno, respiración y latidos para lo interno).
