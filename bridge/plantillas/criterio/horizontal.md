@@ -37,6 +37,8 @@ desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphic
 - En horizontal se cambia de pista por sección, con microcurvas en cada idea y un ambiente continuo bajo el diálogo.
 - Narrativa sonora: el sonido construye la emoción. La música se elige por tramo (problema, solución, CTA)
   sobre el corte, antes del B-roll y los textos; el drop o cambio cae cuando arranca la solución.
+- Cambio de tema en un punto musical (riser o golpe del tema, cierre de frase, silencio), nunca a mitad de
+  frase; crossfade solo en partes tranquilas y con tempo y tono compatibles; si chocan, corte seco en el beat.
 - Niveles por capa: voz -6 a -12 dB, música -18 a -25 dB, ambientes -20 a -30 dB, SFX -10 a -20 dB (si la voz se
   calla, la música puede subir); música con EQ bajando medios si
   pisa la voz. SFX solo con función (riser anticipa, hit enfatiza, whoosh da movimiento, ambiente da verosimilitud), en capas

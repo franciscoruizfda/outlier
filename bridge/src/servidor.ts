@@ -20,6 +20,7 @@ import { argumentosBorrador } from "./render.ts";
 import { generarXmlPremiere } from "./premiere-xml.ts";
 import * as memoria from "./memoria.ts";
 import { guiaPng, ZONAS_9x16 } from "./zonas.ts";
+import { prepararProyecto, copiarAProyecto, CARPETAS_DE_GER, BINS_DE_GER } from "./proyecto.ts";
 import { analizarTema, analizarCarpeta, filtrarTemas } from "./musica.ts";
 import * as outlier from "./outlier.ts";
 
@@ -186,6 +187,50 @@ servidor.registerTool(
 );
 
 servidor.registerTool(
+  "preparar_proyecto",
+  {
+    description:
+      "Crea la carpeta del proyecto con la plantilla de Ger (raíz con el nombre del cliente, con 01. MEDIA, 02. PROYECTOS y 03. RENDERS) y una subcarpeta R1, R2… por video en cada carpeta final. Devuelve la ruta y los bins de Premiere que usa Ger. No pisa nada.",
+    inputSchema: {
+      cliente: z.string().min(1),
+      videos: z.number().int().min(1).max(50).default(1),
+      raiz: z.string().optional().describe("Dónde crearla. Por defecto, la carpeta de trabajos del puente."),
+    },
+  },
+  async ({ cliente, videos, raiz }) => {
+    try {
+      const r = await prepararProyecto(raiz ?? config.trabajosDir, cliente, videos);
+      return json({ carpeta: r.carpeta, carpetas: Object.values(CARPETAS_DE_GER), videos, binsDePremiere: BINS_DE_GER });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "copiar_a_proyecto",
+  {
+    description:
+      "Copia un recurso usado (crudo, audio, SFX, música, gráfico, render) a su carpeta del proyecto y a la subcarpeta R del video, como hace Ger con todo lo que usa.",
+    inputSchema: {
+      carpeta: z.string().describe("La carpeta del proyecto que devolvió preparar_proyecto."),
+      tipo: z.enum(Object.keys(CARPETAS_DE_GER) as [keyof typeof CARPETAS_DE_GER, ...(keyof typeof CARPETAS_DE_GER)[]]),
+      video: z.number().int().min(1),
+      archivos: z.array(z.string()).min(1),
+    },
+  },
+  async ({ carpeta, tipo, video, archivos }) => {
+    try {
+      const copiados = [];
+      for (const a of archivos) copiados.push(await copiarAProyecto(carpeta, tipo, video, a));
+      return json({ copiados });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
   "guias_zona_segura",
   {
     description:
@@ -210,7 +255,7 @@ servidor.registerTool(
   "analizar_musica",
   {
     description:
-      "Mide temas de música para elegir la pista: reparto de energía en graves, medios (300-3400 Hz, donde vive la voz) y agudos, choque con la voz (bajo/medio/alto), BPM estimado, si es rítmica o ambiental, tonalidad estimada (mayor/menor, confiable desde 0,6), LUFS y los segundos donde la energía sube fuerte (drops), para hacerlos coincidir con el arranque de la solución. Con `archivo` analiza un tema; con `carpeta` analiza toda la biblioteca (con caché, se puede repetir para seguir) y devuelve los que pasan los filtros, ordenados de menos a más choque con la voz. Es una ayuda: la decisión final se escucha.",
+      "Mide temas de música para elegir la pista: reparto de energía en graves, medios (300-3400 Hz, donde vive la voz) y agudos, choque con la voz (bajo/medio/alto), BPM estimado, si es rítmica o ambiental, tonalidad estimada (mayor/menor, confiable desde 0,6), LUFS, los segundos donde la energía sube fuerte (drops), los risers del propio tema (desde/hasta: `hasta` es el golpe donde conviene cambiar de tema o de tramo) y los cierres de frase de 4 compases estimados, para cortar o cambiar de tema en un punto musical. Con `archivo` analiza un tema; con `carpeta` analiza toda la biblioteca (con caché, se puede repetir para seguir) y devuelve los que pasan los filtros, ordenados de menos a más choque con la voz. Es una ayuda: la decisión final se escucha.",
     inputSchema: {
       archivo: z.string().optional(),
       carpeta: z.string().optional(),
@@ -242,6 +287,8 @@ servidor.registerTool(
           tonalidad: t.tonalidad,
           sonoridadLufs: t.sonoridadLufs,
           momentos: t.momentos,
+          risers: t.risers,
+          finesDeFrase: t.finesDeFrase,
         })),
         errores: errores.slice(0, 10),
       });
@@ -304,7 +351,7 @@ servidor.registerTool(
       const transcripciones = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.transcripcion]));
       const palabras = palabrasEnLinea(plan, transcripciones);
       await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras), "utf8");
-      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas), "utf8");
+      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas, plan.subtitulos), "utf8");
       const xml = path.join(dir, "secuencia-premiere.xml");
       await fs.writeFile(xml, generarXmlPremiere(plan, sondeos, `Outlier ${trabajo}`), "utf8");
       const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan) };

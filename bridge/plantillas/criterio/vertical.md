@@ -60,9 +60,12 @@ El modo sale del brief y del guion. Si no está claro, se elige el más simple q
 ## Sonido
 - Voz limpia y en primer plano. Música por debajo de la voz, acorde a la marca.
 - Efectos de sonido para acompañar cortes, textos y zooms, sin saturar.
-- En vertical suele alcanzar una pista con su subida en la solución; se cambia solo si la duración lo permite.
+- En vertical suele alcanzar una pista con su subida en la solución; si el video tiene cambios de tono o
+  ritmo, un tema por mood (Ger llegó a 7 en un reel), como guía y no como receta.
 - Narrativa sonora: el sonido construye la emoción. La música se elige por tramo (problema, solución, CTA)
   sobre el corte, antes del B-roll y los textos; el drop o cambio cae cuando arranca la solución.
+- Cambio de tema en un punto musical (riser o golpe del tema, cierre de frase, silencio), nunca a mitad de
+  frase; crossfade solo en partes tranquilas y con tempo y tono compatibles; si chocan, corte seco en el beat.
 - Niveles por capa: voz -6 a -12 dB, música -18 a -25 dB, ambientes -20 a -30 dB, SFX -10 a -20 dB (si la voz se
   calla, la música puede subir); música con EQ bajando medios si
   pisa la voz. SFX solo con función (riser anticipa, hit enfatiza, whoosh da movimiento, ambiente da verosimilitud), en capas

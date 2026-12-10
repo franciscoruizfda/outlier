@@ -21,6 +21,25 @@ export function pathUrl(ruta: string): string {
   return unida.startsWith("/") ? `file://localhost${unida}` : `file://localhost/${unida}`;
 }
 
+/**
+ * Escala inicial del clip en la secuencia (Movimiento > Escala), para que cubra el cuadro como hace Ger:
+ * un crudo vertical 4K (2160 × 3840) en una secuencia 1080 × 1920 entra a 50. Si ya coincide, 100.
+ */
+export function escalaParaCubrir(fuente: { ancho?: number; alto?: number } | undefined, ancho: number, alto: number): number {
+  if (!fuente?.ancho || !fuente?.alto) return 100;
+  return Number((Math.max(ancho / fuente.ancho, alto / fuente.alto) * 100).toFixed(2));
+}
+
+function movimiento(escala: number): string {
+  if (escala === 100) return "";
+  return [
+    "<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory>",
+    "<effecttype>motion</effecttype><mediatype>video</mediatype>",
+    `<parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${escala}</value></parameter>`,
+    "</effect></filter>",
+  ].join("");
+}
+
 function rate(fps: number): string {
   const ntsc = Math.abs(fps - Math.round(fps)) > 0.01;
   return `<rate><timebase>${Math.round(fps)}</timebase><ntsc>${ntsc ? "TRUE" : "FALSE"}</ntsc></rate>`;
@@ -65,7 +84,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       `<start>${f(o.inicio)}</start><end>${f(o.fin)}</end>`,
       `<in>${f(o.entrada)}</in><out>${f(o.salida)}</out>`,
       fileXml(o.fuente),
-      o.audio ? "<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>" : "",
+      o.audio ? "<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>" : movimiento(escalaParaCubrir(s, ancho, alto)),
       "</clipitem>",
     ].join("");
   };

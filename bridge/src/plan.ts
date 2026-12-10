@@ -120,7 +120,8 @@ export const PlanEdicion = z.object({
   destino: z.enum(["organico", "anuncio"]).default("organico"),
   resolucion: z
     .object({ ancho: z.number().int(), alto: z.number().int(), fps: z.number().positive() })
-    .default({ ancho: 1080, alto: 1920, fps: 30 }),
+    /** Secuencia de Ger: 1080 × 1920 a 23,976 fps (48 kHz, píxeles cuadrados). */
+    .default({ ancho: 1080, alto: 1920, fps: 23.976 }),
   duracionObjetivo: z.number().positive(),
   gancho: z.object({
     descripcion: z.string(),
@@ -135,22 +136,26 @@ export const PlanEdicion = z.object({
     .object({
       activar: z.boolean().default(true),
       palabrasPorBloque: z.number().int().min(1).max(8).default(3),
+      /** Configuración de Ger en Premiere: una sola línea de hasta 20 caracteres. */
+      maxCaracteres: z.number().int().min(8).max(60).default(20),
+      /** Segundos mínimos en pantalla (Premiere: 2,5); se estira hasta el siguiente, con 0 cuadros de espacio. */
+      duracionMinima: z.number().min(0).max(5).default(2.5),
       /** Palabras a resaltar en color (en minúscula, sin signos). */
       resaltar: z.array(z.string()).default([]),
       mayusculas: z.boolean().default(true),
     })
-    .default({ activar: true, palabrasPorBloque: 3, resaltar: [], mayusculas: true }),
+    .default({ activar: true, palabrasPorBloque: 3, maxCaracteres: 20, duracionMinima: 2.5, resaltar: [], mayusculas: true }),
   /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
   audio: z
     .object({
-      /** Filtro de graves (rumble, golpes de micrófono). */
-      pasaAltosHz: z.number().min(0).max(300).default(80),
+      /** Filtro de graves (rumble, golpes de micrófono). Ger usa 55 Hz en su preset "Mejora Audio". */
+      pasaAltosHz: z.number().min(0).max(300).default(55),
       /** Reducción de ruido de fondo, 0 = apagada. */
       reduccionRuidoDb: z.number().min(0).max(40).default(12),
       /** Suaviza picos de la voz. */
       compresor: z.boolean().default(true),
     })
-    .default({ pasaAltosHz: 80, reduccionRuidoDb: 12, compresor: true }),
+    .default({ pasaAltosHz: 55, reduccionRuidoDb: 12, compresor: true }),
   /** Corrección de color: LUT .cube del inventario aplicada a la pista principal y al B-roll. */
   color: z
     .object({
