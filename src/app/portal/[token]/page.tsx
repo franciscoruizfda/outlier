@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { and, desc, eq } from "drizzle-orm";
-import { CalendarCheck, Sparkles } from "lucide-react";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { CalendarCheck, Check, ExternalLink, MessageCircleWarning, Send, Sparkles, Video } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO, agentesDeArea } from "@/agents/registry";
 import { AREAS } from "@/core/types";
-import { AREA_ESTILO, IconoArea, Logo, Valor } from "@/app/ui";
+import { AREA_ESTILO, Boton, campo, IconoArea, Logo, Valor } from "@/app/ui";
+import { EstadoPiezaPill, NOMBRE_FORMATO } from "@/app/piezas-ui";
+import { feedbackDelCliente } from "../acciones";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Resultados · Outlier", robots: { index: false, follow: false } };
@@ -19,8 +21,9 @@ const VISIBLES_DE_COMERCIAL = new Set(["gestor-cuenta"]);
 const OCULTAR = ["respaldo", "casoQueLaRespalda", "descartado"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function Portal({ params }: PageProps<"/portal/[token]">) {
+export default async function Portal({ params, searchParams }: PageProps<"/portal/[token]">) {
   const { token } = await params;
+  const { falta } = await searchParams;
   if (!UUID.test(token)) notFound();
   const d = await db();
   const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.portal, token));
@@ -43,7 +46,19 @@ export default async function Portal({ params }: PageProps<"/portal/[token]">) {
       .map((a) => porAgente.get(a.id))
       .filter((e) => e !== undefined),
   })).filter((g) => g.items.length);
-  const total = areas.reduce((n, g) => n + g.items.length, 0);
+  // Videos: lo que ya se mandó a revisar (nunca guiones en proceso ni comentarios internos).
+  const videos = (
+    await d.select().from(schema.piezas).where(eq(schema.piezas.clienteId, cliente.id)).orderBy(desc(schema.piezas.actualizadaEn))
+  ).filter((p) => ["revision", "cambios", "aprobada", "publicada"].includes(p.estado));
+  const charla = videos.length
+    ? await d
+        .select()
+        .from(schema.comentariosPieza)
+        .where(and(inArray(schema.comentariosPieza.piezaId, videos.map((v) => v.id)), eq(schema.comentariosPieza.visibleCliente, true)))
+        .orderBy(asc(schema.comentariosPieza.creadoEn))
+    : [];
+  const paraRevisar = videos.filter((v) => v.estado === "revision").length;
+  const total = areas.reduce((n, g) => n + g.items.length, 0) + videos.length;
   const fecha = (f: Date | null) =>
     f ? new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(f) : "";
 
@@ -83,6 +98,101 @@ export default async function Portal({ params }: PageProps<"/portal/[token]">) {
             </div>
           </div>
         </div>
+
+        {videos.length > 0 && (
+          <section id="videos" className="mb-14 scroll-mt-6">
+            <h2 className="mb-2 flex items-center gap-3 text-2xl font-semibold text-texto">
+              <Video className="size-6 text-produccion" /> Tus videos
+            </h2>
+            <p className="mb-5 text-sm text-suave">
+              {paraRevisar
+                ? `Tenés ${paraRevisar} ${paraRevisar === 1 ? "video" : "videos"} para revisar. Miralo en Drive y aprobalo o contanos qué cambiar.`
+                : "Acá están los videos que ya revisaste."}
+            </p>
+            <div className="space-y-4">
+              {videos.map((v) => {
+                const abierta = v.estado === "revision" || v.estado === "cambios";
+                return (
+                  <article key={v.id} id={`p-${v.id}`} className="scroll-mt-6 rounded-3xl border border-borde bg-panel/80 p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-xl font-semibold text-texto">{v.titulo}</h3>
+                        <p className="mt-1 text-sm text-tenue">
+                          {NOMBRE_FORMATO[v.formato]}
+                          {v.plataforma ? ` · ${v.plataforma}` : ""}
+                        </p>
+                      </div>
+                      <EstadoPiezaPill estado={v.estado} grande />
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {v.links.video && (
+                        <a
+                          href={v.links.video}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-marca to-fuchsia-500 px-5 py-3 text-base font-medium text-white shadow-lg shadow-marca/25"
+                        >
+                          <Video className="size-5" /> Ver el video <ExternalLink className="size-4" />
+                        </a>
+                      )}
+                      {v.links.miniatura && (
+                        <a href={v.links.miniatura} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-borde-fuerte px-4 py-3 text-sm text-texto">
+                          Ver la miniatura <ExternalLink className="size-4" />
+                        </a>
+                      )}
+                      {v.links.publicado && (
+                        <a href={v.links.publicado} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-borde-fuerte px-4 py-3 text-sm text-texto">
+                          Ver publicado <ExternalLink className="size-4" />
+                        </a>
+                      )}
+                    </div>
+                    {charla.some((c) => c.piezaId === v.id) && (
+                      <ol className="mt-5 space-y-2">
+                        {charla
+                          .filter((c) => c.piezaId === v.id)
+                          .map((c) => (
+                            <li key={c.id} className={`rounded-2xl px-4 py-3 text-sm ${c.deCliente ? "bg-marca/10" : "bg-fondo/60"}`}>
+                              <b className="text-texto">{c.deCliente ? c.autor : `${c.autor} (Outlier)`}</b>
+                              {c.tipo === "cambios" && <span className="text-rose-300"> pidió cambios</span>}
+                              {c.tipo === "aprobacion" && <span className="text-emerald-300"> aprobó</span>}
+                              <p className="mt-1 whitespace-pre-wrap text-suave">{c.texto}</p>
+                            </li>
+                          ))}
+                      </ol>
+                    )}
+                    {abierta && (
+                      <form action={feedbackDelCliente} className="mt-5 space-y-3 border-t border-borde pt-5">
+                        <input type="hidden" name="token" value={token} />
+                        <input type="hidden" name="piezaId" value={v.id} />
+                        <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
+                          <input name="nombre" placeholder="Tu nombre" className={campo} maxLength={80} />
+                          <textarea
+                            name="texto"
+                            rows={3}
+                            placeholder="¿Qué te pareció? Si querés cambios, contanos cuáles (minuto, texto, música…)."
+                            className={campo}
+                          />
+                        </div>
+                        {falta === v.id && <p className="text-sm text-rose-300">Para pedir cambios, contanos qué cambiar.</p>}
+                        <div className="flex flex-wrap gap-2">
+                          <Boton type="submit" name="decision" value="aprobar" variante="exito">
+                            <Check className="size-4" /> Aprobar video
+                          </Boton>
+                          <Boton type="submit" name="decision" value="cambios" variante="peligro">
+                            <MessageCircleWarning className="size-4" /> Pedir cambios
+                          </Boton>
+                          <Boton type="submit" name="decision" value="comentario" variante="secundario">
+                            <Send className="size-4" /> Solo comentar
+                          </Boton>
+                        </div>
+                      </form>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {total === 0 ? (
           <div className="flex flex-col items-center rounded-3xl border border-borde bg-panel/80 px-6 py-16 text-center">

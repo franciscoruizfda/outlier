@@ -29,6 +29,13 @@
       "when": 1796919556392,
       "tag": "0003_agente_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796921885795,
+      "tag": "0004_piezas",
+      "breakpoints": true
     }
   ]
 }
