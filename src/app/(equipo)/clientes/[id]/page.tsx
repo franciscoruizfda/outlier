@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { AlertTriangle, ArrowLeft, ArrowRight, Clapperboard, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
-import { estadoDelCiclo, type NodoCiclo } from "@/engine/motor";
+import { cicloDesde, entregasDelCliente, type NodoCiclo } from "@/engine/motor";
 import { agregarMaterial, borrarCliente, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
+import { AreasCiclo } from "./areas-ciclo";
 import { LinkPortal } from "./link-portal";
 import { Borrador } from "@/app/borrador";
 
@@ -18,22 +19,19 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
   const { id } = await params;
   const { error, area: areaPedida } = await searchParams;
   const d = await db();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
+  const [[cliente], entregas, materiales] = await Promise.all([
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+    entregasDelCliente(id),
+    d.select().from(schema.materiales).where(eq(schema.materiales.clienteId, id)).orderBy(desc(schema.materiales.creadoEn)),
+  ]);
   if (!cliente) notFound();
-  const ciclo = await estadoDelCiclo(id);
-  const materiales = await d
-    .select()
-    .from(schema.materiales)
-    .where(eq(schema.materiales.clienteId, id))
-    .orderBy(desc(schema.materiales.creadoEn));
+  const ciclo = cicloDesde(cliente, entregas);
   const estratega = ciclo.find((n) => n.agente.id === "estratega");
   // La última ficha aprobada sigue vigente aunque el Estratega esté rehaciéndola.
-  const [ultimaFicha] = await d
-    .select({ salida: schema.entregas.salida })
-    .from(schema.entregas)
-    .where(and(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, "estratega"), eq(schema.entregas.estado, "aprobada")))
-    .orderBy(desc(schema.entregas.decididaEn))
-    .limit(1);
+  const ultimaFicha = entregas
+    .filter((e) => e.agenteId === "estratega" && e.estado === "aprobada")
+    .sort((a, b) => (b.decididaEn?.getTime() ?? 0) - (a.decididaEn?.getTime() ?? 0))[0];
   const fichaAprobada = ultimaFicha ? (ultimaFicha.salida as { ficha: unknown }).ficha : null;
   const fichaFoco = (fichaAprobada as { objetivo?: { foco?: string } } | null)?.objetivo?.foco;
   const focoDesfasado = !!fichaFoco && fichaFoco !== cliente.foco;
@@ -64,11 +62,10 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
     areas.find((a) => a.listos) ??
     areas.find((a) => a.hechos < a.nodos.length) ??
     areas[0];
-  const indiceArea = areas.indexOf(areaElegida);
 
   return (
     <div className="mx-auto max-w-screen-2xl">
-      {hayCorriendo && <Refrescar />}
+      {hayCorriendo && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
 
       <Titulo
@@ -197,17 +194,15 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
       )}
 
       <section id="ciclo" className="mb-12 scroll-mt-6">
-        <nav className="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5" aria-label="Áreas del ciclo">
-          {areas.map((a, i) => {
+        <AreasCiclo
+          inicial={areaElegida.id}
+          areas={areas.map((a, i) => {
             const E = AREA_ESTILO[a.id];
-            const activa = a.id === areaElegida.id;
-            return (
-              <Link
-                key={a.id}
-                href={`?area=${a.id}#ciclo`}
-                scroll={false}
-                aria-current={activa ? "step" : undefined}
-                className={`group relative rounded-2xl border p-4 transition ${
+            const anterior = areas[i - 1];
+            const siguiente = areas[i + 1];
+            const nav = (activa: boolean) => (
+              <span
+                className={`group relative block h-full rounded-2xl border p-4 transition ${
                   activa ? `${E.borde} ${E.fondo} ring-1 ring-inset ${E.borde}` : "border-borde bg-panel/60 hover:border-borde-fuerte hover:bg-panel"
                 }`}
               >
@@ -238,72 +233,68 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                     </span>
                   )}
                 </span>
-              </Link>
+              </span>
             );
-          })}
-        </nav>
-
-        {(() => {
-          const a = areaElegida;
-          const E = AREA_ESTILO[a.id];
-          const anterior = areas[indiceArea - 1];
-          const siguiente = areas[indiceArea + 1];
-          return (
-            <div className={`min-h-[70vh] rounded-3xl border ${E.borde} ${E.fondo} p-5 sm:p-8`}>
-              <header className="mb-8 flex flex-wrap items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <span className={`grid size-14 place-items-center rounded-2xl border ${E.borde} bg-fondo/60`}>
-                    <IconoArea area={a.id} className="size-7" />
-                  </span>
-                  <div>
-                    <h2 className={`text-2xl font-semibold tracking-tight sm:text-3xl ${E.texto}`}>{a.info.nombre}</h2>
-                    <p className="mt-1 text-base text-suave">{a.info.descripcion}</p>
-                  </div>
-                </div>
-                <div className="w-full max-w-xs">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-suave">Avance del área</span>
-                    <span className="font-semibold tabular-nums text-texto">
-                      {a.hechos} de {a.nodos.length}
+            const panel = (
+              <div className={`min-h-[70vh] rounded-3xl border ${E.borde} ${E.fondo} p-5 sm:p-8`}>
+                <header className="mb-8 flex flex-wrap items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <span className={`grid size-14 place-items-center rounded-2xl border ${E.borde} bg-fondo/60`}>
+                      <IconoArea area={a.id} className="size-7" />
                     </span>
+                    <div>
+                      <h2 className={`text-2xl font-semibold tracking-tight sm:text-3xl ${E.texto}`}>{a.info.nombre}</h2>
+                      <p className="mt-1 text-base text-suave">{a.info.descripcion}</p>
+                    </div>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-fondo/60">
-                    <div className={`h-full rounded-full ${E.barra}`} style={{ width: `${(a.hechos / a.nodos.length) * 100}%` }} />
+                  <div className="w-full max-w-xs">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-suave">Avance del área</span>
+                      <span className="font-semibold tabular-nums text-texto">
+                        {a.hechos} de {a.nodos.length}
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-fondo/60">
+                      <div className={`h-full rounded-full ${E.barra}`} style={{ width: `${(a.hechos / a.nodos.length) * 100}%` }} />
+                    </div>
                   </div>
+                </header>
+
+                <div className="grid items-start gap-6 lg:grid-cols-2">
+                  {a.nodos.map((n) => (
+                    <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
+                  ))}
                 </div>
-              </header>
 
-              <div className="grid items-start gap-6 lg:grid-cols-2">
-                {a.nodos.map((n) => (
-                  <NodoTarjeta key={n.agente.id} nodo={n} clienteId={id} />
-                ))}
+                <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-borde/60 pt-6">
+                  {anterior ? (
+                    <a
+                      href={`?area=${anterior.id}#ciclo`}
+                      data-area={anterior.id}
+                      data-subir="1"
+                      className="inline-flex items-center gap-2 rounded-xl border border-borde bg-panel/70 px-4 py-2.5 text-sm text-suave transition hover:border-borde-fuerte hover:text-texto"
+                    >
+                      <ArrowLeft className="size-4" /> {anterior.info.nombre}
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+                  {siguiente && (
+                    <a
+                      href={`?area=${siguiente.id}#ciclo`}
+                      data-area={siguiente.id}
+                      data-subir="1"
+                      className="inline-flex items-center gap-2 rounded-xl border border-borde bg-panel/70 px-4 py-2.5 text-sm text-suave transition hover:border-borde-fuerte hover:text-texto"
+                    >
+                      Siguiente: {siguiente.info.nombre} <ArrowRight className="size-4" />
+                    </a>
+                  )}
+                </footer>
               </div>
-
-              <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-borde/60 pt-6">
-                {anterior ? (
-                  <Link
-                    href={`?area=${anterior.id}#ciclo`}
-                    scroll={false}
-                    className="inline-flex items-center gap-2 rounded-xl border border-borde bg-panel/70 px-4 py-2.5 text-sm text-suave transition hover:border-borde-fuerte hover:text-texto"
-                  >
-                    <ArrowLeft className="size-4" /> {anterior.info.nombre}
-                  </Link>
-                ) : (
-                  <span />
-                )}
-                {siguiente && (
-                  <Link
-                    href={`?area=${siguiente.id}#ciclo`}
-                    scroll={false}
-                    className="inline-flex items-center gap-2 rounded-xl border border-borde bg-panel/70 px-4 py-2.5 text-sm text-suave transition hover:border-borde-fuerte hover:text-texto"
-                  >
-                    Siguiente: {siguiente.info.nombre} <ArrowRight className="size-4" />
-                  </Link>
-                )}
-              </footer>
-            </div>
-          );
-        })()}
+            );
+            return { id: a.id, navActiva: nav(true), navInactiva: nav(false), panel };
+          })}
+        />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">

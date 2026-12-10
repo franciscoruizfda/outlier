@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, getTableColumns } from "drizzle-orm";
 import { ArrowRight, CheckCircle2, Clock3, Hourglass, Plus, Users, type LucideIcon } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente } from "@/agents/registry";
@@ -24,12 +24,17 @@ function Kpi({ titulo, valor, icono: I, color }: { titulo: string; valor: number
 
 export default async function Inicio() {
   const d = await db();
-  const clientes = await d.select().from(schema.clientes).orderBy(desc(schema.clientes.creadoEn));
-  const entregas = await d
-    .select({ e: schema.entregas, c: schema.clientes })
-    .from(schema.entregas)
-    .innerJoin(schema.clientes, eq(schema.entregas.clienteId, schema.clientes.id))
-    .orderBy(desc(schema.entregas.creadaEn));
+  // En paralelo y sin la entrada de cada agente (pesada): con la base lejos, eso es lo que demora.
+  const { entrada: _entrada, ...columnas } = getTableColumns(schema.entregas);
+  void _entrada;
+  const [clientes, entregas] = await Promise.all([
+    d.select().from(schema.clientes).orderBy(desc(schema.clientes.creadoEn)),
+    d
+      .select({ e: columnas, c: schema.clientes })
+      .from(schema.entregas)
+      .innerJoin(schema.clientes, eq(schema.entregas.clienteId, schema.clientes.id))
+      .orderBy(desc(schema.entregas.creadaEn)),
+  ]);
 
   const pendientes = entregas.filter(({ e }) => e.estado === "pendiente");
   const enCola = entregas.filter(({ e }) => e.estado === "corriendo");

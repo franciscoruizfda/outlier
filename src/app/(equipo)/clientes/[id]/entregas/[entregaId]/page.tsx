@@ -21,9 +21,11 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
   const { id, entregaId } = await params;
   const { error } = await searchParams;
   const d = await db();
-  const [e] = await d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId));
-  if (!e || e.clienteId !== id) notFound();
-  const [cliente] = await d.select().from(schema.clientes).where(eq(schema.clientes.id, id));
+  const [[e], [cliente]] = await Promise.all([
+    d.select().from(schema.entregas).where(eq(schema.entregas.id, entregaId)),
+    d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
+  ]);
+  if (!e || e.clienteId !== id || !cliente) notFound();
   const a = agente(e.agenteId);
   const E = AREA_ESTILO[a.area];
   const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
@@ -34,7 +36,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
 
   return (
     <div className="mx-auto max-w-4xl">
-      {e.estado === "corriendo" && <Refrescar />}
+      {e.estado === "corriendo" && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
       <Link
         href={`/clientes/${id}`}
