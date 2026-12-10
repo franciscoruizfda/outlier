@@ -218,9 +218,9 @@ test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async (
 
 test("música: bandas, tempo, tonalidad y filtros", async () => {
   const { analizarCarpeta, filtrarTemas, choqueDe, ventanaDe } = await import("../src/musica.ts");
-  assert.equal(choqueDe(50), "alto");
-  assert.equal(choqueDe(30), "medio");
-  assert.equal(choqueDe(10), "bajo");
+  assert.equal(choqueDe(80), "alto");
+  assert.equal(choqueDe(60), "medio");
+  assert.equal(choqueDe(40), "bajo");
   assert.deepEqual(ventanaDe(30), { desde: 0, hasta: 30 });
   assert.deepEqual(ventanaDe(200), { desde: 70, hasta: 130 });
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "musica-"));
@@ -241,6 +241,13 @@ test("música: bandas, tempo, tonalidad y filtros", async () => {
   assert.equal(lam.choqueConVoz, "alto");
   assert.deepEqual(lam.tonalidad && [lam.tonalidad.tonica, lam.tonalidad.modo], ["La", "menor"]);
   assert.deepEqual(filtrarTemas(temas, { choqueMaximo: "medio" }).map((t) => t.nombre), ["bombo120.wav"]);
-  // La segunda pasada sale de la caché.
-  await fs.access(path.join(dir, ".analisis-musica.json"));
+  // La caché no ensucia la biblioteca.
+  await assert.rejects(fs.access(path.join(dir, ".analisis-musica.json")));
+  // Drop: 10 s suaves y después fuerte.
+  const { momentosDe } = await import("../src/musica.ts");
+  const f = 4000;
+  const senal = new Float32Array(20 * f).map((_, i) => (i < 10 * f ? 0.05 : 0.6) * Math.sin((2 * Math.PI * 220 * i) / f));
+  const m = momentosDe(senal, f);
+  assert.equal(m.length, 1);
+  assert.ok(Math.abs(m[0].segundo - 10) <= 1, `drop en ${m[0].segundo}`);
 });

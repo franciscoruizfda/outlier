@@ -4,6 +4,7 @@
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { config, correrOFallar } from "./config.ts";
 import { sondear } from "./analisis.ts";
@@ -21,7 +22,7 @@ export interface AnalisisTema {
   ventana: { desde: number; hasta: number };
   /** Reparto de la energía entre las tres bandas, en % (suma ~100). */
   energia: { graves: number; medios: number; agudos: number };
-  /** Cuánto compite con la voz: bajo, medio o alto (según el % de medios; ruido rosa da ~39 %). */
+  /** Cuánto compite con la voz: bajo, medio o alto (según el % de medios percibidos; ruido rosa da ~67 %). */
   choqueConVoz: "bajo" | "medio" | "alto";
   bpm: number | null;
   /** Qué tan marcado es el pulso (0 a 1): alto = rítmica, bajo = ambiental. */
@@ -29,6 +30,8 @@ export interface AnalisisTema {
   tipo: "rítmica" | "ambiental";
   tonalidad: { tonica: string; modo: "mayor" | "menor"; confianza: number } | null;
   sonoridadLufs: number | null;
+  /** Segundos donde la energía sube fuerte (drops, entradas): para hacerlos coincidir con un cambio del video. */
+  momentos: { segundo: number; subidaDb: number }[];
   /** En una carpeta: qué % de los temas tiene menos medios que este (0 = el que menos pisa la voz). */
   percentilMedios?: number;
 }
@@ -39,7 +42,8 @@ const PERFIL_MAYOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66
 const PERFIL_MENOR = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
 
 export function choqueDe(medios: number): AnalisisTema["choqueConVoz"] {
-  return medios >= 45 ? "alto" : medios >= 28 ? "medio" : "bajo";
+  // Con ponderación A: ruido rosa da ~67 % de medios.
+  return medios >= 75 ? "alto" : medios >= 55 ? "medio" : "bajo";
 }
 
 /** Ventana de análisis: hasta 60 s del medio del tema (salta intros y finales). */
@@ -128,10 +132,19 @@ export function espectro(senal: Float32Array, frecuencia: number, n = 4096) {
   return { potencia, croma, cuadros, resolucion: frecuencia / n };
 }
 
+/** Ponderación A (cómo percibe el oído cada frecuencia), como factor de potencia. */
+export function ponderacionA(f: number) {
+  const f2 = f * f;
+  const ra = (12194 ** 2 * f2 * f2) / ((f2 + 20.6 ** 2) * Math.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2));
+  return (ra * 1.2589) ** 2; // +2 dB normaliza a 1 en 1 kHz
+}
+
+/** Reparto percibido (ponderación A): sin ella los graves se llevan casi toda la energía de cualquier tema. */
 export function repartoDeBandas(potencia: Float64Array, resolucion: number) {
   const suma = (lo: number, hi: number) => {
     let t = 0;
-    for (let k = Math.ceil(lo / resolucion); k <= Math.floor(hi / resolucion) && k < potencia.length; k++) t += potencia[k];
+    for (let k = Math.ceil(lo / resolucion); k <= Math.floor(hi / resolucion) && k < potencia.length; k++)
+      t += potencia[k] * ponderacionA(k * resolucion);
     return t;
   };
   const g = suma(...BANDAS.graves);
@@ -166,13 +179,43 @@ export function tonalidadDe(croma: Float64Array): AnalisisTema["tonalidad"] {
   }
   puntajes.sort((a, b) => b.r - a.r);
   const [mejor, segunda] = puntajes;
-  return { tonica: mejor.tonica, modo: mejor.modo, confianza: Math.round(Math.max(0, mejor.r - segunda.r) * 100) / 100 };
+  void segunda;
+  // confianza = correlación con el perfil (0 a 1). Debajo de 0,6 la tonalidad no es clara (ruido, percusión, drones).
+  const confianza = Math.round(Math.max(0, mejor.r) * 100) / 100;
+  return { tonica: mejor.tonica, modo: mejor.modo, confianza };
 }
 
 /**
  * Tempo por autocorrelación de la envolvente de ataques (cuadros de 512 muestras).
  * Devuelve el BPM entre 60 y 180 y qué tan marcado es el pulso.
  */
+/**
+ * Momentos de subida: nivel por medio segundo, y donde el promedio de los 2 s siguientes supera al de los 2 s
+ * anteriores por 4 dB o más. Devuelve hasta 5, de mayor a menor subida, separados por al menos 4 s.
+ */
+export function momentosDe(senal: Float32Array, frecuencia: number, maximo = 5) {
+  const paso = Math.floor(frecuencia / 2);
+  const niveles: number[] = [];
+  for (let i = 0; i + paso <= senal.length; i += paso) {
+    let e = 0;
+    for (let j = 0; j < paso; j++) e += senal[i + j] ** 2;
+    niveles.push(10 * Math.log10(e / paso + 1e-10));
+  }
+  const prom = (a: number, b: number) => niveles.slice(a, b).reduce((x, y) => x + y, 0) / Math.max(1, b - a);
+  const candidatos: { segundo: number; subidaDb: number }[] = [];
+  for (let i = 4; i + 4 <= niveles.length; i++) {
+    const subida = prom(i, i + 4) - prom(i - 4, i);
+    if (subida >= 4) candidatos.push({ segundo: i / 2, subidaDb: Math.round(subida * 10) / 10 });
+  }
+  candidatos.sort((a, b) => b.subidaDb - a.subidaDb);
+  const elegidos: typeof candidatos = [];
+  for (const c of candidatos) {
+    if (elegidos.every((e) => Math.abs(e.segundo - c.segundo) >= 4)) elegidos.push(c);
+    if (elegidos.length === maximo) break;
+  }
+  return elegidos.sort((a, b) => a.segundo - b.segundo);
+}
+
 export function tempoDe(senal: Float32Array, frecuencia: number) {
   // Flujo espectral: suma de los aumentos de magnitud por banda entre cuadros. Un tono sostenido no suma nada.
   const n = 1024;
@@ -235,9 +278,10 @@ export async function analizarTema(archivo: string): Promise<AnalisisTema> {
   if (!s.tieneAudio) throw new Error(`${archivo} no tiene audio`);
   const ventana = ventanaDe(s.duracion);
   const largo = ventana.hasta - ventana.desde;
-  const [alta, baja, lufs] = await Promise.all([
+  const [alta, baja, completa, lufs] = await Promise.all([
     pcm(archivo, ventana.desde, largo, 32000),
     pcm(archivo, ventana.desde, largo, 11025),
+    pcm(archivo, 0, Math.min(s.duracion, 600), 4000),
     sonoridad(archivo, ventana.desde, largo),
   ]);
   const esp = espectro(alta, 32000, 8192);
@@ -258,10 +302,11 @@ export async function analizarTema(archivo: string): Promise<AnalisisTema> {
     ...(pulso < 0.2 ? { bpm: null } : {}),
     tonalidad: tonalidadDe(tono.croma),
     sonoridadLufs: lufs,
+    momentos: momentosDe(completa, 4000),
   };
 }
 
-const EXTENSIONES = new Set([".mp3", ".wav", ".aif", ".aiff", ".m4a", ".flac", ".ogg", ".aac"]);
+const EXTENSIONES = new Set([".mp3", ".wav", ".aif", ".aiff", ".m4a", ".flac", ".ogg", ".aac", ".opus", ".wma", ".mp4", ".mov", ".m4v", ".mpeg", ".mpg", ".webm", ".mkv"]);
 
 export async function listarAudios(carpeta: string, recursivo = true): Promise<string[]> {
   const out: string[] = [];
@@ -279,7 +324,10 @@ export async function analizarCarpeta(
   carpeta: string,
   opciones: { recursivo?: boolean; limite?: number; alAvanzar?: (hechos: number, total: number) => void } = {},
 ) {
-  const rutaCache = path.join(carpeta, ".analisis-musica.json");
+  // La caché va en la carpeta de trabajos, no en la biblioteca de Ger.
+  const id = createHash("sha1").update(path.resolve(carpeta)).digest("hex").slice(0, 12);
+  const rutaCache = path.join(config.trabajosDir, "_cache-musica", `${id}.json`);
+  await fs.mkdir(path.dirname(rutaCache), { recursive: true });
   let cache: Record<string, { mtime: number; analisis: AnalisisTema }> = {};
   try {
     cache = JSON.parse(await fs.readFile(rutaCache, "utf8"));
@@ -328,7 +376,7 @@ const ORDEN_CHOQUE = { bajo: 0, medio: 1, alto: 2 };
 export function filtrarTemas(temas: AnalisisTema[], f: FiltroMusica) {
   return temas
     .filter((t) => !f.tipo || t.tipo === f.tipo)
-    .filter((t) => !f.modo || t.tonalidad?.modo === f.modo)
+    .filter((t) => !f.modo || (t.tonalidad?.modo === f.modo && t.tonalidad.confianza >= 0.6))
     .filter((t) => f.bpmMin === undefined || (t.bpm !== null && t.bpm >= f.bpmMin))
     .filter((t) => f.bpmMax === undefined || (t.bpm !== null && t.bpm <= f.bpmMax))
     .filter((t) => !f.choqueMaximo || ORDEN_CHOQUE[t.choqueConVoz] <= ORDEN_CHOQUE[f.choqueMaximo])

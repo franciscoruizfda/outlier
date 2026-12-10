@@ -29,8 +29,11 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
      Para tensión: ambiental cargada de graves.
    - **Medilo, no adivines:** `analizar_musica` con `carpeta` en la biblioteca de música (o en la carpeta del
      clima) y los filtros del tramo (`tipo`, `modo`, `bpmMin`/`bpmMax`, `choqueMaximo: "medio"` si hay voz encima).
-     Devuelve los temas de menos a más choque con la voz. De esa lista elegí 2 o 3 por estética y escuchá el
-     tramo; si te gusta uno con choque alto, anotá en `notas` el EQ de medios para Premiere.
+     Devuelve los temas de menos a más choque con la voz (`percentilMedios` compara dentro de la biblioteca).
+     De esa lista elegí 2 o 3 por estética y escuchá el tramo; si te gusta uno con choque alto, anotá en `notas`
+     el EQ de medios para Premiere. La tonalidad sirve solo con `confianza` de 0,6 o más.
+   - **Drops:** `momentos` dice en qué segundo del tema sube fuerte la energía. Recortá la música para que ese
+     segundo caiga justo donde arranca la solución en el video.
    - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
