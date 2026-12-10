@@ -284,3 +284,63 @@ export function Valor({ valor, nivel = 0, ocultar }: { valor: unknown; nivel?: n
     </dl>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Texto con formato simple (respuestas del chat de un agente)          */
+/* ------------------------------------------------------------------ */
+
+function enLinea(t: string): ReactNode[] {
+  return t.split(/(\*\*[^*]+\*\*)/g).map((parte, i) =>
+    parte.startsWith("**") && parte.endsWith("**") ? (
+      <strong key={i} className="font-semibold text-texto">
+        {parte.slice(2, -2)}
+      </strong>
+    ) : (
+      parte
+    ),
+  );
+}
+
+/** Párrafos, títulos con #, listas con "-" o "1." y **negritas**. Sin HTML crudo. */
+export function TextoFormateado({ texto }: { texto: string }) {
+  const bloques: ReactNode[] = [];
+  let lista: { ordenada: boolean; items: string[] } | null = null;
+  const cerrarLista = () => {
+    if (!lista) return;
+    const L = lista.ordenada ? "ol" : "ul";
+    bloques.push(
+      <L key={bloques.length} className={`space-y-1.5 pl-5 ${lista.ordenada ? "list-decimal" : "list-disc"} marker:text-tenue`}>
+        {lista.items.map((it, i) => (
+          <li key={i}>{enLinea(it)}</li>
+        ))}
+      </L>,
+    );
+    lista = null;
+  };
+  for (const linea of texto.split("\n")) {
+    const l = linea.trim();
+    const viñeta = /^[-*•]\s+(.*)/.exec(l);
+    const numero = /^\d+[.)]\s+(.*)/.exec(l);
+    if (viñeta || numero) {
+      const ordenada = Boolean(numero);
+      if (lista && lista.ordenada !== ordenada) cerrarLista();
+      lista ??= { ordenada, items: [] };
+      lista.items.push((viñeta ?? numero)![1]);
+      continue;
+    }
+    cerrarLista();
+    if (!l) continue;
+    const titulo = /^#{1,4}\s+(.*)/.exec(l);
+    bloques.push(
+      titulo ? (
+        <h4 key={bloques.length} className="pt-1 text-base font-semibold text-texto">
+          {enLinea(titulo[1])}
+        </h4>
+      ) : (
+        <p key={bloques.length}>{enLinea(l)}</p>
+      ),
+    );
+  }
+  cerrarLista();
+  return <div className="space-y-3 leading-relaxed">{bloques}</div>;
+}
