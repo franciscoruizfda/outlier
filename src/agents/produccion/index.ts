@@ -241,7 +241,13 @@ Método:
 4. Escribí para el oído y con la voz del cliente (tono de la ficha, lenguaje de la audiencia). Frases cortas, sin relleno.
 5. Bloque por bloque: texto exacto, qué se ve en pantalla (para Edición) y qué función de retención cumple.
 6. CTA alineado al foco: comunidad (suscribirse, comentar, ver el siguiente) o ventas (recurso gratis, link, DM, siguiendo el embudo de Captación si existe). Ubicalo donde menos retención cuesta.
-7. Si hay datos de retención del cliente, usalos: evitá las estructuras donde su audiencia abandona (nivel 1).`,
+7. Si hay datos de retención del cliente, usalos: evitá las estructuras donde su audiencia abandona (nivel 1).
+8. Método de Víctor Heras (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente):
+   - Filtrá la idea antes de escribir: que salga de un problema o pregunta común del nicho, que la entienda un chico de 5 años y le interese a 50 de cada 100, y que no la pueda haber hecho cualquiera del rubro.
+   - Abrí sin presentarte, contrastando una creencia común con una prueba.
+   - Contá el cuerpo como historia, con loops de curiosidad que se cierran más adelante, y superá lo que prometió el título.
+   - En foco ventas, armá el embudo dentro del video: la primera parte es abierta y la segunda filtra al cliente ideal con concepto, autoridad, un caso real y el CTA de Captación.
+   - Usá la voz del cliente: si hay transcripciones suyas, escribí con sus palabras.`,
   salida: SalidaGuionHorizontal,
 };
 
@@ -291,7 +297,19 @@ Método:
 3. Cada bloque dura pocos segundos y empuja al siguiente. Cortá todo lo que no suma.
 4. Final: CTA según el foco y el embudo, o un bucle que invite a volver a verlo.
 5. Si usás una tendencia, indicá cuál y adaptala a la voz de la marca.
-6. Duración máxima 60 segundos; lo ideal es la más corta que entrega la promesa.`,
+6. Duración máxima 60 segundos; lo ideal es la más corta que entrega la promesa.
+
+Método de Víctor Heras (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente):
+7. La idea pesa más que el formato. Antes de escribir, pasala por tres filtros. Primero, que salga de un problema o una pregunta común del nicho, de la gente que compra y no de colegas. Segundo, el filtro 5/50: lo entiende un chico de 5 años y le interesa a 50 de cada 100 personas del público. Tercero, que no la pueda haber grabado cualquiera del rubro: si podría, buscá el ángulo propio en un caso, una experiencia o algo raro del cliente. En foco ventas, regalá el por qué y dejá el cómo para el servicio.
+8. Guion en 5 pasos:
+   - Packaging: el primer frame ya es gancho visual.
+   - Esquema: 0 es el gancho (dicho, visto y oído), 1 a 4 es el argumento (qué, por qué, cómo) y el cierre es moraleja más CTA.
+   - Intro: sin presentarse. Contrastá una creencia común con una prueba.
+   - Cuerpo: entre el 60 y el 70 % contado como historia.
+   - Outro: moraleja y un CTA nativo de la plataforma.
+9. Superá la expectativa que abrió el gancho y abrí loops de curiosidad que se cierran más adelante. La métrica que manda es el porcentaje visto.
+10. Embudo dentro del video, en foco ventas: la primera mitad es abierta y casi masiva; la segunda filtra al cliente ideal con el concepto, la autoridad del cliente, un caso y la palabra clave del embudo de Captación.
+11. Voz y prueba: si hay transcripciones del cliente en el material, escribí con sus palabras y sus muletillas. Usá un caso real por video, nunca inventado. Indicá formato de grabación (teleprompter, selfie, falso podcast, reacción, personajes, POV, pantalla verde, calle) y congruencia visual (mismo fondo y ropa, vestuario del rubro). Escribí en frases cortas que se puedan grabar de a una.`,
   salida: SalidaGuionVertical,
 };
 

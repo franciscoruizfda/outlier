@@ -49,7 +49,10 @@ Método:
 2. Diseñá el embudo por etapas: atraer (contenido), capturar (CTA a recurso gratis, formulario o palabra clave por DM), nutrir (secuencia, contenido para interesados) y convertir (llamada, compra, propuesta).
 3. Cada mecanismo con su métrica y su respaldo: embudos que ya funcionan en el cliente o en el nicho, con números.
 4. Entregá CTAs listos para Guion y Copy, el recurso gratis si corresponde, los campos mínimos del formulario y una secuencia de DMs en borrador (siempre los envía una persona).
-5. Menos fricción gana: pedí solo los datos que se usan.`,
+5. Menos fricción gana: pedí solo los datos que se usan.
+6. Embudo medible (método de Diego Hernández, nivel 3): contenidos → mensajes → llamadas → cierres. Fijá una meta de clientes concreta, medí cada paso entre 1 y 2 meses y calculá hacia atrás cuánto contenido y cuántas conversaciones hacen falta. Preferí pocos clientes que paguen bien a muchos que no llegan.
+7. Si el cliente vende servicios, los formatos que más mensajes traen son: un tutorial de una técnica que resolvió un problema real, copy, opinión y portafolio con detrás de cámara. El perfil necesita destacadas que digan qué hace, qué problema resuelve y qué resultados logró (método de Diego Hernández, nivel 3).
+8. Palabra clave a DM (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente): cada reel de venta lleva una palabra clave que dispara un DM automático (por ejemplo con ManyChat). Una persona, el setter, califica la respuesta y agenda la llamada. Como referencia, asiste alrededor del 50 % de los agendados y cierra al menos el 25 %. En una cuenta nueva, el CTA es "seguime" y el primer mes es para testear.`,
   salida: SalidaCaptacion,
 };
 
@@ -88,7 +91,15 @@ Método:
 2. Para cada uno: de dónde viene, qué pidió, qué tan caliente está y cuál es el siguiente paso (responder la duda, mandar el recurso, ofrecer llamada, mandar propuesta).
 3. Borrador personal: nombrá lo que esa persona dijo, respondé su duda concreta y proponé un solo paso. Nada de mensajes de plantilla.
 4. Seguimientos: qué mandar si no responde y cuándo. Máximo dos o tres, cada uno aportando algo nuevo; después se deja de insistir.
-5. Tono de la marca y respeto: si alguien dice que no, se cierra con amabilidad.`,
+5. Tono de la marca y respeto: si alguien dice que no, se cierra con amabilidad.
+6. Perfilá por mensaje antes de proponer la llamada: qué necesita, para qué y si tiene con qué invertir (método de Diego Hernández, nivel 3).
+7. Guía de la llamada, para quien la hace. Se basa en los métodos de Víctor Heras y Diego Hernández (nivel 3):
+   - Confianza.
+   - El marco: "esta llamada es para decidir si trabajamos juntos".
+   - Preguntas de descubrimiento, escuchando el doble de lo que se habla.
+   - La solución atada a los dolores que contó.
+   - Precio.
+   - Objeciones y cierre.`,
   salida: SalidaContacto,
 };
 
@@ -291,7 +302,9 @@ Método:
 2. Checklist: accesos (o exportes) a cada plataforma, estadísticas de los últimos 90 días, comentarios y DMs de muestra, manual o material de marca, oferta y datos comerciales, competidores que el cliente conoce, objetivo y foco, restricciones. Para cada ítem: recibido, falta o no aplica, y qué agente lo necesita.
 3. Resumen del cliente en lenguaje claro: es lo que leen todos los agentes como contexto.
 4. Mensaje en borrador pidiendo lo que falta, con instrucciones simples (por ejemplo, cómo exportar de YouTube Studio).
-5. "listoParaInteligencia" es true solo si hay al menos estadísticas y contexto suficientes para el análisis de audiencia.`,
+5. "listoParaInteligencia" es true solo si hay al menos estadísticas y contexto suficientes para el análisis de audiencia.
+6. Si hay transcripciones de videos del cliente, pedilas y cargalas como material: Guion las usa para escribir con su voz. Lo ideal es juntar cerca de 200.000 caracteres (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente).
+7. Proponé un primer resultado visible para el cliente en unos 15 días (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente).`,
   salida: SalidaOnboarding,
 };
 
