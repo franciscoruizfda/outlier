@@ -22,6 +22,8 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
    **Regla de Ger: depende de la narrativa.** Si la pieza cuenta una historia (storytelling, narrativa a
    desarrollar), usá **metáforas** que enriquezcan la historia. Si no hay narrativa (venta directa, pieza
    correcta), usá algo que tenga que ver con la idea sin ser literal, o una prueba o un dato.
+   Antes de cada toma preguntate: ¿se alinea con lo que quiero transmitir acá? Si no tiene un porqué, no va
+   (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
    Tres tipos de apoyo: **metáfora** ("sentía que no avanzaba" → alguien en una cinta que no se mueve),
    **informativo** (gráfico o número cuando el dato cuesta seguirlo de oído) y **prueba** ("trabajé con X" → la
    foto; "gané X" → la captura).

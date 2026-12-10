@@ -28,7 +28,11 @@ Una pista principal sin aire muerto, con el ritmo del modo.
    episodio completo). Reordená para que lo más persuasivo vaya primero, aunque en el original esté al final, y
    revisá que se entienda sin haber visto el resto. Fuente: guía "Clips virales para podcasts" (Universidad de
    Edición), que se apoya en los niveles de conciencia de Eugene Schwartz.
-6. Revisá que la duración total quede cerca de `duracionObjetivo`.
+6. **Ritmo de corte:** con voz, el tempo son las palabras o las frases: cortá por palabra o por frase, no al azar.
+   En los tramos con música (montajes, intros sin voz), cortá en múltiplos del beat (1, 2, 4 u 8 cortes por beat,
+   o 1 cada 2 o cada 4) y acelerá a medida que sube la curva dramática. Si hay voz y música, combiná los dos
+   (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
+7. Revisá que la duración total quede cerca de `duracionObjetivo`.
 
 ## En el plan
 `segmentos[]` (id, fuente, entrada, salida, nota), `estructura[]`, `duracionObjetivo`.

@@ -20,6 +20,9 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    en crescendo suena a inspiración; casi en silencio, a verdad dura; con música melancólica, a despedida. Decidí
    primero qué tiene que sentir el público en cada tramo y elegí el sonido para eso; la imagen se acomoda después
    (fuente: Diego Hernández, "3 reglas del cine").
+   **Estructura sonora antes de los SFX:** planificá dónde empieza y dónde para la música, dónde cambia de tema,
+   dónde va una EQ distinta (el efecto "bajo el agua") y dónde va un silencio que después explota. Recién después
+   sumá los SFX (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
 1. **La música va antes que el B-roll y los textos:** se elige sobre el corte, escuchando sin mirar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
    Descartá por tipo (rítmica o ambiental), después estética y mood, según el concepto de la marca. Para explicar,
    60 a 80 BPM. Las carpetas de `recursos/musica` están por clima.
@@ -45,7 +48,9 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    -20 dB; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`
    que en Premiere la música lleve EQ bajando los medios para que no pise la voz.
 4. Cortes de música en el beat cuando cambia el tramo.
-5. SFX solo con función: riser anticipa, hit enfatiza, whoosh da movimiento, ambiente da verosimilitud. Uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
+5. SFX solo con función: riser anticipa, impacto da tensión, whoosh da movimiento o paso del tiempo, bass drop
+   pausa o baja el ritmo, el sonido de lo que se ve da inmersión. El diseño sonoro también da ritmo: pone acentos
+   donde la música no los tiene. Uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
    importantes, en capas: grave + medio + agudo.
 6. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
 

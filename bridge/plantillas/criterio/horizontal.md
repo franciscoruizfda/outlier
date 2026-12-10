@@ -13,6 +13,10 @@ desarrollada, ritmo progresivo, storytelling, B-roll, secuencias, motion graphic
   textos y pantallas → diseño sonoro → entrega.
 - No competir con el mensaje: menos es más, cada elemento necesita un porqué.
 - Tensión narrativa: anticipar, dejar crecer y recién después revelar.
+- Ritmo de corte: con música, en múltiplos del beat (1, 2, 4 u 8 por beat, o 1 cada 2 o 4) y acelerando con la
+  curva dramática; con voz, por palabra o por frase. Con las dos, se combinan.
+- Edición consciente: cada plano, corte, pausa y sonido tiene un porqué. Antes de cada toma: ¿se alinea con lo que
+  quiero transmitir acá?
 ## Imagen
 - B-roll: nunca stock literal de lo que se dice. Con narrativa o storytelling para desarrollar, metáfora que
   enriquezca la historia ("te venden humo" → un payaso vendiendo una fórmula mágica). Sin narrativa, algo que tenga
