@@ -1,19 +1,19 @@
 # Proceso de edición de Ger
 
 Guía base y roadmap del agente de edición. Es el orden en que edita Ger y manda sobre cualquier otra fuente
-(Ger > Diego Hernández > base de las skills). Fuente: Ger, 10/12/2026.
+(Ger > Diego Hernández > base de las skills). Fuente: Ger, 10/12/2026, y sus tutoriales en `formacion/ger` de la memoria.
 
 ## El orden
 
 | # | Etapa | Qué hace Ger | Skill del agente |
 | --- | --- | --- | --- |
-| 1 | Revisar el material | Mira los crudos y define a dónde apunta el video y qué quiere transmitir el cliente | 02 material, 03 mapa de escenas |
-| 2 | Ordenar en carpetas | Carpeta raíz del proyecto con subcarpetas (footage, SFX, gráficos, proyectos, render, etc.) | 02 material |
-| 3 | Ordenar en Premiere | Bins espejo: crudos o footage, música, sonido, etc. Cada recurso nuevo va a su bin | 02 material, XML de Premiere |
-| 4 | Recortar | Crudo principal a la línea de tiempo; recorte lo más limpio posible, con ritmo de la música o de lo que narra el cliente | 04 recortes |
-| 5 | Mejorar la voz | Presets propios de mastering, quitar reverberación y EQ paramétrica; sirven para casi cualquier micrófono | 05 audio |
+| 1 | Revisar el material | Mira los crudos y decide cómo está el audio, si el color necesita corrección (si no, no se toca) y si es storytelling o no, con qué objetivo. Recién después edita | 02 material, 03 mapa de escenas |
+| 2 | Ordenar en carpetas | Plantilla "00_NOMBRE DE TU PROYECTO" con el nombre del cliente: 01. MEDIA (01. FOOTAGE, 02. AUDIO con 01. AUDIO DIRECTO y 02. SFX, 03. MÚSICA, 04. GRÁFICOS), 02. PROYECTOS (AFTER EFFECTS, PREMIERE PRO), 03. RENDERS (HORIZONTAL, VERTICAL). Una subcarpeta R1, R2… por video en cada una; todo recurso usado se copia a la suya | 02 material (`preparar_proyecto`, `copiar_a_proyecto`) |
+| 3 | Ordenar en Premiere y encuadrar | Secuencia 1080 × 1920, 23,976 fps, 48 kHz, píxeles cuadrados, ProRes 422 LT, espacio "VERTICAL COMODO". Bins naranja: AUDIO, BROLL, FOOTAGE, ICONS, MUSICA, SFX, TRANSICIONES. Crudos a FOOTAGE y a la línea de tiempo uno por uno y en orden (todos juntos, Premiere invierte el orden). Encuadre antes de recortar: 4K a escala 50, copiar Movimiento a todos, alinear por el cuerpo | 02 material, 06 encuadre, XML de Premiere |
+| 4 | Recortar | Recorte lo más limpio posible, con ritmo de la música o de lo que narra el cliente. Un fotograma antes de que empiece la voz y un poco después de que termine, nunca al ras. Casi siempre sin respiraciones. D para avanzar, X para borrar | 04 recortes |
+| 5 | Mejorar la voz | Preset "Mejora Audio": EQ paramétrico (preset Limitador, banda L 120 Hz +9 dB, HP 55 Hz a 24 dB/oct), Cancelar reverberación (ligera) y Mastering (sin picos ni estante superior, Tubo de 80 a 20). Ganancia con G (+2 a +4 dB) hasta picos de −6 a −3 dB y copiar a todos los clips. Reducción de ruido solo si hace falta; Adobe Podcast solo si el cliente acepta | 05 audio |
 | 6 | Corregir color (solo si hace falta) | Si viene en log, LUT específico de log (hay unos 4 en recursos) y ajuste a criterio: nunca dejar el LUT solo porque satura | 07 color |
-| 7 | Narrativa sonora (si el video tiene muchos cambios de tono o ritmo) | Antes de elegir música: marcar por tramo qué tiene que sentir el público y dónde cambia el tono o el ritmo, para que la música y el sonido acompañen esa curva (como lo explica Diego Hernández, ficha de Diego, sección 3 "Narrativa sonora y curvas emocionales") | 11 música, paso 0 |
+| 7 | Narrativa sonora (si el video tiene muchos cambios de tono o ritmo) | Antes de elegir música: un color de etiqueta por tramo según el tono (por ejemplo, marrón problema y melancólico, verde solución y enérgico) y una canción por mood según BPM y frecuencias. El cambio va en el riser de la canción, marcado con M, a −3 dB y con fundido. Hasta 7 cambios de mood en un reel (base teórica: ficha de Diego, sección 3) | 11 música, paso 0 |
 | 8 | Música | Después de corregir color y antes de subtitular. En venta o video poco narrativo, un tema general de fondo; en storytelling o desarrollo narrativo, la música que construye la narrativa | 11 música |
 | 9 | Subtitular | Corregir la transcripción (ortografía, sin comas ni puntos) y preparar los patrones de texto | 08 subtítulos |
 | 10 | Montaje | B-roll, pantallas y todo el armado visual | 09 textos y motion, 10 B-roll |
@@ -42,8 +42,9 @@ Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), bas
 
 ## Pendiente de Ger
 
-- [ ] Estructura exacta de carpetas del proyecto (Ger la pasa).
-- [ ] Presets de voz: nombres y orden de la cadena (mastering, de-reverb, EQ paramétrica).
-- [ ] Cuáles son los LUTs de log en recursos y cómo los ajusta.
+- [x] Estructura exacta de carpetas del proyecto (tutorial de Ger).
+- [x] Presets de voz: preset "Mejora Audio" con sus valores (tutorial de Ger).
+- [ ] Subir a recursos el zip de la plantilla "00_NOMBRE DE TU PROYECTO" y el archivo del preset "Mejora Audio".
+- [ ] LUTs de log: son los 4 de `recursos/luts/LUT LOG`; falta cómo los ajusta.
 - [ ] Ejemplos de cada patrón de texto (2, 3 y 4) y sus MOGRTs.
 - [ ] Efectos de pantallas y subtítulos (glow, ruido) y cómo anima los textos.

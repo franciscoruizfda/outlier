@@ -23,6 +23,12 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    **Estructura sonora antes de los SFX:** planificá dónde empieza y dónde para la música, dónde cambia de tema,
    dónde va una EQ distinta (el efecto "bajo el agua") y dónde va un silencio que después explota. Recién después
    sumá los SFX (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
+   **Cómo la arma Ger en Premiere:** un color de etiqueta por tramo según lo que pasa y el tono (por ejemplo,
+   marrón para el problema y tono melancólico, verde para la solución y tono enérgico) y **una canción por mood**,
+   elegida por BPM y frecuencias. El cambio de tema va **en el riser de la canción**, marcado con M, a −3 dB y con
+   fundido. Puede haber hasta 7 cambios de mood en un reel. En el plan: `estructura[]` con un tramo por mood,
+   `musica[]` con un tema por tramo y el cambio en el riser, y los colores en `notas` (fuente: tutorial de Ger
+   "Narrativa sonora", ejemplo del reel de Pablo).
 1. **La música va antes que el B-roll y los textos:** se elige sobre el corte, escuchando sin mirar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
    Descartá por tipo (rítmica o ambiental), después estética y mood, según el concepto de la marca. Para explicar,
    60 a 80 BPM. Las carpetas de `recursos/musica` están por clima.

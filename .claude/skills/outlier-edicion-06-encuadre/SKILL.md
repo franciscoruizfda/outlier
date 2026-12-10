@@ -16,6 +16,9 @@ description: Paso 6 de la edición: centrar a la persona. Reencuadre 9:16 siguie
 La persona bien ubicada en el 9:16 en todo momento, sin cortes que salten.
 
 ## Cómo
+0. **Como Ger: el encuadre va antes de recortar.** Crudo 4K a escala 50 (el XML ya lo trae), se ajusta el primero
+   y se copia Movimiento a todos los clips. **Alineá por el cuerpo, no por la cara**, y no persigas el centrado
+   perfecto en cada clip (fuente: tutorial de Ger "Premiere: secuencia, bins y encuadre").
 1. Por cada segmento, `ver_fotogramas` al inicio, medio y final: ubicá el centro de la cara.
 2. `reencuadre.centroX` = posición horizontal de la cara (0 a 1); `centroY` para que los ojos queden en el tercio
    superior (suele ser 0,4 a 0,45).

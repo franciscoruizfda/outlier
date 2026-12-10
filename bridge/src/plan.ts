@@ -120,7 +120,8 @@ export const PlanEdicion = z.object({
   destino: z.enum(["organico", "anuncio"]).default("organico"),
   resolucion: z
     .object({ ancho: z.number().int(), alto: z.number().int(), fps: z.number().positive() })
-    .default({ ancho: 1080, alto: 1920, fps: 30 }),
+    /** Secuencia de Ger: 1080 × 1920 a 23,976 fps (48 kHz, píxeles cuadrados). */
+    .default({ ancho: 1080, alto: 1920, fps: 23.976 }),
   duracionObjetivo: z.number().positive(),
   gancho: z.object({
     descripcion: z.string(),
@@ -147,14 +148,14 @@ export const PlanEdicion = z.object({
   /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
   audio: z
     .object({
-      /** Filtro de graves (rumble, golpes de micrófono). */
-      pasaAltosHz: z.number().min(0).max(300).default(80),
+      /** Filtro de graves (rumble, golpes de micrófono). Ger usa 55 Hz en su preset "Mejora Audio". */
+      pasaAltosHz: z.number().min(0).max(300).default(55),
       /** Reducción de ruido de fondo, 0 = apagada. */
       reduccionRuidoDb: z.number().min(0).max(40).default(12),
       /** Suaviza picos de la voz. */
       compresor: z.boolean().default(true),
     })
-    .default({ pasaAltosHz: 80, reduccionRuidoDb: 12, compresor: true }),
+    .default({ pasaAltosHz: 55, reduccionRuidoDb: 12, compresor: true }),
   /** Corrección de color: LUT .cube del inventario aplicada a la pista principal y al B-roll. */
   color: z
     .object({

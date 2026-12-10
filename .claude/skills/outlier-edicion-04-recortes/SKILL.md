@@ -16,10 +16,11 @@ description: Paso 4 de la edición: recortes. Sacar silencios, muletillas, respi
 Una pista principal sin aire muerto, con el ritmo del modo.
 
 ## Cómo
-1. Con los tiempos por palabra, cada segmento empieza ~0,05 s antes de la primera palabra y termina ~0,1 s después
-   de la última. Nunca cortes en medio de una palabra.
-2. Sacá silencios de más de 0,3 s, muletillas y respiraciones audibles, salvo que una pausa sea buscada (en
-   storytelling, anotala).
+1. **Margen de Ger:** cada segmento empieza **un fotograma antes** de que arranque la voz (≈0,042 s a 23,976 fps)
+   y termina un poco después de que termina, **nunca al ras**. Nunca cortes en medio de una palabra (fuente:
+   tutorial de Ger "Recorte de silencios").
+2. Sacá silencios de más de 0,3 s y muletillas. **Las respiraciones casi siempre se quitan**, salvo que una pausa
+   sea buscada (en storytelling, anotala). En Premiere Ger lo hace con D (avanzar) y X (borrar).
 3. Tomas repetidas: usá la elegida en el paso 2.
 4. Orden: el del mapa de escenas (el gancho puede venir de más adelante del bruto).
 5. **Clips sacados de un video largo (podcast, entrevista, vivo):** no publiques el fragmento tal cual, armalo.

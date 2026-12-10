@@ -77,7 +77,8 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
 | 13 | `outlier-edicion-13-entrega-y-correcciones` | Mostrar a Ger, entregar, lecciones | Sí |
 
 - **Orden de trabajo (el de Ger, manda sobre el de Diego; detalle en [proceso-de-ger.md](proceso-de-ger.md)):**
-  revisar material y ordenar carpetas y bins (2, 3) → recortes (4) → voz (5) → encuadre (6) → color solo si hace
+  revisar material (audio, color, storytelling u objetivo) y ordenar carpetas y bins (2; `preparar_proyecto`) →
+  encuadre por el cuerpo (6) → recortes (4) → voz con el preset "Mejora Audio" (5) → color solo si hace
   falta (7) → **narrativa sonora** si el video tiene muchos cambios de tono o ritmo (11, paso 0) → **música (11, solo
   la música)** → subtítulos y patrones de texto (8) → montaje: B-roll y pantallas
   (9, 10) → efectos → animación de textos (8, 9) → diseño sonoro con la música pausada (11, SFX y ambientes).

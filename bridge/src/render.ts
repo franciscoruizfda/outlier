@@ -13,6 +13,12 @@ interface Encuadre {
   zoom?: number;
 }
 
+/** fps para FFmpeg: 23,976 y 29,97 van como fracción exacta (24000/1001, 30000/1001). */
+export function fpsFfmpeg(fps: number): string {
+  const redondo = Math.round(fps);
+  return Math.abs(fps - redondo) > 0.01 ? `${redondo * 1000}/1001` : String(redondo);
+}
+
 /** Filtro que recorta el plano al formato de salida según el reencuadre y lo escala. */
 export function filtroEncuadre(s: Pick<Sondeo, "ancho" | "alto">, ancho: number, alto: number, fps: number, r: Encuadre = {}): string {
   const aspecto = ancho / alto;
@@ -25,7 +31,7 @@ export function filtroEncuadre(s: Pick<Sondeo, "ancho" | "alto">, ancho: number,
   ch = Math.max(2, Math.floor(ch / 2) * 2);
   const x = Math.round(Math.min(Math.max((r.centroX ?? 0.5) * s.ancho - cw / 2, 0), s.ancho - cw));
   const y = Math.round(Math.min(Math.max((r.centroY ?? 0.5) * s.alto - ch / 2, 0), s.alto - ch));
-  return `crop=${cw}:${ch}:${x}:${y},scale=${ancho}:${alto},setsar=1,fps=${fps},format=yuv420p`;
+  return `crop=${cw}:${ch}:${x}:${y},scale=${ancho}:${alto},setsar=1,fps=${fpsFfmpeg(fps)},format=yuv420p`;
 }
 
 const r3 = (n: number) => Number(n.toFixed(3));

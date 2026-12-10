@@ -14,7 +14,7 @@ Tiempos:
   "formato": "vertical",
   "modo": "venta",
   "destino": "organico",
-  "resolucion": { "ancho": 1080, "alto": 1920, "fps": 30 },
+  "resolucion": { "ancho": 1080, "alto": 1920, "fps": 23.976 },
   "duracionObjetivo": 30,
   "gancho": {
     "descripcion": "Abre con la objeción más común del público",
@@ -44,7 +44,7 @@ Tiempos:
       "desde": 0, "hasta": 30, "volumenDb": -22 }
   ],
   "sfx": [ { "descripcion": "whoosh corto en el cambio a prueba", "enLinea": 2.5 } ],
-  "audio": { "pasaAltosHz": 80, "reduccionRuidoDb": 12, "compresor": true },
+  "audio": { "pasaAltosHz": 55, "reduccionRuidoDb": 12, "compresor": true },
   "color": { "lut": "D:/Outlier/Memoria de edicion/recursos/LUTs/calido.cube", "brillo": 0.02, "contraste": 1.05, "saturacion": 1.1 },
   "motion": [
     { "id": "m1", "descripcion": "contador 0 a 50% que entra con la palabra", "composicion": "D:/Outlier/Trabajos/acme-reel-01/motion/contador",

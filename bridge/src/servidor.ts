@@ -20,6 +20,7 @@ import { argumentosBorrador } from "./render.ts";
 import { generarXmlPremiere } from "./premiere-xml.ts";
 import * as memoria from "./memoria.ts";
 import { guiaPng, ZONAS_9x16 } from "./zonas.ts";
+import { prepararProyecto, copiarAProyecto, CARPETAS_DE_GER, BINS_DE_GER } from "./proyecto.ts";
 import { analizarTema, analizarCarpeta, filtrarTemas } from "./musica.ts";
 import * as outlier from "./outlier.ts";
 
@@ -179,6 +180,50 @@ servidor.registerTool(
           { type: "image" as const, data: (await fs.readFile(ruta)).toString("base64"), mimeType: "image/jpeg" },
         ],
       };
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "preparar_proyecto",
+  {
+    description:
+      "Crea la carpeta del proyecto con la plantilla de Ger (00_CLIENTE con 01. MEDIA, 02. PROYECTOS y 03. RENDERS) y una subcarpeta R1, R2… por video en cada carpeta final. Devuelve la ruta y los bins de Premiere que usa Ger. No pisa nada.",
+    inputSchema: {
+      cliente: z.string().min(1),
+      videos: z.number().int().min(1).max(50).default(1),
+      raiz: z.string().optional().describe("Dónde crearla. Por defecto, la carpeta de trabajos del puente."),
+    },
+  },
+  async ({ cliente, videos, raiz }) => {
+    try {
+      const r = await prepararProyecto(raiz ?? config.trabajosDir, cliente, videos);
+      return json({ carpeta: r.carpeta, carpetas: Object.values(CARPETAS_DE_GER), videos, binsDePremiere: BINS_DE_GER });
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "copiar_a_proyecto",
+  {
+    description:
+      "Copia un recurso usado (crudo, audio, SFX, música, gráfico, render) a su carpeta del proyecto y a la subcarpeta R del video, como hace Ger con todo lo que usa.",
+    inputSchema: {
+      carpeta: z.string().describe("La carpeta del proyecto que devolvió preparar_proyecto."),
+      tipo: z.enum(Object.keys(CARPETAS_DE_GER) as [keyof typeof CARPETAS_DE_GER, ...(keyof typeof CARPETAS_DE_GER)[]]),
+      video: z.number().int().min(1),
+      archivos: z.array(z.string()).min(1),
+    },
+  },
+  async ({ carpeta, tipo, video, archivos }) => {
+    try {
+      const copiados = [];
+      for (const a of archivos) copiados.push(await copiarAProyecto(carpeta, tipo, video, a));
+      return json({ copiados });
     } catch (e) {
       return error(e);
     }
