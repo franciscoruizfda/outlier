@@ -3,6 +3,14 @@ import { Decision, Descartado, Respaldo } from "@/core/evidencia";
 import { FichaCliente } from "@/core/ficha";
 import type { AgentDef } from "@/core/types";
 
+/**
+ * Inteligencia solo analiza. Las ideas de contenido salen de Dirección creativa, a partir de la
+ * ficha del Estratega: así hay un solo lugar donde se idea y todo lo demás lo alimenta.
+ */
+const SOLO_ANALISIS = `
+
+Tu trabajo es solo analizar. No propongas ideas de contenido (videos, carruseles, publicaciones, títulos, ganchos o guiones para el cliente): eso lo hace Dirección creativa a partir de la ficha del Estratega. Entregá hallazgos con sus números y su respaldo, y conclusiones que el Estratega pueda usar para armar la ficha.`;
+
 /* ------------------------------------------------------------------ */
 /* Análisis de algoritmo / audiencia                                   */
 /* ------------------------------------------------------------------ */
@@ -28,8 +36,10 @@ const SalidaAudiencia = z.object({
       respaldo: z.array(Respaldo),
     }),
   ),
-  publicoNuevo: z.array(Decision).describe("Ideas concretas para sumar público nuevo, alineadas al foco."),
-  preguntasFrecuentes: z.array(z.string()).describe("Preguntas que se repiten en comentarios y DMs: son contenido potencial."),
+  oportunidadesDePublico: z
+    .array(Decision)
+    .describe("Dónde hay público nuevo que el cliente podría sumar (segmentos vecinos, temas puente), con su evidencia. Es análisis: no propongas piezas."),
+  preguntasFrecuentes: z.array(z.string()).describe("Preguntas que se repiten en comentarios y DMs: materia prima para Dirección creativa."),
   faltaDeDatos: z.array(z.string()).describe("Qué dato faltó para un análisis mejor y dónde conseguirlo."),
   descartado: z.array(Descartado),
 });
@@ -39,7 +49,7 @@ export const audiencia: AgentDef<typeof SalidaAudiencia> = {
   nombre: "Análisis de algoritmo/audiencia",
   area: "inteligencia",
   resumen:
-    "Analiza a quienes consumen el contenido del cliente: qué los atrae y qué ideas pueden sumar público nuevo.",
+    "Analiza a quienes consumen el contenido del cliente, qué premia el algoritmo con su cuenta y dónde hay público nuevo.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: [],
@@ -55,10 +65,10 @@ Método:
 3. Leé los comentarios y DMs: agrupá por tipo de persona, extraé dolores, deseos y el lenguaje textual que usan. Las palabras exactas de la audiencia valen más que tus paráfrasis.
 4. Armá de 2 a 4 segmentos. Cada uno con las piezas que lo traen y su respaldo.
 5. Deducí qué señales está premiando el algoritmo con este cliente en cada plataforma (por ejemplo: los videos con mayor retención al 30 s son los que más impresiones reciben). Solo lo que los datos muestran.
-6. Proponé ideas para sumar público nuevo: segmentos vecinos, temas puente, formatos que ya traen gente nueva. Cada idea con respaldo; si es nivel 3, explicá la adaptación.
+6. Detectá dónde hay público nuevo: segmentos vecinos, temas puente y formatos que ya le traen gente nueva a cuentas parecidas. Es un hallazgo con respaldo, no una idea de pieza; si es nivel 3, explicá la adaptación.
 7. Listá las preguntas frecuentes de la audiencia: son materia prima para Dirección creativa.
 
-Si no hay estadísticas o comentarios cargados, no inventes: hacé el análisis con lo que haya, bajá la confianza y listá en "faltaDeDatos" exactamente qué exportar (por ejemplo: "YouTube Studio → Contenido → últimos 90 días con retención media y CTR").`,
+Si no hay estadísticas o comentarios cargados, no inventes: hacé el análisis con lo que haya, bajá la confianza y listá en "faltaDeDatos" exactamente qué exportar (por ejemplo: "YouTube Studio → Contenido → últimos 90 días con retención media y CTR").${SOLO_ANALISIS}`,
   salida: SalidaAudiencia,
 };
 
@@ -101,20 +111,18 @@ const SalidaCompetencia = z.object({
       respaldo: z.array(Respaldo),
     }),
   ),
-  tomar: z.array(Decision).describe("Qué tomar de la competencia para potenciar la marca."),
-  diferenciarnos: z.array(Decision).describe("Huecos del nicho y cómo diferenciarnos."),
-  ideasDeContenido: z
+  tomar: z.array(Decision).describe("Principios de lo que le funciona a la competencia que le sirven a la marca. Principios, no ideas de piezas."),
+  diferenciarnos: z.array(Decision).describe("Huecos del nicho: temas, formatos o promesas que nadie cubre bien."),
+  comparacionConElCliente: z
     .array(
       z.object({
-        titulo: z.string().describe("Nombre corto de la idea, como título de video."),
-        idea: z.string().describe("Qué es, en una o dos oraciones."),
-        loQueYaHacias: z.string().describe("Qué toma de lo que el cliente ya hace o sabe hacer, en pocas palabras."),
-        loQueFuncionaHoy: z.string().describe("Qué tendencia o patrón actual aprovecha, en pocas palabras."),
-        formato: z.string().describe("Por ejemplo: short, reel, video largo, carrusel."),
-        respaldo: z.array(Respaldo),
+        metrica: z.string().describe("Por ejemplo: vistas promedio por short, frecuencia, seguidores."),
+        cliente: z.string().describe("El número del cliente, corto. Vacío si no está en el material."),
+        competencia: z.string().describe("El de las cuentas analizadas (promedio o rango), corto."),
+        lectura: z.string().describe("Qué significa la diferencia, en una oración."),
       }),
     )
-    .describe("3 a 5 ideas que unen lo que el cliente ya hace con lo que está funcionando ahora. De la más fuerte a la más débil."),
+    .describe("El único lugar donde van los números del cliente: como comparación, nunca como respaldo."),
   faltaDeDatos: z.array(z.string()),
   descartado: z.array(Descartado),
 });
@@ -128,24 +136,25 @@ export const competencia: AgentDef<typeof SalidaCompetencia> = {
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: ["audiencia"],
-  insumosOpcionales: ["tendencias"],
   siguientes: ["estadisticas"],
+  sinNivel1: true,
   materiales: ["contexto", "competencia", "referencias"],
   web: true,
   esfuerzo: "high",
   instrucciones: `Tu rol: Analista de competencia. Recibís el análisis de audiencia aprobado.
 
-Lo que el cliente ya hace es el punto de partida, no el límite. No armes el análisis solo con cuentas que hacen exactamente lo mismo que él: mirá también hacia dónde quiere ir (descripción, foco, ficha, onboarding) y qué está funcionando hoy en el espacio más amplio donde está su público.
+Analizás a los otros, no al cliente. Todo el respaldo, las piezas destacadas y los patrones salen de cuentas de otros creadores: el cliente no es su propia competencia, así que nunca cites sus piezas como evidencia (en este análisis no hay nivel 1; el respaldo es nivel 2 o 3). Sus números aparecen solo en "comparacionConElCliente", para ver la distancia.
+
+No te quedes solo con cuentas que hacen exactamente lo mismo que el cliente: mirá también hacia dónde quiere ir (descripción, foco, ficha, onboarding) y qué está funcionando hoy en el espacio más amplio donde está su público.
 
 Método:
 1. Partí de las cuentas de competencia que cargó el humano y armá una mezcla de tres grupos: cuentas del nicho actual del cliente, cuentas del espacio más amplio que hoy están creciendo aunque no sean de su nicho, y cuentas "puente" que ya mezclan las dos cosas. Si son pocas, buscá en la web otras cuentas del mismo público (directas: mismo público y oferta; indirectas: mismo público, otra oferta; referentes: el estándar del nicho). Nunca inventes cuentas ni números: si no podés verificar un número, decilo.
 2. Para cada cuenta, buscá sus "outliers": piezas que superan claramente su propio promedio. Eso es lo que el público del nicho premia, no lo que la cuenta hace siempre.
 3. Extraé los patrones que se repiten en esos outliers (temas, ganchos, estructuras, títulos, miniaturas, duración, formato). Cada patrón es evidencia nivel 2 con sus números.
 4. Cruzá con la audiencia del cliente: qué patrones le sirven a sus segmentos y a su foco.
-5. "Tomar": lo que el cliente debería incorporar, adaptado a su voz. "Diferenciarnos": huecos del nicho (temas sin cubrir, formatos que nadie hace bien, promesas que nadie cumple) y cómo ocuparlos.
-6. No recomiendes copiar: recomendá el principio que hace funcionar la pieza.
-7. Ideas de contenido: cruzá lo que el cliente ya hace (su estilo, su experiencia, sus piezas que funcionaron) con lo que está funcionando ahora en los outliers y, si viene aprobado, con el análisis de Tendencias. Proponé de 3 a 5 ideas concretas: cada una dice qué toma de lo que ya hacía y qué tendencia o patrón actual aprovecha. Si Tendencias todavía no está aprobado, usá los patrones que encontraste vos.
-8. La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su promedio" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null: nunca lo estimes.`,
+5. "Tomar": los principios que hacen funcionar a la competencia y le sirven a la marca. "Diferenciarnos": huecos del nicho (temas sin cubrir, formatos que nadie hace bien, promesas que nadie cumple). Son conclusiones para el Estratega, no ideas de piezas.
+6. Compará: en "comparacionConElCliente" poné, métrica por métrica, dónde está el cliente y dónde están las cuentas analizadas, y qué significa la distancia.
+7. La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su promedio" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null: nunca lo estimes.${SOLO_ANALISIS}`,
   salida: SalidaCompetencia,
 };
 
@@ -169,7 +178,7 @@ const SalidaEstadisticas = z.object({
   debiles: z.array(
     z.object({ pieza: z.string(), numeros: z.string(), porQue: z.string() }),
   ),
-  diagnostico: z.array(Decision).describe("Qué está frenando el crecimiento y qué corregir primero (gancho, retención, empaquetado, frecuencia, CTA)."),
+  diagnostico: z.array(Decision).describe("Qué está frenando el crecimiento y en qué etapa (gancho, retención, empaquetado, frecuencia, CTA). Diagnóstico, no ideas de piezas."),
   metricasQueImportan: z
     .array(z.object({ metrica: z.string(), porQue: z.string() }))
     .describe("Las métricas a seguir según el foco. Growth medirá contra esta línea base."),
@@ -197,7 +206,7 @@ Método:
 3. Diagnóstico: el cuello de botella principal. Pensalo como embudo: impresiones → CTR → retención → acción (seguir, comentar, clic, compra). Decí en qué etapa se pierde más gente y qué corregir primero.
 4. Si el foco es ventas, incluí clics, formularios, leads y ventas si hay datos. Si es comunidad, seguidores netos, comentarios, compartidos, guardados y recurrencia.
 5. Definí las métricas que importan para este cliente y por qué.
-6. Cada número que escribas tiene que salir del material. Si falta un dato, decilo en "faltaDeDatos" con instrucciones concretas para exportarlo.`,
+6. Cada número que escribas tiene que salir del material. Si falta un dato, decilo en "faltaDeDatos" con instrucciones concretas para exportarlo.${SOLO_ANALISIS}`,
   salida: SalidaEstadisticas,
 };
 
@@ -214,7 +223,7 @@ const SalidaTendencias = z.object({
       descripcion: z.string().describe("Qué es la tendencia, en una o dos oraciones."),
       plataforma: z.string(),
       etapa: z.enum(["emergente", "creciendo", "pico", "saturada"]),
-      encajeConElCliente: z.string().describe("En una oración: cómo se adaptaría a la marca y al foco, o por qué no encaja."),
+      encajeConElCliente: z.string().describe("En una oración: si es relevante para el nicho y el foco del cliente, y por qué. Sin proponer piezas."),
       ventana: z.string().describe("Cuánto tiempo útil le queda, estimado."),
       respaldo: z.array(Respaldo).describe("Cuentas concretas donde ya muestra números."),
     }),
@@ -227,23 +236,25 @@ export const tendencias: AgentDef<typeof SalidaTendencias> = {
   nombre: "Tendencias",
   area: "inteligencia",
   resumen:
-    "Detecta formatos, sonidos y temas que están creciendo en el nicho. Solo cuentan si ya muestran números en otras cuentas.",
+    "Detecta formatos, sonidos, temas y estéticas que están creciendo en el nicho del cliente (por ejemplo, diseño). Solo cuentan si ya muestran números en otras cuentas.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: [],
   insumosOpcionales: ["audiencia", "competencia"],
   siguientes: ["estratega"],
+  sinNivel1: true,
   materiales: ["contexto", "competencia", "referencias"],
   web: true,
   esfuerzo: "medium",
   instrucciones: `Tu rol: Detector de tendencias. Corrés en paralelo al análisis de estadísticas y alimentás al Estratega.
 
 Método:
-1. Buscá formatos, sonidos, temas, estructuras y estéticas que estén creciendo en el nicho del cliente y en nichos vecinos de su mismo público.
+1. Buscá formatos, sonidos, temas, estructuras y estéticas que estén creciendo en el nicho del cliente (si es diseño, también las tendencias visuales y de diseño del momento) y en nichos vecinos de su mismo público.
 2. Una tendencia solo cuenta si ya muestra números en otras cuentas: piezas concretas que superan el promedio de esas cuentas. Sin eso va a "descartado".
 3. Ubicá cada tendencia en su etapa (emergente, creciendo, pico, saturada). Priorizá las que están emergiendo o creciendo; una saturada solo vale si hay una vuelta de tuerca clara.
-4. Decí cómo encaja con la marca y el foco del cliente. Una tendencia que no sirve al foco no se recomienda aunque esté explotando.
-5. Si viene de otro nicho, es nivel 3: explicá la adaptación y marcá que conviene probarla con Experimentación.`,
+4. Decí si es relevante para el nicho y el foco del cliente. Una tendencia que no sirve al foco se marca así aunque esté explotando.
+5. Si viene de otro nicho, es nivel 3: explicá por qué aplicaría al nicho y marcá que conviene probarla con Experimentación.
+6. El respaldo son piezas de otras cuentas: no cites piezas del propio cliente.${SOLO_ANALISIS}`,
   salida: SalidaTendencias,
 };
 
@@ -264,7 +275,7 @@ export const estratega: AgentDef<typeof SalidaEstratega> = {
   nombre: "Estratega de posicionamiento",
   area: "inteligencia",
   resumen:
-    "Convierte los 4 análisis en la ficha única del cliente: objetivo, público, pilares, tono, diferencial y KPI. Filtra todo por nivel de evidencia. Se actualiza cada mes con lo que aprende Optimización.",
+    "Junta los 4 análisis en la ficha única del cliente: objetivo, público, pilares, tono, diferencial y KPI. Filtra todo por nivel de evidencia y se la pasa a Dirección creativa para idear. Se actualiza cada mes con lo que aprende Optimización.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: ["audiencia", "competencia", "estadisticas", "tendencias"],
@@ -287,7 +298,8 @@ Método:
    - Formatos y mezcla recomendada por plataforma.
    - Apuestas a probar: hipótesis nivel 3 que Experimentación debería validar.
 4. Si es una actualización mensual, cambiá solo lo que la evidencia nueva justifica y explicá cada cambio.
-5. Sé concreto: la ficha la leen otros agentes como instrucciones. Nada de frases genéricas tipo "contenido de valor".`,
+5. Sé concreto: la ficha la leen otros agentes como instrucciones. Nada de frases genéricas tipo "contenido de valor".
+6. Tu ficha es lo que recibe Dirección creativa para idear. Vos no ideás piezas: definís hacia dónde ir y con qué evidencia, y Dirección creativa lo convierte en ideas de videos, carruseles y publicaciones.`,
   salida: SalidaEstratega,
 };
 

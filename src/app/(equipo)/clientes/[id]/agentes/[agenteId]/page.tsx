@@ -24,7 +24,7 @@ import { agente, existeAgente } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import type { Entrega } from "@/db/schema";
 import { claveEquipo, COOKIE_SESION, EQUIPO, leerSesion } from "@/core/sesion";
-import { cicloDesde, entregasDelCliente, entregasLivianas } from "@/engine/motor";
+import { avisoFaltan, cicloDesde, entregasDelCliente, entregasLivianas, yaPublico } from "@/engine/motor";
 import { resumenDe } from "@/engine/consulta";
 import { agregarMaterial, borrarMaterial, correrAgente, decidirEntrega, preguntarAgente } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, TextoFormateado } from "@/app/ui";
@@ -43,7 +43,7 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
   const d = await db();
   const clave = claveEquipo();
   // Todo en paralelo: con la base lejos, cada consulta en fila suma su viaje de ida y vuelta.
-  const [[cliente], delCiclo, historialNuevoPrimero, recursos, miembro] = await Promise.all([
+  const [[cliente], delCiclo, historialNuevoPrimero, recursos, miembro, publico] = await Promise.all([
     d.select().from(schema.clientes).where(eq(schema.clientes.id, id)),
     entregasDelCliente(id),
     entregasLivianas(eq(schema.entregas.clienteId, id), eq(schema.entregas.agenteId, agenteId)),
@@ -53,11 +53,12 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
       .where(and(eq(schema.materiales.clienteId, id), eq(schema.materiales.agenteId, agenteId)))
       .orderBy(desc(schema.materiales.creadoEn)),
     clave ? cookies().then((c) => leerSesion(c.get(COOKIE_SESION)?.value, clave)) : null,
+    yaPublico(id),
   ]);
   if (!cliente) notFound();
   const a = agente(agenteId);
   const E = AREA_ESTILO[a.area];
-  const nodo = cicloDesde(cliente, delCiclo).find((n) => n.agente.id === agenteId)!;
+  const nodo = cicloDesde(cliente, delCiclo, publico).find((n) => n.agente.id === agenteId)!;
   const historial = [...historialNuevoPrimero].reverse();
   const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
   const aqui = `/clientes/${id}/agentes/${agenteId}`;
@@ -177,7 +178,7 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
                   ) : (
                     nodo.estado === "bloqueado" && (
                       <span className="flex items-center gap-1.5 text-sm text-tenue">
-                        <Lock className="size-4" /> Para su entrega falta aprobar: {nodo.faltan.map((f) => agente(f).nombre).join(", ")}
+                        <Lock className="size-4" /> {avisoFaltan(nodo.faltan)}
                       </span>
                     )
                   )}
