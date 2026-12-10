@@ -1,0 +1,165 @@
+/**
+ * BORRADOR RENDERIZADO CON FFMPEG
+ * Sirve para que el agente crítico (y Ger) vean la edición sin abrir Premiere: cortes,
+ * reencuadre al formato, B-roll, subtítulos, textos y música con archivo local.
+ * Los zooms, MOGRTs y efectos finos se resuelven en Premiere.
+ */
+import type { Sondeo } from "./analisis.ts";
+import { lineaDeTiempo, tramosDeAudio, type PlanEdicion } from "./plan.ts";
+
+interface Encuadre {
+  centroX?: number;
+  centroY?: number;
+  zoom?: number;
+}
+
+/** Filtro que recorta el plano al formato de salida según el reencuadre y lo escala. */
+export function filtroEncuadre(s: Pick<Sondeo, "ancho" | "alto">, ancho: number, alto: number, fps: number, r: Encuadre = {}): string {
+  const aspecto = ancho / alto;
+  const zoom = r.zoom ?? 1;
+  let cw = Math.min(s.ancho, s.alto * aspecto);
+  let ch = cw / aspecto;
+  cw /= zoom;
+  ch /= zoom;
+  cw = Math.max(2, Math.floor(cw / 2) * 2);
+  ch = Math.max(2, Math.floor(ch / 2) * 2);
+  const x = Math.round(Math.min(Math.max((r.centroX ?? 0.5) * s.ancho - cw / 2, 0), s.ancho - cw));
+  const y = Math.round(Math.min(Math.max((r.centroY ?? 0.5) * s.alto - ch / 2, 0), s.alto - ch));
+  return `crop=${cw}:${ch}:${x}:${y},scale=${ancho}:${alto},setsar=1,fps=${fps},format=yuv420p`;
+}
+
+const r3 = (n: number) => Number(n.toFixed(3));
+
+/** Filtro de color: ajustes + LUT (el .cube se copia a la carpeta del trabajo como lut.cube). */
+export function filtroColor(c: PlanEdicion["color"], lutLocal?: string): string {
+  const partes: string[] = [];
+  if (c.brillo !== 0 || c.contraste !== 1 || c.saturacion !== 1)
+    partes.push(`eq=brightness=${c.brillo}:contrast=${c.contraste}:saturation=${c.saturacion}`);
+  if (lutLocal) partes.push(`lut3d=${lutLocal}`);
+  return partes.length ? `,${partes.join(",")}` : "";
+}
+
+/** Filtro de la voz: pasa altos, reducción de ruido y compresión suave. */
+export function filtroVoz(a: PlanEdicion["audio"]): string {
+  const partes: string[] = [];
+  if (a.pasaAltosHz > 0) partes.push(`highpass=f=${a.pasaAltosHz}`);
+  if (a.reduccionRuidoDb > 0) partes.push(`afftdn=nr=${a.reduccionRuidoDb}:nf=-40`);
+  if (a.compresor) partes.push("acompressor=threshold=-18dB:ratio=3:attack=10:release=120:makeup=2");
+  return partes.length ? `${partes.join(",")},` : "";
+}
+
+export interface OpcionesRender {
+  /** Nombre del .cube en la carpeta de trabajo (por ejemplo lut.cube). */
+  lut?: string;
+  /** Nombre del .ass en la carpeta de trabajo (se usa cwd para evitar problemas con C:\ en Windows). */
+  ass?: string;
+  salida: string;
+  codecVideo?: string;
+  /** Sonoridad objetivo (LUFS). Redes: -14. */
+  lufs?: number;
+}
+
+/**
+ * Arma los argumentos de FFmpeg para el borrador. Función pura: no toca disco, así se puede
+ * probar y revisar.
+ */
+export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, Sondeo>, o: OpcionesRender): string[] {
+  const { ancho, alto, fps } = plan.resolucion;
+  const entradas: { archivo: string; opciones: string[] }[] = [];
+  const indice = new Map<string, number>();
+  const entrada = (archivo: string, opciones: string[] = []) => {
+    if (!indice.has(archivo)) {
+      indice.set(archivo, entradas.length);
+      entradas.push({ archivo, opciones });
+    }
+    return indice.get(archivo)!;
+  };
+  const filtros: string[] = [];
+  const linea = lineaDeTiempo(plan);
+  const total = linea.length ? linea[linea.length - 1].fin : 0;
+
+  const audios = tramosDeAudio(plan);
+  linea.forEach(({ segmento: s }, i) => {
+    const sondeo = sondeos[s.fuente];
+    if (!sondeo) throw new Error(`Falta el análisis de ${s.fuente}`);
+    const k = entrada(s.fuente);
+    const dur = r3(s.salida - s.entrada);
+    filtros.push(`[${k}:v]trim=start=${r3(s.entrada)}:end=${r3(s.salida)},setpts=PTS-STARTPTS,${filtroEncuadre(sondeo, ancho, alto, fps, s.reencuadre)}${filtroColor(plan.color, o.lut)}[v${i}]`);
+    const au = audios[i];
+    if (sondeo.tieneAudio) {
+      // Cortes en J/L: el audio se recorta corrido respecto de la imagen; la suma de duraciones no cambia.
+      filtros.push(`[${k}:a]atrim=start=${r3(au.entrada)}:end=${r3(au.salida)},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[a${i}]`);
+    } else {
+      filtros.push(`aevalsrc=0:c=stereo:s=48000:d=${r3(au.salida - au.entrada)}[a${i}]`);
+    }
+  });
+  filtros.push(`${linea.map((_, i) => `[v${i}][a${i}]`).join("")}concat=n=${linea.length}:v=1:a=1[base][vozcruda]`);
+  filtros.push(`[vozcruda]${filtroVoz(plan.audio)}anull[voz]`);
+
+  let video = "base";
+  const audiosExtra: string[] = [];
+  plan.broll.forEach((b, i) => {
+    const sondeo = sondeos[b.fuente];
+    if (!sondeo) throw new Error(`Falta el análisis de ${b.fuente}`);
+    const k = entrada(b.fuente);
+    const ini = r3(b.enLinea);
+    const fin = r3(b.enLinea + b.salida - b.entrada);
+    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${filtroColor(plan.color, o.lut)}[br${i}]`);
+    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
+    video = `vb${i}`;
+    if (b.conAudio && sondeo.tieneAudio) {
+      filtros.push(`[${k}:a]atrim=start=${r3(b.entrada)}:end=${r3(b.salida)},asetpts=PTS-STARTPTS,adelay=${Math.round(ini * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[bra${i}]`);
+      audiosExtra.push(`bra${i}`);
+    }
+  });
+
+  // Motion de HyperFrames: WebM VP9 con alfa (hay que forzar libvpx-vp9 para que FFmpeg lea el alfa).
+  plan.motion.forEach((m, i) => {
+    if (!m.archivoWebm) return;
+    const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : []);
+    const ini = r3(m.enLinea);
+    filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p[mo${i}]`);
+    filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion)})'[vm${i}]`);
+    video = `vm${i}`;
+  });
+
+  if (o.ass) {
+    filtros.push(`[${video}]ass=${o.ass}[vs]`);
+    video = "vs";
+  }
+
+  plan.musica.forEach((m, i) => {
+    if (!m.archivo) return;
+    const k = entrada(m.archivo);
+    const dur = r3(Math.min(m.hasta, total) - m.desde);
+    filtros.push(`[${k}:a]atrim=start=0:end=${dur},asetpts=PTS-STARTPTS,afade=t=out:st=${r3(Math.max(0, dur - 1))}:d=1,volume=${m.volumenDb}dB,adelay=${Math.round(m.desde * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[mu${i}]`);
+    audiosExtra.push(`mu${i}`);
+  });
+  plan.sfx.forEach((s, i) => {
+    if (!s.archivo) return;
+    const k = entrada(s.archivo);
+    filtros.push(`[${k}:a]adelay=${Math.round(s.enLinea * 1000)}:all=1,volume=-6dB,aresample=48000,aformat=channel_layouts=stereo[fx${i}]`);
+    audiosExtra.push(`fx${i}`);
+  });
+
+  let audio = "voz";
+  if (audiosExtra.length) {
+    filtros.push(`[voz]${audiosExtra.map((a) => `[${a}]`).join("")}amix=inputs=${audiosExtra.length + 1}:duration=first:normalize=0[mezcla]`);
+    audio = "mezcla";
+  }
+  filtros.push(`[${audio}]loudnorm=I=${o.lufs ?? -14}:TP=-1.5:LRA=11[audio]`);
+
+  return [
+    "-hide_banner", "-loglevel", "error", "-y",
+    ...entradas.flatMap((e) => [...e.opciones, "-i", e.archivo]),
+    "-filter_complex", filtros.join(";"),
+    "-map", `[${video}]`, "-map", "[audio]",
+    "-t", String(r3(total)),
+    ...(o.codecVideo?.includes("nvenc")
+      ? ["-c:v", o.codecVideo, "-preset", "p4", "-cq", "21"]
+      : ["-c:v", o.codecVideo ?? "libx264", "-preset", "veryfast", "-crf", "21"]),
+    "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+    "-movflags", "+faststart",
+    o.salida,
+  ];
+}

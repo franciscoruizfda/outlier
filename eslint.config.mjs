@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Puente de edición: paquete aparte con su propio tsconfig y pruebas.
+    "bridge/**",
   ]),
 ]);
 
