@@ -139,7 +139,8 @@ export function ubicarPatron(
   const aire = Math.round(4 * k);
   // Paso entre líneas: 0,85 del tamaño (las cajas de libass se tocan, las letras no).
   const altoLinea = (t: number) => Math.round(t * 0.85);
-  const altoBloque = lineas.reduce((s, l) => s + altoLinea(l.tamano), 0) + aire * (lineas.length - 1);
+  const altoBloque =
+    lineas.reduce((s, l) => s + altoLinea(l.tamano), 0) + aire * (lineas.length - 1) + (lineas.some((l) => l.rol === "ruptura") ? Math.round(6 * k) : 0);
   const margen = Math.round(20 * k);
   const arriba =
     pt.posicion === "arriba" ? z.arriba + margen : pt.posicion === "centro" ? Math.round(alto / 2 - altoBloque / 2) : alto - z.abajo - margen - altoBloque;
@@ -159,7 +160,8 @@ export function ubicarPatron(
     if (l.rol === "sub" && (pt.tipo === 2 || i < iClave)) [an, x] = [7, bordeIzq];
     else if (l.rol === "sub" || l.rol === "ruptura") [an, x] = [9, bordeDer];
     const out: LineaUbicada = { texto: l.texto, rol: l.rol, fuente: l.fuente, tamano: l.tamano, tamanoAss: l.tamanoAss, an, x, y };
-    y += altoLinea(l.tamano) + aire;
+    // Antes de la ruptura (Garamond) un poco más de aire: es la línea que más se pega.
+    y += altoLinea(l.tamano) + aire + (lineas[i + 1]?.rol === "ruptura" ? Math.round(6 * k) : 0);
     return out;
   });
 }
