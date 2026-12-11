@@ -31,6 +31,22 @@ Se repiten en las referencias y son estéticos:
 
 La palabra clave siempre va en el medio y destacada.
 
+Detalle del tutorial "Patrones de Texto":
+
+| Rol | Fuente y tamaño (px sobre 1920) |
+| --- | --- |
+| Subpalabras | SF Pro Display Regular, 50 a 60 |
+| Clave | SF Pro Display Bold o Apple Garamond Italic, 110 a 126 (hasta 179 si es corta) |
+| Ruptura (patrón de 4) | Apple Garamond Italic, más grande que las subs y nunca más que la clave |
+
+- En el de 3, la sub de arriba se alinea al borde izquierdo de la clave y la de abajo al borde derecho.
+- Cada línea es un clip aparte, en el orden de la frase. Los patrones se pueden encadenar.
+- Mayúsculas solo si el texto es irregular. Aire mínimo entre líneas, sin tocarse. Que no tape la cara.
+- Base: SF Pro Display 60, sin la sombra por defecto, pie de gráfico, TR - Drop Shadow x2; degradé `black.png` si hace falta.
+- Efectos (los únicos): Drop Shadow x2 y RGB + NOISE en todo; glow en dos fases en la clave (Black Pro Mist y Black Pro Mist - 20).
+- Animación: SLIDE LEFT y SLIDE RIGHT alternadas por línea; Slide up CLEAN al bloque si ya hubo muchas; a veces
+  TR - Flicker. MOGRT: solo "Apple Text Animation 2".
+
 Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), base para que los patrones salgan bien:
 
 | Opción | Valor |
@@ -46,5 +62,7 @@ Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), bas
 - [x] Presets de voz: preset "Mejora Audio" con sus valores (tutorial de Ger).
 - [x] Plantilla "00_NOMBRE DE TU PROYECTO" y preset "Mejora Audio" en recursos. Si Premiere no guarda bien el EQ del preset, se ajusta a mano a los valores del tutorial.
 - [ ] LUTs de log: son los 4 de `recursos/luts/LUT LOG`; falta cómo los ajusta.
-- [ ] Ejemplos de cada patrón de texto (2, 3 y 4) y sus MOGRTs.
-- [ ] Efectos de pantallas y subtítulos (glow, ruido) y cómo anima los textos.
+- [x] Patrones de texto (2, 3 y 4) con tamaños, fuentes y presets (tutorial de Ger).
+- [x] Efectos y animación de textos (tutorial de Ger).
+- [ ] Efectos de pantallas animadas y B-roll.
+- [ ] Fuentes "Great Vibes" y "Romhead", si las usa como alternativa (no están en recursos).

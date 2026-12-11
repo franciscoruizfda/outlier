@@ -112,6 +112,19 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const marcadores = [
     ...plan.estructura.map((t) => marcador(`Tramo: ${t.nombre}`, t.objetivo, t.desde, t.hasta)),
     ...plan.textos.map((t) => marcador(`Texto (${t.estilo})`, `${t.texto}${t.mogrt ? ` · MOGRT: ${t.mogrt}` : ""}`, t.desde, t.hasta)),
+    ...plan.patrones.map((pt) =>
+      marcador(
+        `Patrón de ${pt.tipo}`,
+        [
+          pt.lineas.map((l) => `${l.rol}: ${l.texto}`).join(" / "),
+          `animación: ${pt.animacion === "alternada" ? pt.lineas.map((_, i) => (i % 2 === 0 ? "SLIDE LEFT" : "SLIDE RIGHT")).join(", ") : pt.animacion}`,
+          pt.glow ? "glow en dos fases en la clave" : "",
+          "TR - Drop Shadow x2 y RGB + NOISE",
+        ].filter(Boolean).join(" · "),
+        pt.desde,
+        pt.hasta,
+      ),
+    ),
     ...plan.motion.filter((m) => !m.archivoMov).map((m) => marcador(`Motion (falta render): ${m.id}`, m.descripcion, m.enLinea, m.enLinea + m.duracion)),
     ...plan.zooms.map((z) => marcador(`Zoom ${z.escala}x (${z.tipo})`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
     ...plan.sfx.map((s) => marcador("SFX", s.descripcion, s.enLinea)),

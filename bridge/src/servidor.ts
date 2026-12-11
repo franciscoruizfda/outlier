@@ -36,6 +36,30 @@ function carpetaTrabajo(trabajo: string): string {
   return path.join(config.trabajosDir, limpio);
 }
 
+/** Copia las fuentes (.ttf, .otf, .ttc) de una carpeta, con subcarpetas. Devuelve "fuentes" si copió alguna. */
+async function copiarFuentes(origen: string, destino: string): Promise<string | undefined> {
+  let copiadas = 0;
+  const recorrer = async (d: string) => {
+    let entradas;
+    try {
+      entradas = await fs.readdir(d, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entradas) {
+      const ruta = path.join(d, e.name);
+      if (e.isDirectory()) await recorrer(ruta);
+      else if (/\.(ttf|otf|ttc)$/i.test(e.name)) {
+        await fs.mkdir(destino, { recursive: true });
+        await fs.copyFile(ruta, path.join(destino, e.name));
+        copiadas++;
+      }
+    }
+  };
+  await recorrer(origen);
+  return copiadas ? path.basename(destino) : undefined;
+}
+
 async function leerJson<T>(archivo: string): Promise<T> {
   return JSON.parse(await fs.readFile(archivo, "utf8")) as T;
 }
@@ -361,13 +385,15 @@ servidor.registerTool(
         await fs.copyFile(plan.color.lut, path.join(dir, "lut.cube"));
         lut = "lut.cube";
       }
+      // Las fuentes de Ger (recursos/fuentes de la memoria) se copian a la carpeta del trabajo para el borrador.
+      const fuentes = await copiarFuentes(path.join(config.memoriaDir, "recursos", "fuentes"), path.join(dir, "fuentes"));
       if (renderizar) {
-        const args = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4", lut, codecVideo: gpu ? "h264_nvenc" : "libx264" });
+        const args = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", fuentes, salida: "borrador.mp4", lut, codecVideo: gpu ? "h264_nvenc" : "libx264" });
         try {
           await correrOFallar(config.ffmpeg, args, { cwd: dir });
         } catch (e) {
           if (!gpu) throw e;
-          await correrOFallar(config.ffmpeg, argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", salida: "borrador.mp4", lut }), { cwd: dir });
+          await correrOFallar(config.ffmpeg, argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", fuentes, salida: "borrador.mp4", lut }), { cwd: dir });
         }
         salida.borrador = path.join(dir, "borrador.mp4");
       }

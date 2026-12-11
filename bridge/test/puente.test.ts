@@ -13,6 +13,8 @@ import * as memoria from "../src/memoria.ts";
 import { problemasDeRespaldo } from "../src/contrato.ts";
 import { prepararProyecto, copiarAProyecto, estructuraDeProyecto } from "../src/proyecto.ts";
 import { escalaParaCubrir } from "../src/premiere-xml.ts";
+import { problemasDePatron, Patron } from "../src/plan.ts";
+import { ubicarPatron, entradasDeLineas } from "../src/subtitulos.ts";
 import { fpsFfmpeg } from "../src/render.ts";
 
 const decision = {
@@ -238,6 +240,8 @@ test("borrador real con FFmpeg (video de prueba)", { timeout: 120_000 }, async (
     ...planBase(fuente, broll),
     motion: [{ id: "m1", descripcion: "prueba", composicion: dir, archivoWebm: motion, enLinea: 0.5, duracion: 1 }],
     color: { brillo: 0.02, contraste: 1.05, saturacion: 1.1 },
+    // Un patrón de 3 con slides alternadas y glow: libass tiene que poder dibujarlo.
+    patrones: [{ tipo: 3, desde: 1.5, hasta: 3.5, lineas: [{ texto: "más", rol: "sub" }, { texto: "ventas", rol: "clave" }, { texto: "ya", rol: "sub" }] }],
   });
   plan.segmentos[1].corteAudio = -0.3; // corte en J: el borrador lo tiene que poder armar
   const palabras = palabrasEnLinea(plan, { [fuente]: transcripcion });
@@ -366,4 +370,49 @@ test("secuencia y carpetas de Ger", async () => {
   await copiarAProyecto(carpeta, "sfx", 2, sfx);
   assert.equal(await fs.readFile(destino, "utf8"), "a");
   await assert.rejects(prepararProyecto(raiz, "  ", 1), /cliente/);
+});
+
+test("patrones de texto de Ger", () => {
+  const p3 = Patron.parse({
+    tipo: 3, desde: 1, hasta: 3.5,
+    lineas: [{ texto: "seguís", rol: "sub" }, { texto: "perdiendo", rol: "clave" }, { texto: "ventas hoy", rol: "sub" }],
+  });
+  assert.deepEqual(problemasDePatron(p3), []);
+  // Reglas: orden, cantidad de líneas y tamaños sub < ruptura < clave.
+  assert.match(problemasDePatron({ ...p3, lineas: [p3.lineas[1], p3.lineas[0], p3.lineas[2]] }).join(), /orden/);
+  assert.match(problemasDePatron({ ...p3, tipo: 4 }).join(), /lleva 4 líneas/);
+  assert.match(problemasDePatron({ ...p3, lineas: [{ ...p3.lineas[0], tamano: 130 }, p3.lineas[1], p3.lineas[2]] }).join(), /más grande que las subpalabras/);
+  const p4 = Patron.parse({ ...p3, tipo: 4, lineas: [...p3.lineas, { texto: "en la noche", rol: "ruptura", tamano: 150 }] });
+  assert.match(problemasDePatron(p4).join(), /nunca es más grande que la clave/);
+  // Ubicación: sub de arriba alineada a la izquierda de la clave, clave centrada, sub de abajo a la derecha.
+  const u = ubicarPatron(p3, 1080, 1920, "organico");
+  assert.deepEqual(u.map((l) => l.an), [7, 8, 9]);
+  assert.ok(u[0].x < 540 && u[2].x > 540 && u[0].x + u[2].x - 2 * u[1].x <= 2 * (1080 - 50 - 140) / 2);
+  assert.ok(u[0].y < u[1].y && u[1].y < u[2].y);
+  assert.ok(u[2].y + u[2].tamano <= 1920 - 490, "dentro de la zona segura");
+  assert.equal(u[1].tamano, 118);
+  assert.equal(u[1].fuente, "sf-bold");
+  // Cada línea entra con su palabra; si no está en la voz, escalonada.
+  const voz = [
+    { palabra: "Seguís", inicio: 1.1, fin: 1.4 },
+    { palabra: "perdiendo", inicio: 1.5, fin: 1.9 },
+    { palabra: "ventas", inicio: 2.0, fin: 2.4 },
+  ];
+  assert.deepEqual(entradasDeLineas(p3, voz), [1.1, 1.5, 2]);
+  assert.deepEqual(entradasDeLineas(p3, []), [1, 1.15, 1.3]);
+  // En el .ass: tres líneas con slides alternadas, glow de dos capas en la clave y sin subtítulos comunes en el tramo.
+  const plan = PlanEdicion.parse({ ...planBase("/a.mp4", "/b.mp4"), textos: [], patrones: [p3] });
+  const ass = generarAss(plan, [{ palabra: "antes", inicio: 0.2, fin: 0.5 }, ...voz]);
+  const lineas = ass.split("\n").filter((l) => l.includes(",Patron,"));
+  assert.equal(lineas.length, 5);
+  assert.match(lineas[0], /^Dialogue: 4,0:00:01.10,0:00:03.50,Patron.*\\an7.*\\move\(/);
+  assert.equal(lineas.filter((l) => /\\blur18|\\blur6/.test(l)).length, 2);
+  assert.match(ass, /Sub,,0,0,0,,ANTES/);
+  assert.doesNotMatch(ass, /Sub,,0,0,0,,.*PERDIENDO/);
+  assert.match(ass, /Style: Sub,SF Pro Display,60,/);
+  const xml = generarXmlPremiere(plan, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, "p");
+  assert.match(xml, /Patrón de 3/);
+  assert.match(xml, /SLIDE LEFT, SLIDE RIGHT, SLIDE LEFT/);
+  assert.match(argumentosBorrador(plan, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, { ass: "s.ass", fuentes: "fuentes", salida: "x.mp4" }).join(" "), /ass=s.ass:fontsdir=fuentes/);
+  assert.match(revisarPlan({ ...plan, patrones: [p3, { ...p3, desde: 3 }] }).join(), /se pisan/);
 });

@@ -63,6 +63,44 @@ export const Texto = z.object({
 });
 
 /**
+ * PATRONES DE TEXTO DE GER (tutorial "Patrones de Texto"). Cada línea es un clip aparte, en el orden de la frase.
+ * - Patrón de 2: sub + clave (la sub arriba o abajo).
+ * - Patrón de 3: sub arriba alineada a la izquierda de la clave, clave centrada, sub abajo alineada a la derecha.
+ * - Patrón de 4: el de 3 + una línea de ruptura en Apple Garamond Italic, más grande que las subs y menor que la clave.
+ * Tamaños (px sobre 1080 × 1920): subs SF Pro Display Regular 50 a 60; clave SF Pro Display Bold o Apple Garamond
+ * Italic 110 a 126 (hasta 179 si es corta).
+ */
+export const FuentePatron = z.enum(["sf-regular", "sf-bold", "garamond-italic"]);
+export const LineaPatron = z.object({
+  texto: z.string().min(1),
+  /** sub: subpalabra; clave: la palabra clave (una por patrón, en el medio y destacada); ruptura: 4.ª línea del patrón de 4. */
+  rol: z.enum(["sub", "clave", "ruptura"]),
+  /** Tamaño en px sobre 1920 de alto. Por defecto: sub 55, clave 118, ruptura 80. */
+  tamano: z.number().min(20).max(260).optional(),
+  /** Por defecto: sub sf-regular, clave sf-bold, ruptura garamond-italic. */
+  fuente: FuentePatron.optional(),
+  /** Mayúsculas solo si el texto es irregular: compactan el bloque. */
+  mayusculas: z.boolean().default(false),
+});
+export const Patron = z.object({
+  tipo: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  lineas: z.array(LineaPatron).min(2).max(4),
+  /**
+   * alternada: slide left y slide right por línea (left, right, left…); slide-up-clean: el bloque entero sube
+   * (cuando ya hubo muchas alternadas); flicker: TR - Flicker In/Out.
+   */
+  animacion: z.enum(["alternada", "slide-up-clean", "flicker", "ninguna"]).default("alternada"),
+  /** Glow en dos fases en la clave (Black Pro Mist + Black Pro Mist - 20). */
+  glow: z.boolean().default(true),
+  /** Dónde va el bloque: abajo (lo normal, sin tapar la cara), al centro o arriba. */
+  posicion: z.enum(["abajo", "centro", "arriba"]).default("abajo"),
+  nota: z.string().default(""),
+});
+export type Patron = z.infer<typeof Patron>;
+
+/**
  * Motion graphic a medida hecho en HyperFrames y exportado con fondo transparente:
  * MOV ProRes 4444 para Premiere y WebM (VP9 con alfa) para el borrador.
  */
@@ -132,6 +170,8 @@ export const PlanEdicion = z.object({
   segmentos: z.array(Segmento).min(1),
   broll: z.array(Broll).default([]),
   textos: z.array(Texto).default([]),
+  /** Patrones de texto de Ger (2, 3 y 4). Reemplazan a los subtítulos comunes en su tramo. */
+  patrones: z.array(Patron).default([]),
   subtitulos: z
     .object({
       activar: z.boolean().default(true),
@@ -142,9 +182,13 @@ export const PlanEdicion = z.object({
       duracionMinima: z.number().min(0).max(5).default(2.5),
       /** Palabras a resaltar en color (en minúscula, sin signos). */
       resaltar: z.array(z.string()).default([]),
-      mayusculas: z.boolean().default(true),
+      /** Ger: mayúsculas solo si el texto es irregular. */
+      mayusculas: z.boolean().default(false),
+      /** Base de Ger: SF Pro Display 60 (px sobre 1920 de alto), sin sombra por defecto y con TR - Drop Shadow x2. */
+      fuente: z.string().default("SF Pro Display"),
+      tamano: z.number().min(20).max(200).default(60),
     })
-    .default({ activar: true, palabrasPorBloque: 3, maxCaracteres: 20, duracionMinima: 2.5, resaltar: [], mayusculas: true }),
+    .default({ activar: true, palabrasPorBloque: 3, maxCaracteres: 20, duracionMinima: 2.5, resaltar: [], mayusculas: false, fuente: "SF Pro Display", tamano: 60 }),
   /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
   audio: z
     .object({
@@ -249,6 +293,13 @@ export function revisarPlan(plan: PlanEdicion): string[] {
       if (t.desde > total) p.push(`${nombre}[${i}]: empieza después del final del video.`);
     });
   }
+  plan.patrones.forEach((pt, i) => {
+    p.push(...problemasDePatron(pt).map((e) => `patrones[${i}]: ${e}`));
+    if (pt.hasta <= pt.desde) p.push(`patrones[${i}]: "hasta" tiene que ser mayor que "desde".`);
+    if (pt.desde > total) p.push(`patrones[${i}]: empieza después del final del video.`);
+    const siguiente = plan.patrones[i + 1];
+    if (siguiente && siguiente.desde < pt.hasta - 0.01) p.push(`patrones[${i}] y [${i + 1}] se pisan: van uno después del otro.`);
+  });
   plan.motion.forEach((m, i) => {
     if (m.enLinea + m.duracion > total + 0.01) p.push(`motion[${i}] (${m.id}): termina después del final del video.`);
   });
@@ -262,5 +313,25 @@ export function revisarPlan(plan: PlanEdicion): string[] {
   });
   if (plan.formato === "vertical" && Math.abs(total - plan.duracionObjetivo) > Math.max(3, plan.duracionObjetivo * 0.25))
     p.push(`La duración real (${total.toFixed(1)} s) se aleja mucho del objetivo (${plan.duracionObjetivo} s).`);
+  return p;
+}
+
+export const TAMANO_POR_ROL = { sub: 55, clave: 118, ruptura: 80 } as const;
+export const FUENTE_POR_ROL = { sub: "sf-regular", clave: "sf-bold", ruptura: "garamond-italic" } as const;
+
+/** Reglas del tutorial de Ger: cantidad de líneas, una sola clave en el medio y tamaños sub < ruptura < clave. */
+export function problemasDePatron(pt: Patron): string[] {
+  const p: string[] = [];
+  const roles = pt.lineas.map((l) => l.rol).join(",");
+  if (pt.lineas.length !== pt.tipo) p.push(`el patrón de ${pt.tipo} lleva ${pt.tipo} líneas y tiene ${pt.lineas.length}.`);
+  const esperado: Record<number, string[]> = { 2: ["sub,clave", "clave,sub"], 3: ["sub,clave,sub"], 4: ["sub,clave,sub,ruptura"] };
+  if (!esperado[pt.tipo].includes(roles)) p.push(`el orden tiene que ser ${esperado[pt.tipo].join(" o ")} (es ${roles}).`);
+  const tam = (l: Patron["lineas"][number]) => l.tamano ?? TAMANO_POR_ROL[l.rol];
+  const clave = pt.lineas.find((l) => l.rol === "clave");
+  const ruptura = pt.lineas.find((l) => l.rol === "ruptura");
+  const subs = pt.lineas.filter((l) => l.rol === "sub");
+  if (clave && subs.some((s) => tam(s) >= tam(clave))) p.push("la clave tiene que ser más grande que las subpalabras.");
+  if (ruptura && clave && tam(ruptura) >= tam(clave)) p.push("la línea de ruptura nunca es más grande que la clave.");
+  if (ruptura && subs.some((s) => tam(s) >= tam(ruptura))) p.push("la línea de ruptura va más grande que las subpalabras.");
   return p;
 }

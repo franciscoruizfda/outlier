@@ -37,7 +37,15 @@ Tiempos:
   "textos": [
     { "texto": "¿Todavía pagás de más?", "desde": 0, "hasta": 2.5, "estilo": "gancho", "mogrt": "Outlier Gancho 01" }
   ],
-  "subtitulos": { "activar": true, "palabrasPorBloque": 3, "resaltar": ["gratis", "50%"], "mayusculas": true },
+  "patrones": [
+    { "tipo": 3, "desde": 2.1, "hasta": 4.6, "animacion": "alternada", "glow": true,
+      "lineas": [
+        { "texto": "todavía", "rol": "sub" },
+        { "texto": "pagás de más", "rol": "clave", "tamano": 118 },
+        { "texto": "en publicidad", "rol": "sub" }
+      ] }
+  ],
+  "subtitulos": { "activar": true, "palabrasPorBloque": 3, "resaltar": [], "mayusculas": false, "fuente": "SF Pro Display", "tamano": 60 },
   "zooms": [ { "enLinea": 8.4, "duracion": 1.2, "escala": 1.2, "tipo": "corte" } ],
   "musica": [
     { "tema": "Nombre del tema", "link": "https://www.epidemicsound.com/track/...", "licencia": "Epidemic Sound Business",

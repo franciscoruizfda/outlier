@@ -59,6 +59,8 @@ export interface OpcionesRender {
   lut?: string;
   /** Nombre del .ass en la carpeta de trabajo (se usa cwd para evitar problemas con C:\ en Windows). */
   ass?: string;
+  /** Carpeta de fuentes en la carpeta de trabajo (SF Pro Display, Apple Garamond), para que el borrador use las de Ger. */
+  fuentes?: string;
   salida: string;
   codecVideo?: string;
   /** Sonoridad objetivo (LUFS). Redes: -14. */
@@ -130,7 +132,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   });
 
   if (o.ass) {
-    filtros.push(`[${video}]ass=${o.ass}[vs]`);
+    filtros.push(`[${video}]ass=${o.ass}${o.fuentes ? `:fontsdir=${o.fuentes}` : ""}[vs]`);
     video = "vs";
   }
 

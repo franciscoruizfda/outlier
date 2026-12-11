@@ -19,10 +19,32 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 1. Los genera el puente desde la transcripción: revisá antes que la transcripción no tenga errores en nombres,
    marcas o números (si hay, avisá a Ger o corregilo en las notas para Premiere).
 1b. Corregí la transcripción como Ger: ortografía, sin comas ni puntos. Es la base de los patrones de texto.
-1c. **Patrones de texto (estéticos):** patrón de 2 (palabra clave + subpalabra arriba o abajo), de 3 (palabra clave
-   en el medio y subpalabras arriba y abajo) y de 4 (como el de 3 con otra palabra importante abajo). La palabra
-   clave siempre va en el medio y destacada. Los efectos (glow, ruido) y la animación de subtítulos van al final,
-   con todo montado (fuente: Ger, proceso de edición, `proceso-de-ger.md`).
+1c. **Base de subtítulos de Ger** (tutorial "Patrones de Texto", `formacion/ger/09-patrones-de-texto`): Crear
+   subtítulos con la configuración de 1d → seleccionar todos → **SF Pro Display 60**, alineados abajo sin tapar la
+   cara, **sin la sombra por defecto** → Gráficos y títulos > Actualizar a pie de gráfico → preset **"TR - Drop
+   Shadow" aplicado dos veces** (pack Captions, `recursos/mogrt/Captions`). Si el plano es claro o el texto no se
+   lee, **degradé `black.png`** (1080 × 1920, `recursos/elementos/DEGRADADO PNG`) en V2 y V3, según cliente y plano.
+   Fuentes en `recursos/fuentes` (SF Pro Display y Apple Garamond). En el plan: `subtitulos.fuente` y `tamano`
+   (vienen en SF Pro Display 60) y `mayusculas: false`.
+1e. **Patrones de texto** (`patrones[]` del plan, uno por frase que lo merezca; reemplazan al subtítulo común en
+   su tramo). Partí la frase **en el orden en que se dice**; cada línea es un clip aparte. La palabra clave va en
+   el medio y destacada.
+   | Patrón | Forma |
+   | --- | --- |
+   | 2 | sub arriba (o abajo) + clave |
+   | 3 | sub arriba alineada al borde izquierdo de la clave, clave centrada, sub abajo alineada al borde derecho |
+   | 4 | el de 3 + una línea de ruptura en Apple Garamond Italic |
+   | Rol | Fuente y tamaño (px sobre 1920) |
+   | --- | --- |
+   | sub | SF Pro Display Regular, 50 a 60 |
+   | clave | SF Pro Display Bold o Apple Garamond Italic, 110 a 126; hasta 179 si es corta |
+   | ruptura (patrón 4) | Apple Garamond Italic, más grande que las subs y nunca más que la clave |
+   - **Mayúsculas solo si el texto es irregular** (compactan el bloque). Ejemplo de Ger: "EN LA NOCHE" a 77.
+   - **Aire mínimo** entre líneas ("menos de un milímetro"), sin tocarse; **bordes alineados**; que no tape la cara.
+   - Los patrones se pueden encadenar uno detrás de otro, sin pisarse.
+   - `guardar_plan` revisa la cantidad de líneas, el orden y los tamaños. El borrador los dibuja con tamaños,
+     alineado y animación aproximados (sin métricas exactas de la fuente); el armado fino es en Premiere, con el
+     marcador "Patrón de N" del XML.
 1d. **Configuración de Ger en Premiere** (Transcribir y crear subtítulos): diseño **una sola línea**, longitud
    máxima **20 caracteres**, duración mínima **2,5 s**, espacio entre subtítulos **0 cuadros**. Es la base para que
    los patrones de 2, 3 y 4 salgan bien. En el plan: `maxCaracteres: 20`, `duracionMinima: 2.5` (vienen por
@@ -36,4 +58,6 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    usar en Premiere.
 
 ## En el plan
-`subtitulos` (activar, palabrasPorBloque, resaltar, mayusculas). En Premiere se importa `subtitulos.srt`.
+`subtitulos` (activar, palabrasPorBloque, maxCaracteres, duracionMinima, resaltar, mayusculas, fuente, tamano) y
+`patrones[]` (tipo, desde, hasta, lineas con texto, rol, tamano, fuente y mayusculas; animacion, glow, posicion).
+En Premiere se importa `subtitulos.srt`.
