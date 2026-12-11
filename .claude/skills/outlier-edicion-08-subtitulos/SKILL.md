@@ -33,7 +33,7 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    | --- | --- |
    | 2 | sub arriba (o abajo) + clave |
    | 3 | sub arriba alineada al borde izquierdo de la clave, clave centrada, sub abajo alineada al borde derecho |
-   | 4 | el de 3 + una línea de ruptura en Apple Garamond Italic |
+   | 4 | el de 3 + una línea de ruptura en Apple Garamond Italic, alineada al borde derecho de la clave |
    | Rol | Fuente y tamaño (px sobre 1920) |
    | --- | --- |
    | sub | SF Pro Display Regular, 50 a 60 |
@@ -42,8 +42,9 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    - **Mayúsculas solo si el texto es irregular** (compactan el bloque). Ejemplo de Ger: "EN LA NOCHE" a 77.
    - **Aire mínimo** entre líneas ("menos de un milímetro"), sin tocarse; **bordes alineados**; que no tape la cara.
    - Los patrones se pueden encadenar uno detrás de otro, sin pisarse.
-   - `guardar_plan` revisa la cantidad de líneas, el orden y los tamaños. El borrador los dibuja con tamaños,
-     alineado y animación aproximados (sin métricas exactas de la fuente); el armado fino es en Premiere, con el
+   - `guardar_plan` revisa la cantidad de líneas, el orden y los tamaños. El borrador los dibuja con las fuentes
+     y medidas reales de `recursos/fuentes` (tamaños como en Premiere y bordes alineados; `renderizar_borrador`
+     dice en `medidasDeTexto` qué archivos usó) y con la animación aproximada; el armado fino es en Premiere, con el
      marcador "Patrón de N" del XML.
 1d. **Configuración de Ger en Premiere** (Transcribir y crear subtítulos): diseño **una sola línea**, longitud
    máxima **20 caracteres**, duración mínima **2,5 s**, espacio entre subtítulos **0 cuadros**. Es la base para que

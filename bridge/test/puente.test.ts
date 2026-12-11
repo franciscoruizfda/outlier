@@ -15,6 +15,7 @@ import { prepararProyecto, copiarAProyecto, estructuraDeProyecto } from "../src/
 import { escalaParaCubrir } from "../src/premiere-xml.ts";
 import { problemasDePatron, Patron } from "../src/plan.ts";
 import { ubicarPatron, entradasDeLineas } from "../src/subtitulos.ts";
+import { tipografiaDeCarpeta, TIPOGRAFIA_ESTIMADA } from "../src/tipografia.ts";
 import { fpsFfmpeg } from "../src/render.ts";
 
 const decision = {
@@ -415,4 +416,39 @@ test("patrones de texto de Ger", () => {
   assert.match(xml, /SLIDE LEFT, SLIDE RIGHT, SLIDE LEFT/);
   assert.match(argumentosBorrador(plan, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, { ass: "s.ass", fuentes: "fuentes", salida: "x.mp4" }).join(" "), /ass=s.ass:fontsdir=fuentes/);
   assert.match(revisarPlan({ ...plan, patrones: [p3, { ...p3, desde: 3 }] }).join(), /se pisan/);
+});
+
+test("medidas de texto con fuentes reales", async (t) => {
+  // En Linux hay DejaVu; en la PC de edición la prueba real es con SF Pro Display y Apple Garamond de recursos/fuentes.
+  const regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+  const negrita = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+  try {
+    await fs.access(regular);
+    await fs.access(negrita);
+  } catch {
+    t.skip("sin DejaVu en esta máquina");
+    return;
+  }
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "fuentes-"));
+  await fs.mkdir(path.join(dir, "sub"));
+  await fs.copyFile(regular, path.join(dir, "a.ttf"));
+  await fs.copyFile(negrita, path.join(dir, "sub", "b.ttf"));
+  const tipo = await tipografiaDeCarpeta(dir, {
+    "sf-regular": { familia: /^dejavu sans$/i, peso: 400, cursiva: false },
+    "sf-bold": { familia: /^dejavu sans$/i, peso: 700, cursiva: false },
+    "garamond-italic": { familia: /^no existe$/i, peso: 400, cursiva: true },
+  });
+  assert.match(tipo.origen, /a\.ttf/);
+  assert.match(tipo.origen, /b\.ttf/);
+  // La negrita es más ancha que la regular; la que falta usa la estimación.
+  assert.ok(tipo.ancho("perdiendo", "sf-bold", 118) > tipo.ancho("perdiendo", "sf-regular", 118));
+  assert.equal(tipo.ancho("en la noche", "garamond-italic", 80), TIPOGRAFIA_ESTIMADA.ancho("en la noche", "garamond-italic", 80));
+  // libass mide por la celda: el tamaño del .ass es mayor que el de Premiere.
+  assert.ok(tipo.tamanoAss("sf-regular", 60) > 60);
+  // Con medidas reales, las subs quedan pegadas a los bordes de la clave.
+  const pt = Patron.parse({ tipo: 3, desde: 0, hasta: 2, lineas: [{ texto: "seguís", rol: "sub" }, { texto: "perdiendo", rol: "clave" }, { texto: "ventas hoy", rol: "sub" }] });
+  const u = ubicarPatron(pt, 1080, 1920, "organico", tipo);
+  const anchoClave = tipo.ancho("perdiendo", "sf-bold", 118);
+  assert.ok(Math.abs(u[2].x - u[0].x - anchoClave) <= 2, `${u[0].x} ${u[2].x} ${anchoClave}`);
+  assert.ok(Math.abs(u[1].x - 540) <= 1, "centrado en el cuadro");
 });

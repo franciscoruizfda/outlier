@@ -5,6 +5,7 @@
  */
 import type { Palabra, FraseTranscripta } from "./analisis.ts";
 import { zonaSegura } from "./zonas.ts";
+import { TIPOGRAFIA_ESTIMADA, type Tipografia } from "./tipografia.ts";
 import { lineaDeTiempo, TAMANO_POR_ROL, FUENTE_POR_ROL, type PlanEdicion, type Patron } from "./plan.ts";
 
 export interface PalabraEnLinea extends Palabra {
@@ -95,21 +96,19 @@ function limpia(p: string): string {
 }
 
 const FUENTES_ASS = {
-  "sf-regular": { nombre: "SF Pro Display", negrita: 0, cursiva: 0, ancho: 0.47 },
-  "sf-bold": { nombre: "SF Pro Display", negrita: 1, cursiva: 0, ancho: 0.5 },
-  "garamond-italic": { nombre: "Apple Garamond", negrita: 0, cursiva: 1, ancho: 0.4 },
+  "sf-regular": { nombre: "SF Pro Display", negrita: 0, cursiva: 0 },
+  "sf-bold": { nombre: "SF Pro Display", negrita: 1, cursiva: 0 },
+  "garamond-italic": { nombre: "Apple Garamond", negrita: 0, cursiva: 1 },
 } as const;
-
-/** Ancho aproximado de una línea (sin métricas de la fuente: alcanza para alinear bordes en el borrador). */
-export function anchoEstimado(texto: string, tamano: number, fuente: keyof typeof FUENTES_ASS, mayusculas: boolean): number {
-  return texto.length * tamano * FUENTES_ASS[fuente].ancho * (mayusculas ? 1.2 : 1);
-}
 
 export interface LineaUbicada {
   texto: string;
   rol: "sub" | "clave" | "ruptura";
   fuente: keyof typeof FUENTES_ASS;
+  /** Tamaño como en Premiere (em, px sobre el alto real). */
   tamano: number;
+  /** Tamaño para el .ass (libass mide por la celda de la fuente). */
+  tamanoAss: number;
   /** Alineación ASS (7 arriba-izquierda, 8 arriba-centro, 9 arriba-derecha) y punto de anclaje. */
   an: 7 | 8 | 9;
   x: number;
@@ -119,27 +118,37 @@ export interface LineaUbicada {
 /**
  * Ubica las líneas de un patrón como en el tutorial de Ger: clave centrada; en el de 3 y 4, la sub de arriba
  * alineada al borde izquierdo de la clave y la de abajo al borde derecho; en el de 2, la sub alineada a la
- * izquierda; la ruptura del de 4, centrada. Aire mínimo entre líneas, sin tocarse.
+ * izquierda; la ruptura del de 4, alineada al borde derecho de la clave. El bloque se centra en el cuadro y no
+ * sale de la zona segura. Aire mínimo entre líneas, sin tocarse.
  */
-export function ubicarPatron(pt: Patron, ancho: number, alto: number, destino: PlanEdicion["destino"]): LineaUbicada[] {
+export function ubicarPatron(
+  pt: Patron,
+  ancho: number,
+  alto: number,
+  destino: PlanEdicion["destino"],
+  tipo: Tipografia = TIPOGRAFIA_ESTIMADA,
+): LineaUbicada[] {
   const k = alto / 1920;
   const z = zonaSegura(ancho, alto, destino);
   const lineas = pt.lineas.map((l) => {
     const fuente = l.fuente ?? FUENTE_POR_ROL[l.rol];
     const tamano = Math.round((l.tamano ?? TAMANO_POR_ROL[l.rol]) * k);
     const texto = l.mayusculas ? l.texto.toUpperCase() : l.texto;
-    return { texto, rol: l.rol, fuente, tamano, ancho: anchoEstimado(texto, tamano, fuente, l.mayusculas) };
+    return { texto, rol: l.rol, fuente, tamano, tamanoAss: tipo.tamanoAss(fuente, tamano), ancho: tipo.ancho(texto, fuente, tamano) };
   });
   const aire = Math.round(4 * k);
-  const altoLinea = (t: number) => Math.round(t * 0.95);
+  // Paso entre líneas: 0,85 del tamaño (las cajas de libass se tocan, las letras no).
+  const altoLinea = (t: number) => Math.round(t * 0.85);
   const altoBloque = lineas.reduce((s, l) => s + altoLinea(l.tamano), 0) + aire * (lineas.length - 1);
   const margen = Math.round(20 * k);
   const arriba =
     pt.posicion === "arriba" ? z.arriba + margen : pt.posicion === "centro" ? Math.round(alto / 2 - altoBloque / 2) : alto - z.abajo - margen - altoBloque;
   const izq = z.izquierda;
   const der = ancho - z.derecha;
-  const cx = Math.round((izq + der) / 2);
   const clave = lineas.find((l) => l.rol === "clave")!;
+  // Centro del cuadro, corrido lo justo para que el bloque (lo más ancho entre clave y subs) no salga de la zona.
+  const mitad = Math.max(clave.ancho / 2, ...lineas.map((l) => l.ancho - clave.ancho / 2));
+  const cx = Math.round(Math.min(Math.max(ancho / 2, izq + mitad), der - mitad));
   const bordeIzq = Math.max(izq, Math.round(cx - clave.ancho / 2));
   const bordeDer = Math.min(der, Math.round(cx + clave.ancho / 2));
   const iClave = lineas.indexOf(clave);
@@ -148,23 +157,25 @@ export function ubicarPatron(pt: Patron, ancho: number, alto: number, destino: P
     let an: 7 | 8 | 9 = 8;
     let x = cx;
     if (l.rol === "sub" && (pt.tipo === 2 || i < iClave)) [an, x] = [7, bordeIzq];
-    else if (l.rol === "sub") [an, x] = [9, bordeDer];
-    const out: LineaUbicada = { texto: l.texto, rol: l.rol, fuente: l.fuente, tamano: l.tamano, an, x, y };
+    else if (l.rol === "sub" || l.rol === "ruptura") [an, x] = [9, bordeDer];
+    const out: LineaUbicada = { texto: l.texto, rol: l.rol, fuente: l.fuente, tamano: l.tamano, tamanoAss: l.tamanoAss, an, x, y };
     y += altoLinea(l.tamano) + aire;
     return out;
   });
 }
 
 /** Animaciones de Ger en ASS (tiempos de sus presets; el Bézier se aproxima con un movimiento más corto). */
-export function animacionAss(tipo: Patron["animacion"], i: number, x: number, y: number, k: number): string {
+export function animacionAss(tipo: Patron["animacion"], i: number, x: number, y: number, k: number, conDesenfoque = true): string {
   const r = Math.round;
+  // Las capas de glow llevan su propio desenfoque fijo: sin la transición de blur de la animación.
+  const d = (s: string) => (conDesenfoque ? s : "");
   if (tipo === "alternada") {
     // SLIDE LEFT (entra de derecha a izquierda, ~215 px) en las pares y SLIDE RIGHT (~130 px) en las impares.
     return i % 2 === 0
-      ? `\\move(${x + r(215 * k)},${y},${x},${y},0,600)\\fad(250,0)\\blur20\\t(0,250,\\blur1)`
-      : `\\move(${x - r(130 * k)},${y},${x},${y},0,400)\\fad(170,0)\\blur20\\t(0,170,\\blur1)`;
+      ? `\\move(${x + r(215 * k)},${y},${x},${y},0,600)\\fad(250,0)${d("\\blur20\\t(0,250,\\blur1)")}`
+      : `\\move(${x - r(130 * k)},${y},${x},${y},0,400)\\fad(170,0)${d("\\blur20\\t(0,170,\\blur1)")}`;
   }
-  if (tipo === "slide-up-clean") return `\\move(${x},${y + r(140 * k)},${x},${y},0,300)\\fad(230,0)\\blur10\\t(0,200,\\blur0)`;
+  if (tipo === "slide-up-clean") return `\\move(${x},${y + r(140 * k)},${x},${y},0,300)\\fad(230,0)${d("\\blur10\\t(0,200,\\blur0)")}`;
   if (tipo === "flicker") return `\\pos(${x},${y})\\alpha&HFF&\\t(0,40,\\alpha&H00&)\\t(40,80,\\alpha&HFF&)\\t(80,120,\\alpha&H00&)`;
   return `\\pos(${x},${y})`;
 }
@@ -186,22 +197,30 @@ export function entradasDeLineas(pt: Patron, palabras: Palabra[]): number[] {
 }
 
 /** Eventos ASS de un patrón: cada línea es un evento aparte; la clave lleva el glow de dos fases debajo. */
-export function eventosDePatron(pt: Patron, palabras: Palabra[], ancho: number, alto: number, destino: PlanEdicion["destino"]): string[] {
+export function eventosDePatron(
+  pt: Patron,
+  palabras: Palabra[],
+  ancho: number,
+  alto: number,
+  destino: PlanEdicion["destino"],
+  tipo: Tipografia = TIPOGRAFIA_ESTIMADA,
+): string[] {
   const k = alto / 1920;
-  const ubicadas = ubicarPatron(pt, ancho, alto, destino);
+  const ubicadas = ubicarPatron(pt, ancho, alto, destino, tipo);
   const entradas = entradasDeLineas(pt, palabras);
   const out: string[] = [];
   ubicadas.forEach((l, i) => {
     const f = FUENTES_ASS[l.fuente];
-    const base = `\\an${l.an}\\fn${f.nombre}\\fs${l.tamano}\\b${f.negrita}\\i${f.cursiva}`;
+    const base = `\\an${l.an}\\fn${f.nombre}\\fs${l.tamanoAss}\\b${f.negrita}\\i${f.cursiva}`;
     const anim = animacionAss(pt.animacion, i, l.x, l.y, k);
+    const animGlow = animacionAss(pt.animacion, i, l.x, l.y, k, false);
     const ini = tiempoAss(entradas[i]);
     const fin = tiempoAss(pt.hasta);
     const texto = escaparAss(l.texto);
     if (l.rol === "clave" && pt.glow) {
       // Glow en dos fases (Black Pro Mist y Black Pro Mist - 20): dos copias desenfocadas debajo de la clave.
-      out.push(`Dialogue: 2,${ini},${fin},Patron,,0,0,0,,{${base}${anim}\\bord0\\shad0\\blur18\\alpha&H90&}${texto}`);
-      out.push(`Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${anim}\\bord0\\shad0\\blur6\\alpha&HB0&}${texto}`);
+      out.push(`Dialogue: 2,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord0\\shad0\\blur18\\alpha&H90&}${texto}`);
+      out.push(`Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord0\\shad0\\blur6\\alpha&HB0&}${texto}`);
     }
     out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}}${texto}`);
   });
@@ -209,7 +228,7 @@ export function eventosDePatron(pt: Patron, palabras: Palabra[], ancho: number, 
 }
 
 /** Arma el archivo .ass completo: subtítulos de la voz + textos del plan. */
-export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
+export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipografia = TIPOGRAFIA_ESTIMADA): string {
   const { ancho, alto } = plan.resolucion;
   const vertical = alto > ancho;
   const base = Math.round(alto * (vertical ? 0.045 : 0.06));
@@ -224,7 +243,7 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
   const sombra = Math.max(1, Math.round(3 * k));
   const estilos = [
     // Base de Ger: SF Pro Display 60, sin la sombra por defecto de Premiere y con TR - Drop Shadow (sombra suave).
-    `Style: Sub,${plan.subtitulos.fuente},${Math.round(plan.subtitulos.tamano * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},2,${L},${R},${margenSub},1`,
+    `Style: Sub,${plan.subtitulos.fuente},${/^sf pro display$/i.test(plan.subtitulos.fuente) ? tipo.tamanoAss("sf-regular", Math.round(plan.subtitulos.tamano * k)) : Math.round(plan.subtitulos.tamano * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},2,${L},${R},${margenSub},1`,
     `Style: Patron,SF Pro Display,${Math.round(55 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},8,0,0,0,1`,
     `Style: gancho,Arial Black,${Math.round(base * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,${L},${R},${arriba},1`,
     `Style: enfasis,Arial Black,${Math.round(base * 1.4)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,5,${L},${R},0,1`,
@@ -250,7 +269,7 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[]): string {
       eventos.push(`Dialogue: 0,${tiempoAss(b.inicio)},${tiempoAss(b.fin)},Sub,,0,0,0,,${texto}`);
     }
   }
-  for (const pt of plan.patrones) eventos.push(...eventosDePatron(pt, palabras, ancho, alto, plan.destino));
+  for (const pt of plan.patrones) eventos.push(...eventosDePatron(pt, palabras, ancho, alto, plan.destino, tipo));
   for (const t of plan.textos) {
     eventos.push(`Dialogue: 1,${tiempoAss(t.desde)},${tiempoAss(t.hasta)},${t.estilo},,0,0,0,,{\\fad(80,80)}${escaparAss(t.texto)}`);
   }

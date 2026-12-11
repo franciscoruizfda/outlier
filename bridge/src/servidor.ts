@@ -20,6 +20,7 @@ import { argumentosBorrador } from "./render.ts";
 import { generarXmlPremiere } from "./premiere-xml.ts";
 import * as memoria from "./memoria.ts";
 import { guiaPng, ZONAS_9x16 } from "./zonas.ts";
+import { tipografiaDeCarpeta } from "./tipografia.ts";
 import { prepararProyecto, copiarAProyecto, CARPETAS_DE_GER, BINS_DE_GER } from "./proyecto.ts";
 import { analizarTema, analizarCarpeta, filtrarTemas } from "./musica.ts";
 import * as outlier from "./outlier.ts";
@@ -374,11 +375,13 @@ servidor.registerTool(
       const sondeos = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.sondeo]));
       const transcripciones = Object.fromEntries(Object.entries(analisis).map(([k, v]) => [k, v.transcripcion]));
       const palabras = palabrasEnLinea(plan, transcripciones);
-      await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras), "utf8");
+      // Medidas reales de las fuentes de Ger para alinear los patrones como en Premiere.
+      const tipografia = await tipografiaDeCarpeta(path.join(config.memoriaDir, "recursos", "fuentes"));
+      await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras, tipografia), "utf8");
       await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas, plan.subtitulos), "utf8");
       const xml = path.join(dir, "secuencia-premiere.xml");
       await fs.writeFile(xml, generarXmlPremiere(plan, sondeos, `Outlier ${trabajo}`), "utf8");
-      const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan) };
+      const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan), medidasDeTexto: tipografia.origen };
       // La LUT se copia a la carpeta del trabajo: así FFmpeg la lee por nombre, sin pelear con C:\ en Windows.
       let lut: string | undefined;
       if (plan.color.lut) {
