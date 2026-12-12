@@ -32,6 +32,14 @@ export function grafoEnArchivo(args: string[], archivo: string, viejo = false): 
 /** Momentos que se promedian por cuadro para el desenfoque de movimiento de los zooms. */
 export const SUBCUADROS = 8;
 
+/**
+ * Hasta qué segundo se muestra algo que termina en `fin`: se ve en todo cuadro que empieza antes de `fin`,
+ * igual que los textos del .ass. Así no queda un cuadro de más y un fondo no se va un cuadro antes que su texto.
+ */
+export function ultimoCuadro(fin: number, fps: number): number {
+  return Number(((Math.ceil(fin * fps - 1e-4) - 0.5) / fps).toFixed(5));
+}
+
 export function fpsFfmpeg(fps: number): string {
   const redondo = Math.round(fps);
   return Math.abs(fps - redondo) > 0.01 ? `${redondo * 1000}/1001` : String(redondo);
@@ -131,7 +139,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const ini = r3(b.enLinea);
     const fin = r3(b.enLinea + b.salida - b.entrada);
     filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${b.exposicion ? `,lutrgb=r='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':g='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':b='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)'` : ""}${filtroColor(plan.color, o.lut)},tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
-    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(b.enLinea + b.salida - b.entrada - 0.5 / fps)})'[vb${i}]`);
+    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${ultimoCuadro(b.enLinea + b.salida - b.entrada, fps)})'[vb${i}]`);
     video = `vb${i}`;
     if (b.conAudio && sondeo.tieneAudio) {
       filtros.push(`[${k}:a]atrim=start=${r3(b.entrada)}:end=${r3(b.salida)},asetpts=PTS-STARTPTS,adelay=${Math.round(ini * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[bra${i}]`);
@@ -149,8 +157,10 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const t = `((on-1)/(${f}*${sub}))`;
     const lateral: string[] = [];
     const Z = "(1" + plan.zooms.map((zm) => {
-      const a = r3(zm.enLinea);
-      const b = r3(zm.enLinea + zm.duracion - 0.5 / fps);
+      // El zoom cubre hasta el último subcuadro de su tramo: si terminara medio cuadro antes, el último
+      // cuadro promediaría subcuadros con zoom y sin zoom y saldría doble.
+      const a = Number((zm.enLinea - 0.5 / (fps * sub)).toFixed(5));
+      const b = Number((zm.enLinea + zm.duracion - 0.5 / (fps * sub)).toFixed(5));
       if (zm.tipo !== "suave") return `+${r3(zm.escala - 1)}*between(${t},${a},${b})`;
       const curva = CURVAS_DE_ZOOM[zm.curva];
       const avance = expresionDeProgreso(curva, zm.enLinea, zm.rampa ?? curva.rampa, t);
@@ -182,7 +192,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : esImagen ? ["-loop", "1", "-framerate", fpsFfmpeg(fps)] : []);
     const ini = r3(m.enLinea);
     filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p,tpad=stop_mode=clone:stop_duration=0.25[mo${i}]`);
-    filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion - 0.5 / fps)})'[vm${i}]`);
+    filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${ultimoCuadro(m.enLinea + m.duracion, fps)})'[vm${i}]`);
     video = `vm${i}`;
   });
 

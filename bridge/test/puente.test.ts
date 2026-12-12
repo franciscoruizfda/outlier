@@ -191,7 +191,7 @@ test("motion de HyperFrames: borrador, XML y revisión", () => {
   const args = argumentosBorrador(plan, sondeos, { salida: "x.mp4" });
   const i = args.indexOf("/hf/g.webm");
   assert.deepEqual(args.slice(i - 3, i + 1), ["-c:v", "libvpx-vp9", "-i", "/hf/g.webm"]);
-  assert.match(args.join(" "), /overlay=eof_action=pass:enable='between\(t,0.5,2.483\)'\[vm0\]/);
+  assert.match(args.join(" "), /overlay=eof_action=pass:enable='between\(t,0.5,2.48333\)'\[vm0\]/);
   const xml = generarXmlPremiere(plan, sondeos, "m");
   assert.match(xml, /<name>motion-gancho<\/name>/);
   assert.equal((xml.match(/<track>/g) ?? []).length, 5);
@@ -572,11 +572,15 @@ test("curvas de zoom de los presets de Ger", async () => {
   const s30 = { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true };
   const args = argumentosBorrador(fuera, { "/a.mp4": s30, "/b.mp4": s30 }, { salida: "x.mp4" });
   const grafo = args[args.indexOf("-filter_complex") + 1];
-  assert.ok(grafo.includes("[vb0]fps=30,tpad=stop_mode=clone:stop_duration=0.2,fps=30*8,perspective=x0='W/2-(W/(2*(1+between(((on-1)/(30*8)),1.6,2.983)*(0.2+-0.2*(3*pow(clip("), "zoom out con perspective después del B-roll");
+  assert.ok(grafo.includes("[vb0]fps=30,tpad=stop_mode=clone:stop_duration=0.2,fps=30*8,perspective=x0='W/2-(W/(2*(1+between(((on-1)/(30*8)),1.59792,2.99792)*(0.2+-0.2*(3*pow(clip("), "zoom out con perspective después del B-roll");
   assert.ok(grafo.includes("tmix=frames=8,select='eq(mod(n,8),7)',setpts=N/(30)/TB,fps=30"));
   const sinBlur = argumentosBorrador({ ...fuera, desenfoqueDeZoom: false }, { "/a.mp4": s30, "/b.mp4": s30 }, { salida: "x.mp4" }).join(" ");
   assert.ok(!sinBlur.includes("tmix") && sinBlur.includes("perspective"));
-  const { grafoEnArchivo } = await import("../src/render.ts");
+  const { grafoEnArchivo, ultimoCuadro } = await import("../src/render.ts");
+  // Un final a mitad de cuadro (371,36) no pierde su último cuadro; el zoom llega al último subcuadro (2,99583 < 2,99792).
+  assert.equal(ultimoCuadro(371.36 / 30, 30), Number((371.5 / 30).toFixed(5)));
+  assert.equal(ultimoCuadro(372 / 30, 30), Number((371.5 / 30).toFixed(5)));
+  assert.ok((90 * 8 - 1) / 240 < 2.99792 && 90 * 8 / 240 > 2.99792);
   const enArchivo = grafoEnArchivo(args, "filtros.txt");
   assert.equal(enArchivo.grafo, grafo);
   assert.deepEqual(enArchivo.args.slice(enArchivo.args.indexOf("-/filter_complex"), enArchivo.args.indexOf("-/filter_complex") + 2), ["-/filter_complex", "filtros.txt"]);
