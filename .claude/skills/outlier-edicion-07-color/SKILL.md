@@ -27,5 +27,10 @@ Imagen pareja y con el look de la marca.
 4. Ajustes finos en `color`: `brillo` (-0,1 a 0,1), `contraste` (0,9 a 1,15), `saturacion` (0,9 a 1,2).
 5. Verificá con `ver_fotogramas` del borrador que la piel no quede naranja ni gris.
 
+- **Método de corrección básica (formación Incubadora Edición, material no log):** en Lumetri, Automático primero y
+  después ajuste a mano de saturación (hasta unos 115, tope 130), contraste, resaltados, blancos y negros. Los números
+  cambian con cada clip; lo que se repite es el orden. La clase corrige todos los videos, pero Ger corrige solo si
+  hace falta: manda lo de Ger. No cubre material log (los LUTs de log siguen pendientes de Ger).
+
 ## En el plan
 `color` (lut con ruta completa, brillo, contraste, saturacion). En Premiere, Ger afina con Lumetri.

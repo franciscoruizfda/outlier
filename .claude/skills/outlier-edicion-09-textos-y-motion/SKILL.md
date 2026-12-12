@@ -92,6 +92,11 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
 5. Nada tapa la cara en el momento clave ni el CTA, y todo texto va dentro de la zona segura del `destino`
    (motion de HyperFrames incluido: diseñalo dentro de la zona útil).
 
+### Animación para anuncios (formación que tomó Ger)
+- Pantalla con profundidad: el objeto nítido y debajo una copia desenfocada (3-4). La textura puede ir en Diferencia.
+- Transformar va debajo del VFX en el orden de efectos.
+- **Anuncios de Instagram:** nada de texto en la franja de abajo, donde va el botón del anuncio.
+
 ## En el plan
 `textos[]`, `patrones[]` (con `animacion`, `glow` y `fusion`, ver paso 8), `pantallas[]` (desde, hasta, estilo,
 fondo, detalle, ambiente, protagonista, entrada, textura, nota), `motion[]` (id, descripcion, composicion,

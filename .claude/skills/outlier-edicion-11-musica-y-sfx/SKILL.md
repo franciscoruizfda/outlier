@@ -109,5 +109,19 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    - Memoria colectiva: sonidos que casi todos asocian a una emoción o un recuerdo, para momentos fuertes.
 9. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
 
+### Diseño sonoro de las formaciones que tomó Ger
+Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como receta.
+- **Un sonido por movimiento.** Si en pantalla no se mueve nada, puede no haber sonido.
+- **Niveles de partida:** whoosh entre -3 y -5 dB, impacto alrededor de -7 dB. Mezcla general: diálogo -6 a -12 dB
+  (hasta -3 en redes), música -18 a -25, ambientes -20 a -30, SFX -10 a -20.
+- **Si la voz calla,** la música o el ambiente puede subir hasta unos -6 dB y volver a bajar cuando vuelve la voz.
+- **Click por palabra:** un fotograma antes de que aparezca la palabra.
+- **El riser se corta en el impacto,** no sigue después. Frase fuerte: riser antes y hit en la palabra.
+- **Drone** para sostener tensión en un tramo.
+- **Cambio a mood oscuro:** bajar el tono 5 o 6 semitonos, reverb, drone y riser.
+- **Subida de velocidad:** 120 / 140 / 160 %. Parpadeo: sonido de cámara a velocidad 200.
+- **Corte con eco:** reverb "Gran salón" y volumen a silencio en 7 fotogramas.
+- **Voz:** estas clases usan pasa altos de 105-121 Hz; Ger usa los valores de su tutorial (paso 5). Manda Ger.
+
 ## En el plan
 `musica[]` (tema, link, licencia, archivo, desde, hasta, volumenDb), `sfx[]` (descripcion, enLinea, archivo).

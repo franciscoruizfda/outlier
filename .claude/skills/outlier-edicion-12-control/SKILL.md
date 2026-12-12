@@ -29,5 +29,7 @@ Que a Ger le llegue algo que ya pasó todos los controles.
 5. Puntuá con la rúbrica. Si algo queda debajo de 4, corregí (máximo 2 vueltas; después mostrale a Ger qué falta).
 6. Hoja final de 6 cuadros (`columnas: 3, filas: 2`) de todo el video para mandarle a Ger.
 
+- **Anuncios de Instagram:** revisá que no haya texto en la franja de abajo, donde va el botón.
+
 ## Sale
 Puntaje, hoja de 6 cuadros y la lista de lo que queda para Premiere.

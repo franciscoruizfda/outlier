@@ -46,5 +46,20 @@ Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio
 - **Dirección del movimiento:** si una toma se mueve de izquierda a derecha, la siguiente sigue igual; de izquierda
   a derecha se siente como avance (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 
+### De las formaciones que tomó Ger (Incubadora Edición)
+Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de Ger.
+- **Primero material del cliente**; el stock va después.
+- **Un VFX por clip de B-roll**, no más. En el orden de efectos, Transformar va debajo del VFX.
+- **Zoom de entrada:** zoom brusco 125→100 y enseguida un zoom lento. En el hook, 198→100 en unos 24 fotogramas.
+  Zooms de énfasis entre 100 y 120.
+- **Transición por desenfoque:** 25→0 en unos 15 fotogramas.
+- **Textura Off Black + Noise en Superposición:** 19-20 % sobre la persona, 50-60 % sobre B-roll oscuro.
+- **Flash:** exposición 2 con desenfoque 25.
+- **Enumeración con íconos:** cada ícono entra en el momento en que se nombra.
+- **Ráfaga:** unos 6 clips cortos seguidos y uno fuerte para cerrar.
+- **Cartel detrás de la cabeza:** Mosaico (unos 190 bloques) + Grid Overlay.
+- Recursos del inventario que usan estas clases: Motion Pulse, Saturn's Ring, FINE CUT.
+- Anotá cada zoom, desenfoque o VFX en `broll[].nota` o en `notas` con el segundo, para armarlo en Premiere.
+
 ## En el plan
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).
