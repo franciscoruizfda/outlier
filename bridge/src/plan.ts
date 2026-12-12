@@ -82,8 +82,8 @@ export const LineaPatron = z.object({
   texto: z.string().min(1),
   /** sub: subpalabra; clave: la palabra clave (una por patrón, en el medio y destacada); ruptura: 4.ª línea del patrón de 4. */
   rol: z.enum(["sub", "clave", "ruptura"]),
-  /** Tamaño en px sobre 1920 de alto. Por defecto: sub 55, clave 118, ruptura 80. */
-  tamano: z.number().min(20).max(260).optional(),
+  /** Tamaño en px sobre 1920 de alto. Sin dato: sub 50, clave hasta casi tocar el margen, ruptura un poco más chica que la clave. */
+  tamano: z.number().min(20).max(450).optional(),
   /** Por defecto: sub sf-regular, clave sf-bold, ruptura garamond-italic. */
   fuente: FuentePatron.optional(),
   /** Mayúsculas solo si el texto es irregular: compactan el bloque. */
@@ -103,6 +103,8 @@ export const Patron = z.object({
   glow: z.boolean().default(true),
   /** RGB + NOISE de Ger: en el borrador se aproxima con un leve corrimiento rojo y verde azulado; el ruido va en Premiere. */
   rgb: z.boolean().default(true),
+  /** Patrón de 2: dónde va la subpalabra respecto de la clave. Ger la centra casi siempre. En 3 y 4 no se usa. */
+  alinea: z.enum(["izquierda", "centro", "derecha"]).default("centro"),
   /** Color del texto: blanca sobre la persona o fondos oscuros; negra sobre fondos claros (pantallas blancas). */
   tinta: z.enum(["blanca", "negra"]).default("blanca"),
   /**
@@ -377,7 +379,7 @@ export function revisarPlan(plan: PlanEdicion): string[] {
  */
 export const TAMANO_POR_ROL = { sub: 50, clave: 118, ruptura: 83 } as const;
 /** Tope de la clave cuando se ajusta sola al margen (una palabra corta no se vuelve gigante). */
-export const TAMANO_MAXIMO_CLAVE = 200;
+export const TAMANO_MAXIMO_CLAVE = 420;
 export const RUPTURA_SOBRE_CLAVE = 0.7;
 export const FUENTE_POR_ROL = { sub: "sf-regular", clave: "sf-bold", ruptura: "garamond-italic" } as const;
 

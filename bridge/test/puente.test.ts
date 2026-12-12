@@ -17,6 +17,7 @@ import { problemasDePatron, Patron } from "../src/plan.ts";
 import { ubicarPatron, entradasDeLineas } from "../src/subtitulos.ts";
 import { tipografiaDeCarpeta, TIPOGRAFIA_ESTIMADA } from "../src/tipografia.ts";
 import { fpsFfmpeg } from "../src/render.ts";
+import { sePuedeMedir, ubicarPatronFino, eventosDePatronFino, tiempoDeCuadro } from "../src/patrones.ts";
 
 const decision = {
   decision: "Abrir con la objeción más fuerte",
@@ -508,4 +509,25 @@ test("medidas de texto con fuentes reales", async (t) => {
   assert.ok(anchoClave <= 800 && anchoClave > 600, `la clave llega casi al margen: ${anchoClave}`);
   assert.ok(Math.abs(u[2].x - u[0].x - anchoClave) <= 2, `${u[0].x} ${u[2].x} ${anchoClave}`);
   assert.ok(Math.abs(u[1].x - 540) <= 1, "centrado en el cuadro");
+  // Motor fino (con las letras reales): la tinta de la clave va de 140 a 940, las subs pegan a sus bordes
+  // y ninguna línea toca a la de arriba.
+  assert.ok(sePuedeMedir(pt, tipo));
+  assert.ok(!sePuedeMedir(Patron.parse({ ...pt, tipo: 4, lineas: [...pt.lineas, { texto: "ya", rol: "ruptura" }] }), tipo), "falta Garamond: se usa el estimado");
+  const fino = ubicarPatronFino(pt, 1080, 1920, "organico", tipo);
+  assert.ok(Math.abs(fino[1].tinta[0] - 140) < 4 && Math.abs(fino[1].tinta[2] - 940) < 4, `${fino[1].tinta}`);
+  assert.equal(fino[0].tamano, 50);
+  assert.ok(Math.abs(fino[0].tinta[0] - fino[1].tinta[0]) < 1 && Math.abs(fino[2].tinta[2] - fino[1].tinta[2]) < 1);
+  assert.ok(fino[0].tinta[1] < fino[1].tinta[1] && fino[1].tinta[3] < fino[2].tinta[3]);
+  assert.ok(Math.abs(fino[2].tinta[3] - (1920 - 490 - 22)) < 1, "apoyado sobre la zona segura");
+  // Patrón de 2: la sub va centrada salvo que se pida otra cosa.
+  const p2 = Patron.parse({ tipo: 2, desde: 0, hasta: 2, lineas: [{ texto: "manejan", rol: "sub" }, { texto: "un negocio", rol: "clave" }] });
+  const c2 = ubicarPatronFino(p2, 1080, 1920, "organico", tipo);
+  assert.ok(Math.abs((c2[0].tinta[0] + c2[0].tinta[2]) / 2 - 540) < 1);
+  assert.ok(Math.abs(ubicarPatronFino({ ...p2, alinea: "derecha" }, 1080, 1920, "organico", tipo)[0].tinta[2] - 940) < 4);
+  // Cuadro por cuadro: muchos eventos, todos dentro del tramo, y el texto escapado.
+  const ev = eventosDePatronFino({ ...p2, lineas: [p2.lineas[0], { ...p2.lineas[1], texto: "un {negocio}" }] }, [0.2, 0.6], 1080, 1920, 23.976, "organico", tipo);
+  assert.ok(ev.length > 100);
+  assert.ok(ev.every((e) => /^Dialogue: \d,0:00:0[0-2]\.\d\d,0:00:0[0-2]\.\d\d,Patron,/.test(e)));
+  assert.ok(!ev.some((e) => /\{negocio\}/.test(e)));
+  assert.equal(tiempoDeCuadro(24, 24), "0:00:00.98");
 });

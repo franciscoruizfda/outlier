@@ -16,6 +16,10 @@ export interface Tipografia {
   ancho(texto: string, fuente: FuenteTexto, tamano: number): number;
   /** Tamaño para el .ass que se ve igual que `tamano` en Premiere. */
   tamanoAss(fuente: FuenteTexto, tamano: number): number;
+  /** Cajas de tinta de cada letra (x1, y1, x2, y2 con la línea de base en y = 0), o null si falta esa fuente. */
+  cajas?(texto: string, fuente: FuenteTexto, tamano: number): number[][] | null;
+  /** Métricas para libass: alto de celda y ascendente, en em. null si falta esa fuente. */
+  metricas?(fuente: FuenteTexto): { celda: number; ascenso: number } | null;
   /** De dónde salen las medidas: "estimadas" o los archivos de fuente usados. */
   origen: string;
 }
@@ -104,6 +108,22 @@ export async function tipografiaDeCarpeta(carpeta: string, buscadas = BUSCADAS):
     tamanoAss: (fuente, tamano) => {
       const c = elegida[fuente];
       return c ? Math.round(tamano * celda(c)) : tamano;
+    },
+    cajas: (texto, fuente, tamano) => {
+      const c = elegida[fuente];
+      if (!c) return null;
+      const out: number[][] = [];
+      c.font.forEachGlyph(texto, 0, 0, tamano, { kerning: true }, (g, x, y, s) => {
+        const b = g.getPath(x, y, s).getBoundingBox();
+        if (b.x2 > b.x1) out.push([b.x1, b.y1, b.x2, b.y2]);
+      });
+      return out;
+    },
+    metricas: (fuente) => {
+      const c = elegida[fuente];
+      if (!c) return null;
+      const os2 = c.font.tables.os2 as { usWinAscent?: number } | undefined;
+      return { celda: celda(c), ascenso: (os2?.usWinAscent ?? c.font.ascender) / c.font.unitsPerEm };
     },
     origen: usadas.length ? usadas.join(", ") : "estimadas",
   };

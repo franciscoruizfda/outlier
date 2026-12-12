@@ -71,12 +71,14 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 ### Reglas de tamaño y densidad de los patrones (corrección de Ger sobre la prueba de Pablo, 12/12/2026)
 - **Subpalabras: siempre 50, SF Pro Display Regular.** No se agrandan.
 - **La clave no tiene tamaño fijo:** se agranda hasta que casi toque el margen. No pongas `tamano` en la clave: el puente la ajusta sola al ancho (con tope 200). Poné `tamano` solo para achicarla si tapa la cara.
-- **Patrón de 4:** la última línea va en Apple Garamond, parecida a la línea del medio de un patrón de 3 pero un poco más chica (el puente la deja cerca del 70 % de la clave).
+- **Patrón de 4:** la última línea va en Apple Garamond, parecida a la línea del medio de un patrón de 3 pero un poco más chica (el puente la deja en 112 como mucho, nunca más del 92 % de su clave).
 - **La clave puede ir en Garamond** (`fuente: "garamond-italic"` en la clave), sobre todo en patrones de 2 y 3: "quedate / porque este video", "que tienen / un puesto laboral / importante", "muchísimo / estrés".
 - **Mayúsculas solo a veces:** "EN LA NOCHE", "DE CLIENTAS", "Y LA GRASA". La mayoría va en minúscula.
 - **Densidad:** en un video de venta de 1:30 Ger usa patrones casi de corrido (16 en el primer minuto), no 8 sueltos. Casi cada frase es un patrón de 1, 2, 3 o 4, y la clave puede ser la frase entera ("es para vos", "los antojos", "que genera", "empiezan a aparecer", "a causa de esto?"), no solo un sustantivo.
 - **No saques frases para acortar** si Ger no lo pidió: "¿Qué es lo que le sucede / a causa de esto?" era un patrón suyo.
-- **Fondo claro:** sobre pantallas blancas el texto va negro (`tinta: "negra"`).
+- **Fondo claro:** sobre pantallas blancas el texto va negro (`tinta: "negra"`) y el bloque centrado en el cuadro (`posicion: "centro"`).
+- **Patrón de 2:** la subpalabra va centrada (`alinea: "centro"`, por defecto); a veces Ger la corre a la izquierda o a la derecha de la clave (`alinea`).
+- **Cómo lo dibuja el borrador:** con las fuentes de Ger en `recursos/fuentes`, el puente mide letra por letra, apila las líneas pegadas sin que se toquen y anima cuadro por cuadro con los recorridos de SLIDE LEFT, SLIDE RIGHT y Slide up CLEAN. No hace falta ningún script aparte. Si falta una fuente, ese patrón sale con medidas estimadas: avisalo.
 - Ejemplo completo de Ger para este video, en orden: si sos / **una mujer** / mayor / *de 30 años* · que sufre ansiedad / **EN LA NOCHE** · *quedate* / porque este video · **es para vos** · la mayoría / **DE CLIENTAS** / de mi programa / *son mujeres* · que tienen / *un puesto laboral* / importante · manejan / **un negocio** · y eso sabemos / **que genera** (negra) · muchísimo / *estrés* (negra) · ¿Qué es lo que le sucede / **a causa de esto?** · y cuando llega la noche / **empiezan a aparecer** · **los antojos** · no lleguen / **Y LA GRASA** / mucho menos / *desaparezca* · con un / *nutricionista* / de manera · lo más / **rápido posible** (negra) · Además les / **damos a todas**.
 
 ## En el plan

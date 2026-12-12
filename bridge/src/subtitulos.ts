@@ -6,6 +6,7 @@
 import type { Palabra, FraseTranscripta } from "./analisis.ts";
 import { zonaSegura } from "./zonas.ts";
 import { TIPOGRAFIA_ESTIMADA, type Tipografia } from "./tipografia.ts";
+import { sePuedeMedir, eventosDePatronFino, tiempoDeCuadro } from "./patrones.ts";
 import { lineaDeTiempo, TAMANO_POR_ROL, TAMANO_MAXIMO_CLAVE, RUPTURA_SOBRE_CLAVE, FUENTE_POR_ROL, type PlanEdicion, type Patron } from "./plan.ts";
 
 export interface PalabraEnLinea extends Palabra {
@@ -395,10 +396,18 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
           return resaltar.has(limpia(p)) ? `{\\c&H0000E5FF&}${t}{\\c&H00FFFFFF&}` : t;
         })
         .join(" ");
-      eventos.push(`Dialogue: 0,${tiempoAss(b.inicio)},${tiempoAss(b.fin)},Sub,,0,0,0,,${texto}`);
+      // Tiempos al cuadro: así un subtítulo no queda un cuadro de más sobre el cambio de plano.
+      const alCuadro = (s: number) => tiempoDeCuadro(Math.round(s * plan.resolucion.fps), plan.resolucion.fps);
+      eventos.push(`Dialogue: 0,${alCuadro(b.inicio)},${alCuadro(b.fin)},Sub,,0,0,0,,${texto}`);
     }
   }
-  for (const pt of plan.patrones) eventos.push(...eventosDePatron(pt, palabras, ancho, alto, plan.destino, tipo));
+  // Con las fuentes de Ger, los patrones se dibujan midiendo la tinta y cuadro por cuadro; sin ellas, estimados.
+  const fps = plan.resolucion.fps;
+  plan.patrones.forEach((pt) => {
+    if (!sePuedeMedir(pt, tipo)) return void eventos.push(...eventosDePatron(pt, palabras, ancho, alto, plan.destino, tipo));
+    const pegado = plan.patrones.some((o) => o !== pt && Math.abs(o.desde - pt.hasta) < 0.03);
+    eventos.push(...eventosDePatronFino(pt, entradasDeLineas(pt, palabras), ancho, alto, fps, plan.destino, tipo, pegado));
+  });
   for (const t of plan.textos) {
     eventos.push(`Dialogue: 1,${tiempoAss(t.desde)},${tiempoAss(t.hasta)},${t.estilo},,0,0,0,,{\\fad(80,80)}${escaparAss(t.texto)}`);
   }
