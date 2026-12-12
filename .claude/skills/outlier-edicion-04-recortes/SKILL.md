@@ -1,0 +1,46 @@
+---
+name: outlier-edicion-04-recortes
+description: Paso 4 de la edición: recortes. Sacar silencios, muletillas, respiraciones y tomas repetidas, y armar los segmentos con ritmo. Usar cuando haya que cortar el material.
+---
+
+# Recortes
+
+> Paso 4 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: recortes` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Una pista principal sin aire muerto, con el ritmo del modo.
+
+## Cómo
+1. **Margen de Ger:** cada segmento empieza **un fotograma antes** de que arranque la voz (≈0,042 s a 23,976 fps)
+   y termina un poco después de que termina, **nunca al ras**. Nunca cortes en medio de una palabra (fuente:
+   tutorial de Ger "Recorte de silencios").
+2. Sacá silencios de más de 0,3 s y muletillas. **Las respiraciones casi siempre se quitan**, salvo que una pausa
+   sea buscada (en storytelling, anotala). En Premiere Ger lo hace con D (avanzar) y X (borrar).
+3. Tomas repetidas: usá la elegida en el paso 2.
+4. Orden: el del mapa de escenas (el gancho puede venir de más adelante del bruto).
+5. **Clips sacados de un video largo (podcast, entrevista, vivo):** no publiques el fragmento tal cual, armalo.
+   Buscá un problema que se discuta (no "momentos buenos") y armá dos bloques: **problema** (gancho con un problema
+   que el público no sabe que tiene + por qué pasa) y **solución** (la salida + CTA opcional, por ejemplo ver el
+   episodio completo). Reordená para que lo más persuasivo vaya primero, aunque en el original esté al final, y
+   revisá que se entienda sin haber visto el resto. Fuente: guía "Clips virales para podcasts" (Universidad de
+   Edición), que se apoya en los niveles de conciencia de Eugene Schwartz.
+6. **Ritmo de corte:** con voz, el tempo son las palabras o las frases: cortá por palabra o por frase, no al azar.
+   En los tramos con música (montajes, intros sin voz), cortá en múltiplos del beat (1, 2, 4 u 8 cortes por beat,
+   o 1 cada 2 o cada 4) y acelerá a medida que sube la curva dramática. Si hay voz y música, combiná los dos
+   (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
+7. Cada corte de voz lleva un crossfade de audio corto (2 a 4 cuadros) para que no se escuche (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
+7b. **Cortes en J y en L:** no cortes audio e imagen en el mismo punto. El cerebro sigue el sonido: si el audio
+   no salta, nadie nota el corte. **L** = cambia la imagen y el audio anterior sigue un momento (`corteAudio`
+   positivo). **J** = el audio de lo que viene entra antes que su imagen (`corteAudio` negativo). Con 0,3 a 0,5 s
+   alcanza. Usalos en cambios de cámara o de toma dentro de la misma idea, en entrevistas y podcasts, y para
+   anticipar la frase que viene (J) o dejar respirar una que pega (L). En cortes secos buscados (ráfagas, gancho)
+   no van (fuente: Mr Edit, @mredit510, reel "corte en J y en L"; Ger lo pidió).
+8. Revisá que la duración total quede cerca de `duracionObjetivo`.
+
+## En el plan
+`segmentos[]` (id, fuente, entrada, salida, `corteAudio` para J/L con el segmento anterior, nota), `estructura[]`, `duracionObjetivo`.

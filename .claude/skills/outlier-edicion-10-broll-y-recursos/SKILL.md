@@ -1,0 +1,69 @@
+---
+name: outlier-edicion-10-broll-y-recursos
+description: Paso 10 de la edición: B-roll, overlays y transiciones del inventario. Usar cuando haya que ilustrar lo que se dice o sumar recursos visuales.
+---
+
+# B-roll y recursos
+
+> Paso 10 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: broll-y-recursos` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Que cada recurso visual ilustre lo que se dice en ese momento o marque un cambio, nunca de relleno.
+
+## Cómo
+1. **El B-roll apoya la idea sin ser literal:** nada de stock obvio ("estaba cansado" → alguien bostezando).
+   Mejor una metáfora visual o una **prueba en pantalla** (captura, foto, dato) de cada afirmación. La imagen no
+   compite con el mensaje (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
+   **Regla de Ger: depende de la narrativa.** Si la pieza cuenta una historia (storytelling, narrativa a
+   desarrollar), usá **metáforas** que enriquezcan la historia. Si no hay narrativa (venta directa, pieza
+   correcta), usá algo que tenga que ver con la idea sin ser literal, o una prueba o un dato.
+   Antes de cada toma preguntate: ¿se alinea con lo que quiero transmitir acá? Si no tiene un porqué, no va
+   (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
+   Tres tipos de apoyo: **metáfora** ("sentía que no avanzaba" → alguien en una cinta que no se mueve),
+   **informativo** (gráfico o número cuando el dato cuesta seguirlo de oído) y **prueba** ("trabajé con X" → la
+   foto; "gané X" → la captura).
+2. B-roll: del material del cliente primero; si no alcanza, de `recursos/elementos` (por ejemplo los clips
+   verticales) según el inventario. Cada B-roll dura lo que dura la idea (1 a 3 s en venta).
+3. **Fondos y pantallas animadas** (de `recursos`: lisos, con textura, tecnológicos u orgánicos) para sostener
+   datos y frases clave. Reusalos sin que se note: teñidos con la paleta de la marca, con un efecto y con la
+   tipografía del cliente; anotá en `notas` el color y el efecto para Premiere (fuente: Diego Hernández,
+   "editar 10x más rápido").
+4. Overlays y transiciones (glitch, light leaks, film burn, wipes): solo en cambios de tramo o para enfatizar; anotá
+   el nombre exacto del inventario en `broll[].nota` o en `notas` para Premiere.
+5. `conAudio: false` salvo que el sonido del B-roll sume.
+6. Si falta material para ilustrar una idea, no lo rellenes con cualquier cosa: anotá en `notas` el segundo exacto
+   y qué haría falta (por ejemplo "0:12 · falta toma del producto en uso"), para que Ger lo pida al cliente.
+7. Revisá con `hoja_de_contactos` que los B-roll no rompan el ritmo ni tapen subtítulos.
+- **Ritmo interno:** el dinamismo depende más de cuánto se mueve lo que hay dentro de la toma que de la cantidad de
+  cortes. Música rápida con cámara lenta no funciona; un timelapse o una toma rápida da velocidad sin saturar.
+- **Entrar y salir del B-roll con J/L:** el sonido del B-roll (si tiene, `conAudio`) puede entrar un poco antes
+  que su imagen y la voz seguir sobre la imagen que viene; así el cambio no se siente (fuente: Mr Edit, @mredit510, reel "corte en J y en L"; Ger lo pidió).
+- **Dirección del movimiento:** si una toma se mueve de izquierda a derecha, la siguiente sigue igual; de izquierda
+  a derecha se siente como avance (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+
+### De las formaciones que tomó Ger (Incubadora Edición)
+Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de Ger.
+- **Primero material del cliente**; el stock va después.
+- **Un VFX por clip de B-roll**, no más. En el orden de efectos, Transformar va debajo del VFX.
+- **Zoom de entrada:** zoom brusco 125→100 y enseguida un zoom lento. En el hook, 198→100 en unos 24 fotogramas.
+  Zooms de énfasis entre 100 y 120.
+- **Transición por desenfoque:** 25→0 en unos 15 fotogramas.
+- **Textura Off Black + Noise en Superposición:** 19-20 % sobre la persona, 50-60 % sobre B-roll oscuro.
+- **Flash:** exposición 2 con desenfoque 25.
+- **Enumeración con íconos:** cada ícono entra en el momento en que se nombra.
+- **Ráfaga:** unos 6 clips cortos seguidos y uno fuerte para cerrar.
+- **Cartel detrás de la cabeza:** Mosaico (unos 190 bloques) + Grid Overlay.
+- Recursos del inventario que usan estas clases: Motion Pulse, Saturn's Ring, FINE CUT.
+- Anotá cada zoom, desenfoque o VFX en `broll[].nota` o en `notas` con el segundo, para armarlo en Premiere.
+
+- **Datos privados en capturas:** si un B-roll muestra nombres, teléfonos o mensajes de clientes, poné `desenfoque` (0 a 60) en ese B-roll. Para que no se lean usá 30 o más y comprobalo en una captura del borrador. El borrador lo difumina, pero al XML el clip llega nítido y solo marcado "(DESENFOCAR)": para datos de clientes dejá además en el proyecto una copia ya difuminada y usá esa como fuente, así no puede exportarse sin tapar. `espejar: true` voltea un B-roll espejado.
+
+- **Sin degradé sobre el B-roll (Ger):** el `black.png` no va encima de un B-roll, y los textos que caen sobre B-roll van centrados en la toma (ver skill 08).
+
+## En el plan
+`broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).

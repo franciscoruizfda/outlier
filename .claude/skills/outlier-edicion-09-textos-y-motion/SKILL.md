@@ -1,0 +1,105 @@
+---
+name: outlier-edicion-09-textos-y-motion
+description: Paso 9 de la edición: patrones de texto y motion graphics. Ganchos, palabras clave, call outs y títulos con MOGRTs del inventario o motion a medida en HyperFrames con fondo transparente. Usar cuando haya que armar textos en pantalla o animaciones.
+---
+
+# Patrones de texto y motion
+
+> Paso 9 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: textos-y-motion` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesional.
+
+## Cómo
+1. Por cada texto o pantalla del mapa de escenas, elegí el camino como lo hace Ger:
+   - **Premiere (la gran mayoría):** pantallas, textos y gráficos que Ger arma en Premiere con sus MOGRTs, presets
+     y la forma que enseña en sus tutoriales. Van en `textos[]` con `mogrt` y, si hace falta, una marca que explique
+     cómo armarla. Es la opción por defecto.
+   - **After Effects (solo animación compleja):** cámara 3D, profundidad, tracking o algo que en Premiere no se
+     puede. No lo armás vos: dejalo como marca en Premiere con la descripción para que Ger lo haga en After, y
+     anotalo en `notas`.
+   - **HyperFrames (motion a medida que hace el agente):** cuando no hay MOGRT que sirva y no hace falta After
+     (dato animado, gráfico, gancho especial). Sale con fondo transparente y Ger lo puede retocar.
+1b. **Kit del cliente:** buscá `lecciones/clientes/<cliente>/kit-de-textos.md`. Si existe, usá esos MOGRTs,
+   tipografías, colores y animaciones: el estilo tiene que ser el mismo en todas sus piezas. Si es la primera
+   pieza del cliente, al terminar proponé ese archivo (estado `propuesta`) con lo que usaste, para que Ger lo
+   apruebe y quede como base (fuente: Diego Hernández, "editar 10x más rápido").
+2. Cada texto entra **con su palabra** (±0,1 s, usá los tiempos de la transcripción) y sale antes de tapar lo
+   siguiente.
+3. Estilos simples en el plan (`textos[]` con `estilo`: gancho, enfasis, cta, titulo, dato) y `mogrt` con el nombre
+   exacto del inventario.
+4. Motion a medida:
+   - Usá la skill de HyperFrames (y `motion-designer` para curvas y tiempos, si está instalada) para crear la composición en
+     `D:\Outlier\HyperFrames\<trabajo>-<id>`, 1080x1920, 30 fps, **html y body con `background: transparent`**.
+   - Lo grande entra lento y lo chico rápido; nada de fundidos genéricos; nada quieto más de 2 s.
+   - `render_motion` → MOV ProRes 4444 (Premiere) y WebM con alfa (borrador). Analizá el MOV con
+     `analizar_material` (`transcribir: false`) y cargalo en `motion[]` del plan.
+3b. **Efectos de texto de Ger (los únicos, con todo montado;** tutorial "Patrones de Texto"):
+   - **TR - Drop Shadow x2** en todo el texto.
+   - **"RGB + NOISE"** (FINE CUT Signature Pack: ruido 10 % + error cromático de VR) en todo el texto.
+   - **Glow en dos fases solo en la clave:** duplicala dos veces (3 capas); "Black Pro Mist Effect" en la de
+     arriba y "Black Pro Mist Effect - 20" en la segunda. En el plan, `glow: true` (viene así).
+   Presets en `recursos/presets/texto` y `recursos/mogrt`.
+3c. **Animación de textos de Ger** (tutorial "Animaciones de texto", `formacion/ger/12-animaciones-de-texto`):
+   - **SLIDE LEFT** (entra de derecha a izquierda, ~215 px en 1,17 s, fundido y desenfoque 20 → 1 en 0,25 s) y
+     **SLIDE RIGHT** (de izquierda a derecha, ~130 px en 0,77 s, fundido y desenfoque en 0,17 s), con Bézier.
+     **Alternalas por línea** (left, right, left… o right, left, right): `animacion: "alternada"`.
+   - Si ya hubo muchas alternadas, **Slide up CLEAN** al bloque entero (~140 px en 0,47 s, fundido 0,23 s,
+     desenfoque 50 → 0 en 0,2 s): `animacion: "slide-up-clean"`. A veces **TR - Flicker In/Out**
+     (`"flicker"`). Casi nunca SLIDE UP CORTO (es muy rápido).
+   - **MOGRT: solo "Apple Text Animation 2"** (`recursos/mogrt/Apple`). Clip más corto = animación más rápida. Si
+     se ve gris, efecto Tinta con "Asignar negro a" blanco. Después, Black Pro Mist x2 y RGB + NOISE.
+3d. **Pantallas animadas** (`pantallas[]` del plan; se arman en Premiere y el XML lleva la receta en un marcador).
+   Los textos de la pantalla van como `patrones[]` en su mismo tramo.
+   - **Capas, de abajo a arriba:** fondo → detalle chico → objetos desenfocados de ambiente → protagonista (foto
+     o ícono) → textos → capas de ajuste. La textura en video puede ir encima o debajo de las de ajuste.
+   - **Clara:** fondo #FDF1DC + Grid Overlay al 10 %; ambiente con saturación 48 y desenfoque 25; foto con Bordes
+     CLEAN (30), Drop Shadow x2 y RGB + NOISE.
+   - **Oscura:** negro + líneas; ícono con Invertir + Wavy (14/15) + Slide Up Hard Stop; clave en un color tomado
+     del fondo (ejemplo #00E0FF); textura en Diferencia al 50 %.
+   - **Capas de ajuste:** Off Black + Noise (Diferencia, ruido 18 %); bordes desenfocados (desenfoque direccional
+     90°, longitud 12, máscara invertida con calado 555).
+   - **Una sola entrada:** suave (zoom out 120 → 100 con el último keyframe después del final del clip, y
+     desenfoque gaussiano 25 → 0 en ~0,7 s) o extrema (Extreme Zoom Out: escala 170 → 115 y sigue lento,
+     distorsión de lente desde −50). No las dos.
+   - **Ícono:** se elige por el sentido de la frase, va encima del texto tapándolo apenas; 3D básico 180° para
+     espejarlo. **Anidá antes del glow y antes del Hard Stop** si está rotado o escalado.
+   - Hard Stop: dura 0,26 s de fábrica; se estira el 2.º keyframe; obturación 180 a 360. Fondo animado al 120 %.
+   - **Desde una referencia:** desarmá el frame en piezas y decidí por cada una de dónde sale: `recursos`,
+     Premiere o IA (a la IA se le pide 3D, PNG, fondo 100 % transparente). Para clientes se adapta la estructura
+     de la referencia, no se copia el frame ni se usa su material.
+   - **Profundidad:** desenfoque gaussiano por distancia: 4 a 5 en los objetos de las esquinas, 1 en el de
+     adelante, 0 en el centro. **Viñeta** (Lumetri en capa de ajuste): cantidad −5, punto medio 46, redondez
+     100, calado 57. Off Black + Noise con ruido 18 % y opacidad 80 %.
+   - **Texto de ambiente:** chico y fino (ejemplo Montserrat Thin, espaciado −70), del tema, no está para
+     leerse y no lleva información necesaria; uno puede quedar detrás del protagonista.
+   - **Entradas:** cada objeto entra desde su lado con Hard Stop (obturación 360, segundo keyframe al final) y
+     un movimiento justifica otro (la mano baja y toca la estrella). Ícono: Transformar, rotación 180° → 0 suavizada.
+   - **Orden:** animar el original y recién después duplicar para el glow (los dos Black Pro Mist van en modo
+     Pantalla); Wavy antes de Transformar. Teñir a la paleta (opcional): Night Vision Effect V1, "Asociar
+     blanco a" el color del título, nivel 50 %.
+   - Anotá en `nota` de la pantalla el origen de cada pieza, el desenfoque y desde dónde entra cada objeto.
+   - El objeto de ambiente y la textura son a elección: tomá de `recursos` algo que combine con el tema.
+   - Presets en `recursos/presets/premiere/Presets_S.prfpset` y capas en el proyecto maestro de Fine Cut.
+   (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
+4b. **Peso visual:** una sola cosa domina el cuadro. Si los ojos están arriba, el texto va abajo para
+   equilibrar (no al centro); usá los tercios y dejá aire en los bordes, siempre dentro de la zona útil (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+5. Nada tapa la cara en el momento clave ni el CTA, y todo texto va dentro de la zona segura del `destino`
+   (motion de HyperFrames incluido: diseñalo dentro de la zona útil).
+
+### Animación para anuncios (formación que tomó Ger)
+- Pantalla con profundidad: el objeto nítido y debajo una copia desenfocada (3-4). La textura puede ir en Diferencia.
+- Transformar va debajo del VFX en el orden de efectos.
+- **Anuncios de Instagram:** nada de texto en la franja de abajo, donde va el botón del anuncio.
+
+- **Imágenes fijas como capa:** el degradé `black.png`, un fondo blanco o una franja van en `motion[]` con la imagen (.png) en `archivoWebm`: el borrador la sostiene toda su duración y en el XML sale como clip en V3. No hace falta convertirla a video.
+
+## En el plan
+`textos[]`, `patrones[]` (con `animacion`, `glow` y `fusion`, ver paso 8), `pantallas[]` (desde, hasta, estilo,
+fondo, detalle, ambiente, protagonista, entrada, textura, nota), `motion[]` (id, descripcion, composicion,
+archivoMov, archivoWebm, enLinea, duracion).

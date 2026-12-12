@@ -1,0 +1,129 @@
+---
+name: outlier-edicion-11-musica-y-sfx
+description: Paso 11 de la edición: musicalizar y poner efectos de sonido. Tema por clima y tramo, voz siempre arriba, un SFX por elemento que entra. Usar cuando haya que musicalizar o sumar SFX.
+---
+
+# Musicalizar y SFX
+
+> Paso 11 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: musica-y-sfx` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y textos.
+
+## Cómo
+0. **Narrativa sonora (Ger la arma antes de la música cuando el video tiene muchos cambios de tono o ritmo):** el sonido no acompaña la imagen, construye la emoción. La misma frase con música épica
+   en crescendo suena a inspiración; casi en silencio, a verdad dura; con música melancólica, a despedida. Decidí
+   primero qué tiene que sentir el público en cada tramo y elegí el sonido para eso; la imagen se acomoda después
+   (fuente: Diego Hernández, "3 reglas del cine").
+   **Estructura sonora antes de los SFX:** planificá dónde empieza y dónde para la música, dónde cambia de tema,
+   dónde va una EQ distinta (el efecto "bajo el agua") y dónde va un silencio que después explota. Recién después
+   sumá los SFX (fuente: Diego Hernández, "Ojalá me hubieran enseñado a editar así antes").
+   **Cómo la arma Ger, como guía general y no como receta:** Ger edita esto por instinto, así que su tutorial
+   marca los rasgos generales, no pasos fijos. La base para decidir qué tiene que sentir el público en cada tramo
+   es lo de Diego (arriba y en su ficha); lo de Ger muestra cómo lo baja a Premiere: tramos marcados por tono (él
+   usa un color de etiqueta por tramo, por ejemplo marrón para problema y melancólico, verde para solución y
+   enérgico), un tema por mood elegido por BPM y frecuencias, y el cambio de tema en un punto fuerte del tema
+   que sirva para transicionar (un riser, un golpe), con fundido. Cuántos cambios hay lo decide la pieza (en el
+   reel de Pablo hubo varios; puede llegar a 7). En el plan: `estructura[]` con un tramo por mood, `musica[]` con
+   un tema por tramo y en `notas` cómo se pasa de uno a otro (fuente: tutorial de Ger "Narrativa sonora"; Ger
+   pidió tomarlo como guía general, junto con lo de Diego).
+1. **La música va antes que el B-roll y los textos:** se elige sobre el corte, escuchando sin mirar (fuente: Diego Hernández, `formacion/referentes-diego-hernandez-edicion.md`).
+   Descartá por tipo (rítmica o ambiental), después estética y mood, según el concepto de la marca. Para explicar,
+   60 a 80 BPM. Las carpetas de `recursos/musica` están por clima.
+   - **Tipo:** rítmica (beat marcado: intros con energía, montajes) o ambiental (sin pulso claro: deja lugar a
+     la voz, momentos emotivos o reflexivos).
+   - **Estética** acorde a la marca: tecnológica (sintes, electrónica), orgánica (piano, cuerdas, percusión real),
+     misterio (pads oscuros y graves).
+   - **Mood:** tonalidad (mayor luminosa, menor tensa o introspectiva), tempo (rápido urgencia, lento calma) y
+     frecuencias dominantes: graves dan peso y tensión; **medios es donde vive la voz y compiten con ella**;
+     agudos dan brillo y en exceso cansan. Para acompañar una explicación: liviana, sin medios fuertes, 60 a 80 BPM.
+     Para tensión: ambiental cargada de graves.
+   - **Medilo, no adivines:** `analizar_musica` con `carpeta` en la biblioteca de música (o en la carpeta del
+     clima) y los filtros del tramo (`tipo`, `modo`, `bpmMin`/`bpmMax`, `choqueMaximo: "medio"` si hay voz encima).
+     Devuelve los temas de menos a más choque con la voz (`percentilMedios` compara dentro de la biblioteca).
+     De esa lista elegí 2 o 3 por estética y escuchá el tramo; si te gusta uno con choque alto, anotá en `notas`
+     el EQ de medios para Premiere. La tonalidad sirve solo con `confianza` de 0,6 o más.
+   - **Drops:** `momentos` dice en qué segundo del tema sube fuerte la energía. Recortá la música para que ese
+     segundo caiga justo donde arranca la solución en el video.
+   - **Risers y frases:** `risers` marca las subidas del propio tema (`desde` → `hasta`; `hasta` es el golpe,
+     con un margen de un tiempo) y `finesDeFrase` los cierres de frase de 4 compases estimados. Son los puntos
+     para cambiar de tema o cortar la música: confirmalos escuchando y poné el cambio en el tiempo fuerte.
+   - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
+1b. **Formatos naturales sin música:** entrevista en la calle, selfie o charla a cámara ("yapping") pueden ir sin
+   música cuando Ger, Fran o el cliente lo piden o la pieza lo requiere; el sonido es la voz y el ambiente real (fuente: Víctor Heras, mentoría con su editor Iván; OK de Ger y Fran).
+2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
+   queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
+3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes -20 a -30 dB, SFX -10 a
+   -20 dB; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`
+   que en Premiere la música lleve EQ bajando los medios para que no pise la voz.
+4. Cortes de música en el beat cuando cambia el tramo.
+5. SFX solo con función: riser anticipa, impacto da tensión, whoosh da movimiento o paso del tiempo, bass drop
+   pausa o baja el ritmo, el sonido de lo que se ve da inmersión. El diseño sonoro también da ritmo: pone acentos
+   donde la música no los tiene. Uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
+   importantes, en capas: grave + medio + agudo.
+5b. **Sonido de una pantalla animada:** riser antes, impacto + whoosh en el corte de entrada, whoosh grave cuando
+   entra el ícono y teclas con el texto (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
+6. **Silencio:** cortar la música rompe la monotonía y devuelve la atención; usalo para resaltar una frase o
+   anticipar una explosión (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+6c. **Sonido que anticipa (J):** el ambiente o el SFX de la escena siguiente entra 0,3 a 0,5 s antes de su
+   imagen, y el de la escena anterior puede quedar un momento (L) (fuente: Mr Edit, @mredit510, reel "corte en J y en L"; Ger lo pidió).
+7. **Cambio de tema (transiciones de música).** Riser y whoosh debajo del paso de un bloque a otro es la base
+   (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling"). Elegí la transición según el caso
+   y anotá en `notas` cuál y por qué:
+   1. **En el riser del tema (la de Ger):** el tema A sube solo (riser, redoble, build: `risers` del análisis) y
+      el B entra en el golpe, con fundido corto. Si A no tiene subida, sumá un riser de `recursos/sfx`.
+   2. **Corte seco en el beat:** A termina al cierre de una frase (4 u 8 compases, `finesDeFrase`), B arranca en
+      su primer tiempo, con 2 a 4 cuadros de fundido para que no haga clic y junto con un corte de imagen. Es la
+      que va cuando los tonos chocan o el salto de energía es grande.
+   3. **Crossfade de 1 o 2 compases** (2 a 4 s a 120 BPM), de potencia constante, con el centro en un tiempo
+      fuerte y sacándole graves al que sale para que no se embarre. Solo en partes tranquilas o ambientales;
+      en un estribillo con ritmo suena a error.
+   4. **Silencio:** cortar todo medio segundo o un tiempo y que B entre de golpe (romper la monotonía y explotar).
+   5. **Dejar colgando:** A queda con un solo elemento (la voz o un golpe) uno o dos tiempos antes de que entre B.
+   6. **Cola invertida:** la cola de A, o un platillo, dado vuelta y terminando justo en el primer tiempo de B.
+      Corta y baja: se tiene que sentir más que escuchar. En Premiere: Velocidad/duración > Invertir.
+   7. **Radio lejana:** B entra con pasa altos (suena lejos) y el filtro se abre hasta quedar normal justo en
+      su beat; o A se va "bajo el agua" con pasa bajos mientras entra B.
+   8. **Whoosh o impacto** para tapar la unión cuando ninguna de las anteriores funciona.
+   9. **Drone por debajo:** un pad o ambiente que cruza el cambio y sostiene el clima entre los dos temas.
+   10. **Debajo de la voz:** el cambio se hace mientras se habla, con la música baja, así nadie lo nota.
+   **Para que encajen:** tempo a pocos BPM (o mitad o doble; estirar unos pocos % no se nota, más sí). Para
+   crossfade, tono igual, relativo (Do mayor y La menor) o vecino en el círculo de quintas (Do y Sol); con tonos
+   lejanos, solo corte seco, silencio o golpe. La energía sube por escalones: un salto grande necesita un motivo
+   en la imagen o un corte seco. Un tiempo dura unos 1440 ÷ BPM cuadros a 23,976 fps (12 a 120 BPM, 18 a 80);
+   medí los fundidos en tiempos, no a ojo. Nivel del tema nuevo: el de su tramo, y se acompaña con la voz, no
+   se deja fijo (fuentes: Epidemic Sound, EverySong, MusicRadar, Point Blank, No Film School, Derek Lieu, Muvora;
+   Ger lo aprobó).
+8. **Espacio y atención** (fuente: Diego Hernández, "Cómo editar tus videos como película"):
+   - Reverb o EQ en la voz para simular el lugar (sala hueca, detrás de una pared); paneo para ubicar los sonidos
+     en la escena; los ambientes construyen dónde estamos aunque nadie los registre.
+   - Atención selectiva natural: si se habla del entorno, sonidos de afuera; si se habla de algo interno (miedo,
+     motivación), respiración y latidos. Los sonidos que todos reconocen (una notificación) funcionan, pero poco.
+   - Frecuencias y emoción: graves (20-500 Hz) dan tensión y alerta, medios relajan, agudos resaltan detalles y
+     animaciones. Un grave de unos 60 Hz en los huecos sostiene la alerta.
+   - Memoria colectiva: sonidos que casi todos asocian a una emoción o un recuerdo, para momentos fuertes.
+9. Un ambiente de fondo bajo (room tone o textura) ayuda a tapar los cortes de la voz.
+
+### Diseño sonoro de las formaciones que tomó Ger
+Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como receta.
+- **Un sonido por movimiento.** Si en pantalla no se mueve nada, puede no haber sonido.
+- **Niveles de partida:** whoosh entre -3 y -5 dB, impacto alrededor de -7 dB. Mezcla general: diálogo -6 a -12 dB
+  (hasta -3 en redes), música -18 a -25, ambientes -20 a -30, SFX -10 a -20.
+- **Si la voz calla,** la música o el ambiente puede subir hasta unos -6 dB y volver a bajar cuando vuelve la voz.
+- **Click por palabra:** un fotograma antes de que aparezca la palabra.
+- **El riser se corta en el impacto,** no sigue después. Frase fuerte: riser antes y hit en la palabra.
+- **Drone** para sostener tensión en un tramo.
+- **Cambio a mood oscuro:** bajar el tono 5 o 6 semitonos, reverb, drone y riser.
+- **Subida de velocidad:** 120 / 140 / 160 %. Parpadeo: sonido de cámara a velocidad 200.
+- **Corte con eco:** reverb "Gran salón" y volumen a silencio en 7 fotogramas.
+- **Voz:** estas clases usan pasa altos de 105-121 Hz; Ger usa los valores de su tutorial (paso 5). Manda Ger.
+
+- **Punto de entrada del tema:** `musica[].inicioTema` es el segundo del tema desde donde empieza a sonar; usalo en vez de recortar una copia. En el XML la música y los SFX con archivo salen como clips (música en A2, SFX desde A3) con su `volumenDb`.
+
+## En el plan
+`musica[]` (tema, link, licencia, archivo, desde, hasta, volumenDb), `sfx[]` (descripcion, enLinea, archivo).

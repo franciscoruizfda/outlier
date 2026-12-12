@@ -1,0 +1,90 @@
+---
+name: outlier-edicion-08-subtitulos
+description: Paso 8 de la edición: subtitular. Subtítulos por palabra, en bloques cortos, con palabras clave resaltadas y en zona segura. Usar cuando haya que poner o corregir subtítulos.
+---
+
+# Subtitular
+
+> Paso 8 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: subtitulos` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con la voz.
+
+## Cómo
+1. Los genera el puente desde la transcripción: revisá antes que la transcripción no tenga errores en nombres,
+   marcas o números (si hay, avisá a Ger o corregilo en las notas para Premiere).
+1b. Corregí la transcripción como Ger: ortografía, sin comas ni puntos. Es la base de los patrones de texto.
+1c. **Base de subtítulos de Ger** (tutorial "Patrones de Texto", `formacion/ger/09-patrones-de-texto`): Crear
+   subtítulos con la configuración de 1d → seleccionar todos → **SF Pro Display 60**, alineados abajo sin tapar la
+   cara, **sin la sombra por defecto** → Gráficos y títulos > Actualizar a pie de gráfico → preset **"TR - Drop
+   Shadow" aplicado dos veces** (pack Captions, `recursos/mogrt/Captions`). Si el plano es claro o el texto no se
+   lee, **degradé `black.png`** (1080 × 1920, `recursos/elementos/DEGRADADO PNG`) en V2 y V3, según cliente y plano.
+   Fuentes en `recursos/fuentes` (SF Pro Display y Apple Garamond). En el plan: `subtitulos.fuente` y `tamano`
+   (vienen en SF Pro Display 60) y `mayusculas: false`.
+1e. **Patrones de texto** (`patrones[]` del plan, uno por frase que lo merezca; reemplazan al subtítulo común en
+   su tramo). Partí la frase **en el orden en que se dice**; cada línea es un clip aparte. La palabra clave va en
+   el medio y destacada.
+   | Patrón | Forma |
+   | --- | --- |
+   | 2 | sub arriba (o abajo) + clave |
+   | 3 | sub arriba alineada al borde izquierdo de la clave, clave centrada, sub abajo alineada al borde derecho |
+   | 4 | el de 3 + una línea de ruptura en Apple Garamond Italic, alineada al borde derecho de la clave |
+   | Rol | Fuente y tamaño (px sobre 1920) |
+   | --- | --- |
+   | sub | SF Pro Display Regular, 50 a 60 |
+   | clave | SF Pro Display Bold o Apple Garamond Italic, 110 a 126; hasta 179 si es corta |
+   | ruptura (patrón 4) | Apple Garamond Italic, más grande que las subs y nunca más que la clave |
+   - **Mayúsculas solo si el texto es irregular** (compactan el bloque). Ejemplo de Ger: "EN LA NOCHE" a 77.
+   - **Aire mínimo** entre líneas ("menos de un milímetro"), sin tocarse; **bordes alineados**; que no tape la cara.
+   - Los patrones se pueden encadenar uno detrás de otro, sin pisarse.
+   - **Patrón de 1:** la clave sola, para énfasis y para el cierre. El de 4, muy de vez en cuando.
+   - **Modo de fusión según el fondo** (`fusion`): Superposición en fondos claros, y ahí sin sombras; Diferencia
+     en fondos oscuros; normal sobre la persona.
+   - **Salida corta:** solo la disolución del final (Ctrl+D), breve; la entrada es la animación.
+   - Espaciado de texto en pantallas: −45.
+   (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
+   - `guardar_plan` revisa la cantidad de líneas, el orden y los tamaños. El borrador los dibuja con las fuentes
+     y medidas reales de `recursos/fuentes` (tamaños como en Premiere y bordes alineados; `renderizar_borrador`
+     dice en `medidasDeTexto` qué archivos usó) y con la animación aproximada; el armado fino es en Premiere, con el
+     marcador "Patrón de N" del XML.
+1d. **Configuración de Ger en Premiere** (Transcribir y crear subtítulos): diseño **una sola línea**, longitud
+   máxima **20 caracteres**, duración mínima **2,5 s**, espacio entre subtítulos **0 cuadros**. Es la base para que
+   los patrones de 2, 3 y 4 salgan bien. En el plan: `maxCaracteres: 20`, `duracionMinima: 2.5` (vienen por
+   defecto) y anotalo en `notas` para Premiere.
+2. `palabrasPorBloque`: 2 o 3 en venta, 3 o 4 en storytelling.
+3. `resaltar`: solo las palabras que cargan el mensaje (beneficio, número, dolor, nombre del producto); 1 por
+   frase como máximo.
+4. Zona segura según `destino` del plan (`organico` o `anuncio`; preguntá si no está claro): orgánico: 310 arriba, 490 abajo, 50 izquierda, 140 derecha; anuncio: 310, 680, 120, 200 (px sobre 1080x1920). El borrador ya
+   ubica subtítulos y textos adentro; en Premiere usá la guía PNG de `recursos/zonas-seguras` en la pista de arriba.
+5. Estilo: si Ger tiene preset o MOGRT de subtítulos en el inventario (Captions, KH Text Pack, Presets_S), anotá cuál
+   usar en Premiere.
+
+- **Bloques que no parten ideas:** los automáticos ya no cierran en una palabra de enlace ("y", "que", "de"...), no mezclan lo de antes y lo de después de un salto de tema y salen sin comas ni puntos. Si igual parten una frase, armalos a mano en `subtitulos.bloques` (`texto`, `desde`, `hasta`): reemplazan a los automáticos.
+- **Patrones y subtítulos comunes:** las palabras de un patrón no se repiten en los subtítulos y ninguno se muestra mientras el patrón está en pantalla. Revisalo igual en el SRT.
+- **Acabado en el borrador:** `glow` y `rgb` (por defecto activos) imitan el glow en dos fases y el RGB de Ger; el ruido y las animaciones exactas se hacen en Premiere con sus presets.
+
+### Reglas de tamaño y densidad de los patrones (corrección de Ger sobre la prueba de Pablo, 12/12/2026)
+- **Subpalabras: siempre 50, SF Pro Display Regular.** No se agrandan.
+- **La clave no tiene tamaño fijo:** se agranda hasta que casi toque el margen. No pongas `tamano` en la clave: el puente la ajusta sola al ancho (con tope 200). Poné `tamano` solo para achicarla si tapa la cara.
+- **Patrón de 4:** la última línea va en Apple Garamond, parecida a la línea del medio de un patrón de 3 pero un poco más chica (el puente la deja en 112 como mucho, nunca más del 92 % de su clave).
+- **La clave puede ir en Garamond** (`fuente: "garamond-italic"` en la clave), sobre todo en patrones de 2 y 3: "quedate / porque este video", "que tienen / un puesto laboral / importante", "muchísimo / estrés".
+- **Mayúsculas solo a veces:** "EN LA NOCHE", "DE CLIENTAS", "Y LA GRASA". La mayoría va en minúscula.
+- **Densidad:** en un video de venta de 1:30 Ger usa patrones casi de corrido (16 en el primer minuto), no 8 sueltos. Casi cada frase es un patrón de 1, 2, 3 o 4, y la clave puede ser la frase entera ("es para vos", "los antojos", "que genera", "empiezan a aparecer", "a causa de esto?"), no solo un sustantivo.
+- **No saques frases para acortar** si Ger no lo pidió: "¿Qué es lo que le sucede / a causa de esto?" era un patrón suyo.
+- **Fondo claro:** sobre pantallas blancas el texto va negro (`tinta: "negra"`) y el bloque centrado en el cuadro (`posicion: "centro"`).
+- **Patrón de 2:** la subpalabra va centrada (`alinea: "centro"`, por defecto); a veces Ger la corre a la izquierda o a la derecha de la clave (`alinea`).
+- **Cómo lo dibuja el borrador:** con las fuentes de Ger en `recursos/fuentes`, el puente mide letra por letra, apila las líneas pegadas sin que se toquen y anima cuadro por cuadro con los recorridos de SLIDE LEFT, SLIDE RIGHT y Slide up CLEAN. No hace falta ningún script aparte. Si falta una fuente, ese patrón sale con medidas estimadas: avisalo.
+- Ejemplo completo de Ger para este video, en orden: si sos / **una mujer** / mayor / *de 30 años* · que sufre ansiedad / **EN LA NOCHE** · *quedate* / porque este video · **es para vos** · la mayoría / **DE CLIENTAS** / de mi programa / *son mujeres* · que tienen / *un puesto laboral* / importante · manejan / **un negocio** · y eso sabemos / **que genera** (negra) · muchísimo / *estrés* (negra) · ¿Qué es lo que le sucede / **a causa de esto?** · y cuando llega la noche / **empiezan a aparecer** · **los antojos** · no lleguen / **Y LA GRASA** / mucho menos / *desaparezca* · con un / *nutricionista* / de manera · lo más / **rápido posible** (negra) · Además les / **damos a todas**.
+
+- **Texto sobre B-roll (corrección de Ger, 12/12/2026):** cuando el patrón o el subtítulo cae sobre un B-roll, va **centrado en el medio de la toma** (`posicion: "centro"` en el patrón) y **sin el degradé `black.png`**. El degradé es solo para los planos de la persona a cámara. El puente centra solo los subtítulos comunes sobre B-roll (y los parte en el borde), y `guardar_plan` avisa si un patrón sobre B-roll no está en `posicion: "centro"` o si cruza el borde de un B-roll: ahí alargá o acortá uno de los dos. Excepción: si centrado tapa lo que muestra el B-roll (un ícono), poné `textoAbajo: true` en ese B-roll. Sobre un B-roll claro y con letras (un chat), el blanco no se lee: tinta negra con una franja clara detrás, y avisale a Ger.
+- **Subpalabras en 50:** confirmado por Ger también para los patrones de 2 ("dejalas así por ahora"); el ajuste fino se hará cuando el agente trabaje dentro de Premiere.
+
+## En el plan
+`subtitulos` (activar, palabrasPorBloque, maxCaracteres, duracionMinima, resaltar, mayusculas, fuente, tamano) y
+`patrones[]` (tipo, desde, hasta, lineas con texto, rol, tamano, fuente y mayusculas; animacion, glow, posicion).
+En Premiere se importa `subtitulos.srt`.
