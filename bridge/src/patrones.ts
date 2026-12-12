@@ -171,9 +171,9 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
   const abajo = Math.max(...lineas.map((l) => l.y + l.b[3]));
   const margen = 22 * k;
   const dy =
-    pt.posicion === "arriba" ? z.arriba + margen - arriba
+    (pt.posicion === "arriba" ? z.arriba + margen - arriba
     : pt.posicion === "centro" ? alto / 2 - (arriba + abajo) / 2
-    : alto - z.abajo - margen - abajo;
+    : alto - z.abajo - margen - abajo) + (pt.dy ?? 0) * k;
   return lineas.map((l) => ({
     texto: l.texto,
     rol: l.rol,

@@ -315,6 +315,7 @@ export function entradasDeLineas(pt: Patron, palabras: Palabra[]): number[] {
     const j = ventana.findIndex((p, k) => k >= desdeIdx && limpia(p.palabra) === primera);
     let t = j >= 0 ? Math.max(pt.desde, ventana[j].inicio) : pt.desde + i * 0.15;
     if (j >= 0) desdeIdx = j + 1;
+    if (l.entra !== undefined) t = l.entra;
     t = Math.min(Math.max(t, previa), pt.hasta - 0.2);
     previa = t;
     return Math.round(t * 100) / 100;
