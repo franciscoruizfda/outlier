@@ -27,5 +27,7 @@ La persona bien ubicada en el 9:16 en todo momento, sin cortes que salten.
    intencional. En frases clave, zoom de golpe (`zooms[]` tipo "corte") de 1,15 a 1,25.
 5. Dejá aire para los subtítulos y textos: la cara no puede quedar tapada por ellos.
 
+- **Tomas espejadas:** si los logos o textos de la toma salen al revés, poné `espejar: true` en el segmento. El borrador la voltea y en el XML el clip queda nombrado "(VOLTEAR)" con un marcador, para aplicar Volteo horizontal en Premiere.
+
 ## En el plan
 `segmentos[].reencuadre`, `zooms[]`.

@@ -36,6 +36,8 @@ export const Segmento = z.object({
    * Con 0,3 a 0,5 s alcanza. En el primer segmento no se usa.
    */
   corteAudio: z.number().min(-2).max(2).default(0),
+  /** true: la toma viene espejada (logos y textos al revés) y hay que voltearla en horizontal. */
+  espejar: z.boolean().default(false),
   /** Para qué está este pedazo (gancho, prueba, objeción, CTA...). */
   nota: z.string().default(""),
 });
@@ -48,6 +50,10 @@ export const Broll = z.object({
   reencuadre: Reencuadre.optional(),
   /** true: se escucha el audio del B-roll; por defecto se mantiene la voz principal. */
   conAudio: z.boolean().default(false),
+  /** true: voltear en horizontal (toma espejada). */
+  espejar: z.boolean().default(false),
+  /** Desenfoque de toda la imagen, de 0 a 60 (para tapar nombres o mensajes privados en capturas). 0 = nítido. */
+  desenfoque: z.number().min(0).max(60).default(0),
   nota: z.string().default(""),
 });
 

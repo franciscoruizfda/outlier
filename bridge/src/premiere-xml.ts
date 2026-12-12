@@ -91,10 +91,10 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
 
   const linea = lineaDeTiempo(plan);
   const v1 = linea.map(({ segmento: s, inicio, fin }) =>
-    clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada: s.entrada, salida: s.salida }),
+    clip({ fuente: s.fuente, nombre: s.espejar ? `${s.id} (VOLTEAR)` : s.id, inicio, fin, entrada: s.entrada, salida: s.salida }),
   );
   const v2 = plan.broll.map((b, i) =>
-    clip({ fuente: b.fuente, nombre: `broll-${i + 1}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida }),
+    clip({ fuente: b.fuente, nombre: `broll-${i + 1}${b.espejar ? " (VOLTEAR)" : ""}${b.desenfoque > 0 ? " (DESENFOCAR)" : ""}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida }),
   );
   const v3 = plan.motion
     .filter((m) => m.archivoMov && sondeos[m.archivoMov])
@@ -110,6 +110,15 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const marcador = (nombreM: string, comentario: string, desde: number, hasta?: number) =>
     `<marker><name>${esc(nombreM)}</name><comment>${esc(comentario)}</comment><in>${f(desde)}</in><out>${hasta === undefined ? -1 : f(hasta)}</out></marker>`;
   const marcadores = [
+    ...linea.filter(({ segmento: s }) => s.espejar).map(({ segmento: s, inicio, fin }) =>
+      marcador("Voltear", `${s.id}: toma espejada, aplicar Volteo horizontal`, inicio, fin)),
+    ...plan.broll.filter((b) => b.espejar || b.desenfoque > 0).map((b) =>
+      marcador(
+        b.desenfoque > 0 ? "Desenfocar" : "Voltear",
+        [b.espejar ? "Volteo horizontal" : "", b.desenfoque > 0 ? `Desenfoque gaussiano (${b.desenfoque}) para tapar datos privados` : ""].filter(Boolean).join(" · "),
+        b.enLinea,
+        b.enLinea + b.salida - b.entrada,
+      )),
     ...plan.estructura.map((t) => marcador(`Tramo: ${t.nombre}`, t.objetivo, t.desde, t.hasta)),
     ...plan.textos.map((t) => marcador(`Texto (${t.estilo})`, `${t.texto}${t.mogrt ? ` · MOGRT: ${t.mogrt}` : ""}`, t.desde, t.hasta)),
     ...plan.patrones.map((pt) =>

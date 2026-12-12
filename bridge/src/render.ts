@@ -92,7 +92,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     if (!sondeo) throw new Error(`Falta el análisis de ${s.fuente}`);
     const k = entrada(s.fuente);
     const dur = r3(s.salida - s.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(s.entrada)}:end=${r3(s.salida)},setpts=PTS-STARTPTS,${filtroEncuadre(sondeo, ancho, alto, fps, s.reencuadre)}${filtroColor(plan.color, o.lut)}[v${i}]`);
+    filtros.push(`[${k}:v]trim=start=${r3(s.entrada)}:end=${r3(s.salida)},setpts=PTS-STARTPTS,${filtroEncuadre(sondeo, ancho, alto, fps, s.reencuadre)}${s.espejar ? ",hflip" : ""}${filtroColor(plan.color, o.lut)}[v${i}]`);
     const au = audios[i];
     if (sondeo.tieneAudio) {
       // Cortes en J/L: el audio se recorta corrido respecto de la imagen; la suma de duraciones no cambia.
@@ -112,7 +112,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const k = entrada(b.fuente);
     const ini = r3(b.enLinea);
     const fin = r3(b.enLinea + b.salida - b.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${filtroColor(plan.color, o.lut)}[br${i}]`);
+    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}` : ""}${filtroColor(plan.color, o.lut)}[br${i}]`);
     filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
     video = `vb${i}`;
     if (b.conAudio && sondeo.tieneAudio) {
