@@ -426,15 +426,25 @@ servidor.registerTool(
     inputSchema: {
       composicion: z.string().describe("Carpeta del proyecto de HyperFrames."),
       nombre: z.string().describe("Nombre base de los archivos, por ejemplo gancho-01."),
+      fps: z.string().regex(/^\d+(\/\d+)?$/).optional().describe("Cuadros por segundo del video, por ejemplo 24000/1001 o 30. Sin dato, HyperFrames usa el data-fps de la composición o 30: pasalo siempre que el video no sea de 30."),
+      variables: z.record(z.string(), z.unknown()).optional().describe("Valores para las variables de la composición (data-composition-variables), para sacar varias piezas de una sola composición."),
     },
   },
-  async ({ composicion, nombre }) => {
+  async ({ composicion, nombre, fps, variables }) => {
     try {
       const base = nombre.replace(/[^\w-]/g, "_");
       const salidas: Record<string, string> = {};
+      // Las variables van en un archivo: así no hay que escapar comillas en la línea de comando de Windows.
+      const extra: string[] = fps ? ["--fps", fps] : [];
+      if (variables && Object.keys(variables).length) {
+        const archivo = path.join("renders", `${base}.variables.json`);
+        await fs.mkdir(path.join(composicion, "renders"), { recursive: true });
+        await fs.writeFile(path.join(composicion, archivo), JSON.stringify(variables), "utf8");
+        extra.push("--variables-file", archivo);
+      }
       for (const formato of ["mov", "webm"] as const) {
         const rel = path.join("renders", `${base}.${formato}`);
-        const r = await correrNpx(["--yes", config.hyperframes, "render", "--format", formato, "--output", rel], { cwd: composicion });
+        const r = await correrNpx(["--yes", config.hyperframes, "render", "--format", formato, "--output", rel, ...extra], { cwd: composicion });
         if (r.codigo !== 0) throw new Error(`HyperFrames falló al exportar ${formato}:\n${(r.stderr || r.stdout).slice(-2000)}`);
         salidas[formato] = path.join(composicion, rel);
       }

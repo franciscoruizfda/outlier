@@ -37,7 +37,7 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
    - Usá la skill de HyperFrames (y `motion-designer` para curvas y tiempos, si está instalada) para crear la composición en
      `D:\Outlier\HyperFrames\<trabajo>-<id>`, 1080x1920, 30 fps, **html y body con `background: transparent`**.
    - Lo grande entra lento y lo chico rápido; nada de fundidos genéricos; nada quieto más de 2 s.
-   - `render_motion` → MOV ProRes 4444 (Premiere) y WebM con alfa (borrador). Analizá el MOV con
+   - `render_motion` → MOV ProRes 4444 (Premiere) y WebM con alfa (borrador). Pasale siempre `fps` con los del video (por ejemplo `24000/1001`; sin eso sale a 30) y, si una composición sirve para varias piezas, `variables` con los valores de cada una. Analizá el MOV con
      `analizar_material` (`transcribir: false`) y cargalo en `motion[]` del plan.
 3b. **Efectos de texto de Ger (los únicos, con todo montado;** tutorial "Patrones de Texto"):
    - **TR - Drop Shadow x2** en todo el texto.
