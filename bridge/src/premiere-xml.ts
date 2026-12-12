@@ -5,6 +5,7 @@
  * (con el MOGRT sugerido) y los zooms. Es la vía más estable para armar la secuencia; los
  * ajustes finos (MOGRTs, reencuadre, efectos) van después por el plugin UXP o a mano.
  */
+import { CURVAS_DE_ZOOM } from "./zooms.ts";
 import path from "node:path";
 import type { Sondeo } from "./analisis.ts";
 import { lineaDeTiempo, tramosDeAudio, duracionTotal, type PlanEdicion } from "./plan.ts";
@@ -191,7 +192,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       ),
     ),
     ...plan.motion.filter((m) => !m.archivoMov && !esImagen(m.archivoWebm)).map((m) => marcador(`Motion (falta render): ${m.id}`, m.descripcion, m.enLinea, m.enLinea + m.duracion)),
-    ...plan.zooms.map((z) => marcador(`Zoom ${z.escala}x (${z.tipo})`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
+    ...plan.zooms.map((z) => marcador(z.tipo === "suave" ? `${CURVAS_DE_ZOOM[z.curva].preset}${z.hacia === "centro" ? "" : ` (hacia la ${z.hacia})`}: ${Math.round(z.desde * 100)} → ${Math.round(z.escala * 100)}` : `Zoom ${z.escala}x (corte)`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
     ...plan.sfx.map((s) => marcador("SFX", s.descripcion, s.enLinea)),
     ...plan.musica.filter((m) => !m.archivo).map((m) => marcador("Música (bajar)", `${m.tema} ${m.link} · ${m.volumenDb} dB`, m.desde, m.hasta)),
     ...linea

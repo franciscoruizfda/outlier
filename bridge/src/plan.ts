@@ -169,7 +169,16 @@ export const Zoom = z.object({
   duracion: z.number().positive(),
   escala: z.number().min(1).max(3),
   tipo: z.enum(["corte", "suave"]).default("corte"),
+  /** Solo "suave". Escala de la que parte (1 = sin zoom). */
+  desde: z.number().min(1).max(3).default(1),
+  /** Solo "suave". Curva del preset de Ger: smooth (Zoom centro smooth), camara (Camera Zoom In) o lineal. */
+  curva: z.enum(["smooth", "camara", "lineal"]).default("smooth"),
+  /** Solo "suave". Segundos que tarda en llegar a la escala; después se queda quieto hasta el final. Si falta, lo que dura en el preset. */
+  rampa: z.number().positive().optional(),
+  /** Solo "suave". Hacia dónde se corre mientras crece: Zoom derecha / izquierda smooth. */
+  hacia: z.enum(["centro", "izquierda", "derecha"]).default("centro"),
 });
+export type Zoom = z.infer<typeof Zoom>;
 
 export const Musica = z.object({
   tema: z.string(),
@@ -376,6 +385,8 @@ export function revisarPlan(plan: PlanEdicion): string[] {
   });
   plan.zooms.forEach((z, i) => {
     if (z.enLinea > total) p.push(`zooms[${i}]: está después del final del video.`);
+    const doble = lineaDeTiempo(plan).find((l) => (l.segmento.reencuadre?.zoom ?? 1) > 1.001 && l.inicio < z.enLinea + z.duracion - 0.01 && l.fin > z.enLinea + 0.01);
+    if (doble) p.push(`zooms[${i}]: cae sobre el segmento ${doble.segmento.id}, que ya tiene reencuadre.zoom ${doble.segmento.reencuadre?.zoom}. Los dos se multiplican en el borrador: dejá el zoom en uno solo.`);
   });
   const ids = new Set<string>();
   plan.segmentos.forEach((s) => {

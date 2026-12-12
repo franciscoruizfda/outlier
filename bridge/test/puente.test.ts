@@ -43,7 +43,7 @@ function planBase(fuente: string, broll: string) {
     broll: [{ fuente: broll, entrada: 0, salida: 1, enLinea: 2 }],
     textos: [{ texto: "¿Seguís perdiendo ventas?", desde: 0, hasta: 1.5, estilo: "gancho" }],
     subtitulos: { activar: true, palabrasPorBloque: 2, resaltar: ["ventas"], mayusculas: true },
-    zooms: [{ enLinea: 1, duracion: 0.5, escala: 1.2 }],
+    zooms: [{ enLinea: 1.6, duracion: 0.5, escala: 1.2 }],
     decisiones: [decision],
   });
 }
@@ -78,6 +78,8 @@ test("línea de tiempo, revisión y duración", async () => {
   assert.deepEqual(linea.map((l) => [l.inicio, l.fin]), [[0, 1.5], [1.5, 4]]);
   assert.equal(duracionTotal(plan), 4);
   assert.deepEqual(revisarPlan(plan), []);
+  const doble = { ...plan, zooms: [{ ...plan.zooms[0], enLinea: 0.2 }] };
+  assert.match(revisarPlan(doble).join(), /se multiplican/);
   const malo = { ...plan, broll: [{ ...plan.broll[0], enLinea: 3.5 }] };
   assert.match(revisarPlan(malo).join(), /termina después/);
 
@@ -541,4 +543,25 @@ test("medidas de texto con fuentes reales", async (t) => {
   assert.ok(ev.every((e) => /^Dialogue: \d,0:00:0[0-2]\.\d\d,0:00:0[0-2]\.\d\d,Patron,/.test(e)));
   assert.ok(!ev.some((e) => /\{negocio\}/.test(e)));
   assert.equal(tiempoDeCuadro(24, 24), "0:00:00.98");
+});
+
+test("curvas de zoom de los presets de Ger", async () => {
+  const { CURVAS_DE_ZOOM, progresoDeZoom, expresionDeProgreso } = await import("../src/zooms.ts");
+  for (const c of Object.values(CURVAS_DE_ZOOM)) {
+    assert.equal(progresoDeZoom(c, 0), 0);
+    assert.equal(progresoDeZoom(c, 1), 1);
+    let antes = 0;
+    for (let u = 0.05; u < 1; u += 0.05) {
+      const p = progresoDeZoom(c, u);
+      assert.ok(p >= antes - 1e-6 && p <= 1.001);
+      antes = p;
+    }
+  }
+  // El smooth arranca fuerte y frena largo: a mitad de camino ya hizo casi todo el recorrido.
+  assert.ok(progresoDeZoom(CURVAS_DE_ZOOM.smooth, 0.5) > 0.85);
+  assert.ok(Math.abs(progresoDeZoom(CURVAS_DE_ZOOM.lineal, 0.5) - 0.5) < 0.01);
+  assert.match(expresionDeProgreso(CURVAS_DE_ZOOM.smooth, 2, 1.1667), /clip\(\(t-2\)/);
+  const plan = planBase("/a.mp4", "/b.mp4");
+  const z = PlanEdicion.parse({ ...plan, zooms: [{ enLinea: 1.6, duracion: 2, escala: 1.3, tipo: "suave", hacia: "derecha" }] }).zooms[0];
+  assert.deepEqual([z.desde, z.curva, z.hacia], [1, "smooth", "derecha"]);
 });

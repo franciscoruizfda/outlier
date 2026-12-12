@@ -1,0 +1,61 @@
+/**
+ * Curvas de zoom de los presets de Ger, leídas de sus archivos .prfpset (efecto Transformar).
+ * Cada curva va normalizada: velocidad de salida e influencia del primer keyframe, y velocidad de
+ * llegada e influencia del segundo, como las guarda Premiere. La velocidad está en "recorrido total
+ * por duración total", así sirve para cualquier escala y cualquier largo.
+ */
+export interface CurvaDeZoom {
+  /** Nombre del preset en Premiere, para el marcador. */
+  preset: string;
+  /** Segundos que dura la subida en el preset. */
+  rampa: number;
+  velSalida: number;
+  inflSalida: number;
+  velLlegada: number;
+  inflLlegada: number;
+}
+
+export const CURVAS_DE_ZOOM = {
+  /** "Zoom centro smooth" (y derecha / izquierda): 100 → 130 en 1,17 s, arranca fuerte y frena largo. */
+  smooth: { preset: "Zoom centro smooth", rampa: 1.1667, velSalida: 0, inflSalida: 0.2839, velLlegada: 0.0341, inflLlegada: 1 },
+  /** "Camera Zoom In": 100 → 115 en 2,87 s. */
+  camara: { preset: "Camera Zoom In", rampa: 2.8695, velSalida: 0, inflSalida: 0.374, velLlegada: 0, inflLlegada: 0.9244 },
+  /** "SLOW ZOOM IN - Fine Cut" (100 → 107 en 4,07 s) y "Quick Zoom In" (100 → 110 en 0,5 s): parejo. */
+  lineal: { preset: "SLOW ZOOM IN - Fine Cut", rampa: 4.0667, velSalida: 1, inflSalida: 1 / 6, velLlegada: 1, inflLlegada: 1 / 6 },
+} as const satisfies Record<string, CurvaDeZoom>;
+export type NombreDeCurva = keyof typeof CURVAS_DE_ZOOM;
+
+/** Corrimiento de la imagen en "Zoom derecha / izquierda smooth", en fracción del ancho. */
+export const CORRIMIENTO_LATERAL = 0.146;
+
+/** Avance del zoom (0 a 1) cuando pasó la fracción `u` (0 a 1) de la subida. Bézier de Premiere. */
+export function progresoDeZoom(curva: CurvaDeZoom, u: number): number {
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  const x1 = curva.inflSalida;
+  const y1 = curva.velSalida * curva.inflSalida;
+  const x2 = 1 - curva.inflLlegada;
+  const y2 = 1 - curva.velLlegada * curva.inflLlegada;
+  const bez = (s: number, p1: number, p2: number) => 3 * (1 - s) * (1 - s) * s * p1 + 3 * (1 - s) * s * s * p2 + s * s * s;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 40; i++) {
+    const m = (lo + hi) / 2;
+    if (bez(m, x1, x2) < u) lo = m;
+    else hi = m;
+  }
+  return bez((lo + hi) / 2, y1, y2);
+}
+
+/** Expresión de FFmpeg (variable `t`) con el avance 0 a 1 de una subida que empieza en `inicio` y dura `rampa`. */
+export function expresionDeProgreso(curva: CurvaDeZoom, inicio: number, rampa: number, tramos = 12): string {
+  const r = (n: number) => Number(n.toFixed(4));
+  const dt = rampa / tramos;
+  const partes: string[] = [];
+  for (let i = 0; i < tramos; i++) {
+    const d = progresoDeZoom(curva, (i + 1) / tramos) - progresoDeZoom(curva, i / tramos);
+    if (Math.abs(d) < 1e-5) continue;
+    partes.push(`${r(d)}*clip((t-${r(inicio + i * dt)})/${r(dt)},0,1)`);
+  }
+  return `(${partes.join("+") || "0"})`;
+}

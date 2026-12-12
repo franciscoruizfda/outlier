@@ -4,6 +4,7 @@
  * reencuadre al formato, B-roll, subtítulos, textos y música con archivo local.
  * Los zooms, MOGRTs y efectos finos se resuelven en Premiere.
  */
+import { CORRIMIENTO_LATERAL, CURVAS_DE_ZOOM, expresionDeProgreso } from "./zooms.ts";
 import type { Sondeo } from "./analisis.ts";
 import { lineaDeTiempo, tramosDeAudio, type PlanEdicion } from "./plan.ts";
 
@@ -107,13 +108,21 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   let video = "base";
   // Zooms del plan sobre la cámara (el B-roll va encima, sin zoom): "corte" entra de golpe y "suave" crece de a poco.
   if (plan.zooms.length) {
+    const lateral: string[] = [];
     const Z = "1" + plan.zooms.map((zm) => {
       const a = r3(zm.enLinea);
       const b = r3(zm.enLinea + zm.duracion);
-      const sube = zm.tipo === "suave" ? `*(t-${a})/${r3(zm.duracion)}` : "";
-      return `+${r3(zm.escala - 1)}*between(t,${a},${b})${sube}`;
+      if (zm.tipo !== "suave") return `+${r3(zm.escala - 1)}*between(t,${a},${b})`;
+      const curva = CURVAS_DE_ZOOM[zm.curva];
+      const avance = expresionDeProgreso(curva, zm.enLinea, Math.min(zm.rampa ?? curva.rampa, zm.duracion));
+      if (zm.hacia !== "centro") {
+        const corre = Math.min(CORRIMIENTO_LATERAL, (zm.escala - 1) / 2) * (zm.hacia === "derecha" ? 1 : -1);
+        lateral.push(`${r3(corre)}*between(t,${a},${b})*${avance}`);
+      }
+      return `+between(t,${a},${b})*(${r3(zm.desde - 1)}+${r3(zm.escala - zm.desde)}*${avance})`;
     }).join("");
-    filtros.push(`[base]scale=w='trunc(${ancho}*(${Z})/2)*2':h='trunc(${alto}*(${Z})/2)*2':eval=frame,crop=${ancho}:${alto},setsar=1[basez]`);
+    const x = lateral.length ? `:x='clip((iw-${ancho})/2+${ancho}*(${lateral.join("+")}),0,iw-${ancho})'` : "";
+    filtros.push(`[base]scale=w='trunc(${ancho}*(${Z})/2)*2':h='trunc(${alto}*(${Z})/2)*2':eval=frame,crop=${ancho}:${alto}${x},setsar=1[basez]`);
     video = "basez";
   }
   const audiosExtra: string[] = [];
