@@ -70,6 +70,20 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
    - **Ícono:** se elige por el sentido de la frase, va encima del texto tapándolo apenas; 3D básico 180° para
      espejarlo. **Anidá antes del glow y antes del Hard Stop** si está rotado o escalado.
    - Hard Stop: dura 0,26 s de fábrica; se estira el 2.º keyframe; obturación 180 a 360. Fondo animado al 120 %.
+   - **Desde una referencia:** desarmá el frame en piezas y decidí por cada una de dónde sale: `recursos`,
+     Premiere o IA (a la IA se le pide 3D, PNG, fondo 100 % transparente). Para clientes se adapta la estructura
+     de la referencia, no se copia el frame ni se usa su material.
+   - **Profundidad:** desenfoque gaussiano por distancia: 4 a 5 en los objetos de las esquinas, 1 en el de
+     adelante, 0 en el centro. **Viñeta** (Lumetri en capa de ajuste): cantidad −5, punto medio 46, redondez
+     100, calado 57. Off Black + Noise con ruido 18 % y opacidad 80 %.
+   - **Texto de ambiente:** chico y fino (ejemplo Montserrat Thin, espaciado −70), del tema, no está para
+     leerse y no lleva información necesaria; uno puede quedar detrás del protagonista.
+   - **Entradas:** cada objeto entra desde su lado con Hard Stop (obturación 360, segundo keyframe al final) y
+     un movimiento justifica otro (la mano baja y toca la estrella). Ícono: Transformar, rotación 180° → 0 suavizada.
+   - **Orden:** animar el original y recién después duplicar para el glow (los dos Black Pro Mist van en modo
+     Pantalla); Wavy antes de Transformar. Teñir a la paleta (opcional): Night Vision Effect V1, "Asociar
+     blanco a" el color del título, nivel 50 %.
+   - Anotá en `nota` de la pantalla el origen de cada pieza, el desenfoque y desde dónde entra cada objeto.
    - El objeto de ambiente y la textura son a elección: tomá de `recursos` algo que combine con el tema.
    - Presets en `recursos/presets/premiere/Presets_S.prfpset` y capas en el proyecto maestro de Fine Cut.
    (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
