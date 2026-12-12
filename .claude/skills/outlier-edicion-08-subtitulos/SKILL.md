@@ -81,6 +81,9 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 - **Cómo lo dibuja el borrador:** con las fuentes de Ger en `recursos/fuentes`, el puente mide letra por letra, apila las líneas pegadas sin que se toquen y anima cuadro por cuadro con los recorridos de SLIDE LEFT, SLIDE RIGHT y Slide up CLEAN. No hace falta ningún script aparte. Si falta una fuente, ese patrón sale con medidas estimadas: avisalo.
 - Ejemplo completo de Ger para este video, en orden: si sos / **una mujer** / mayor / *de 30 años* · que sufre ansiedad / **EN LA NOCHE** · *quedate* / porque este video · **es para vos** · la mayoría / **DE CLIENTAS** / de mi programa / *son mujeres* · que tienen / *un puesto laboral* / importante · manejan / **un negocio** · y eso sabemos / **que genera** (negra) · muchísimo / *estrés* (negra) · ¿Qué es lo que le sucede / **a causa de esto?** · y cuando llega la noche / **empiezan a aparecer** · **los antojos** · no lleguen / **Y LA GRASA** / mucho menos / *desaparezca* · con un / *nutricionista* / de manera · lo más / **rápido posible** (negra) · Además les / **damos a todas**.
 
+- **Texto sobre B-roll (corrección de Ger, 12/12/2026):** cuando el patrón o el subtítulo cae sobre un B-roll, va **centrado en el medio de la toma** (`posicion: "centro"` en el patrón) y **sin el degradé `black.png`**. El degradé es solo para los planos de la persona a cámara. Revisá cada patrón contra `broll[]`: si su tramo se pisa con un B-roll, va al centro.
+- **Subpalabras en 50:** confirmado por Ger también para los patrones de 2 ("dejalas así por ahora"); el ajuste fino se hará cuando el agente trabaje dentro de Premiere.
+
 ## En el plan
 `subtitulos` (activar, palabrasPorBloque, maxCaracteres, duracionMinima, resaltar, mayusculas, fuente, tamano) y
 `patrones[]` (tipo, desde, hasta, lineas con texto, rol, tamano, fuente y mayusculas; animacion, glow, posicion).
