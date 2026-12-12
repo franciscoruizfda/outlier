@@ -26,7 +26,7 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
   sin licencia.
 - **Diego Hernández es regla:** Ger aprendió a editar con él, así que lo que enseña Diego (fichas
   `formacion/referentes-diego-hernandez-*.md` y lecciones con `origen: Diego Hernández`) vale como criterio
-  aprobado y como respaldo nivel 3 con fuente. Orden si algo choca: lo que diga Ger > Diego > la base de las skills.
+  aprobado y como respaldo nivel 3 con fuente. Orden si algo choca: lo que diga Ger (sus tutoriales y su proceso) > las formaciones que Ger tomó y pasó (Incubadora Edición) y Diego > la base de las skills.
 - **La memoria manda:** el criterio y las lecciones aprobadas de `memoria_contexto` están por encima de tus gustos
   y de la base de cada skill de paso.
 - **El resultado de Ger es la vara; el método puede ser mejor.** Lo que Ger enseña define cómo tiene que verse y

@@ -42,6 +42,12 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    - **Mayúsculas solo si el texto es irregular** (compactan el bloque). Ejemplo de Ger: "EN LA NOCHE" a 77.
    - **Aire mínimo** entre líneas ("menos de un milímetro"), sin tocarse; **bordes alineados**; que no tape la cara.
    - Los patrones se pueden encadenar uno detrás de otro, sin pisarse.
+   - **Patrón de 1:** la clave sola, para énfasis y para el cierre. El de 4, muy de vez en cuando.
+   - **Modo de fusión según el fondo** (`fusion`): Superposición en fondos claros, y ahí sin sombras; Diferencia
+     en fondos oscuros; normal sobre la persona.
+   - **Salida corta:** solo la disolución del final (Ctrl+D), breve; la entrada es la animación.
+   - Espaciado de texto en pantallas: −45.
+   (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
    - `guardar_plan` revisa la cantidad de líneas, el orden y los tamaños. El borrador los dibuja con las fuentes
      y medidas reales de `recursos/fuentes` (tamaños como en Premiere y bordes alineados; `renderizar_borrador`
      dice en `medidasDeTexto` qué archivos usó) y con la animación aproximada; el armado fino es en Premiere, con el

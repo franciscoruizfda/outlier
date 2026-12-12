@@ -64,6 +64,7 @@ export const Texto = z.object({
 
 /**
  * PATRONES DE TEXTO DE GER (tutorial "Patrones de Texto"). Cada línea es un clip aparte, en el orden de la frase.
+ * - Patrón de 1: la clave sola, para énfasis y cierre.
  * - Patrón de 2: sub + clave (la sub arriba o abajo).
  * - Patrón de 3: sub arriba alineada a la izquierda de la clave, clave centrada, sub abajo alineada a la derecha.
  * - Patrón de 4: el de 3 + una línea de ruptura en Apple Garamond Italic, más grande que las subs y menor que la clave.
@@ -83,10 +84,10 @@ export const LineaPatron = z.object({
   mayusculas: z.boolean().default(false),
 });
 export const Patron = z.object({
-  tipo: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  tipo: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   desde: z.number().min(0),
   hasta: z.number().positive(),
-  lineas: z.array(LineaPatron).min(2).max(4),
+  lineas: z.array(LineaPatron).min(1).max(4),
   /**
    * alternada: slide left y slide right por línea (left, right, left…); slide-up-clean: el bloque entero sube
    * (cuando ya hubo muchas alternadas); flicker: TR - Flicker In/Out.
@@ -94,11 +95,40 @@ export const Patron = z.object({
   animacion: z.enum(["alternada", "slide-up-clean", "flicker", "ninguna"]).default("alternada"),
   /** Glow en dos fases en la clave (Black Pro Mist + Black Pro Mist - 20). */
   glow: z.boolean().default(true),
+  /**
+   * Modo de fusión en Premiere según el fondo: superposición en fondos claros (y sin sombras), diferencia en
+   * oscuros. En el borrador se ve normal; va en el marcador del XML.
+   */
+  fusion: z.enum(["normal", "superposicion", "diferencia"]).default("normal"),
   /** Dónde va el bloque: abajo (lo normal, sin tapar la cara), al centro o arriba. */
   posicion: z.enum(["abajo", "centro", "arriba"]).default("abajo"),
   nota: z.string().default(""),
 });
 export type Patron = z.infer<typeof Patron>;
+
+/**
+ * PANTALLA ANIMADA (formación de Ger, "Pantallas" y "Pantalla de cero"). Se arma en Premiere por capas, de abajo
+ * a arriba: fondo, detalle chico, objetos desenfocados de ambiente, protagonista (foto o ícono), textos y capas
+ * de ajuste. En el plan es la receta: el XML la lleva como marcador y los patrones de su tramo van en `patrones[]`.
+ */
+export const Pantalla = z.object({
+  desde: z.number().min(0),
+  hasta: z.number().positive(),
+  estilo: z.enum(["clara", "oscura"]),
+  /** Color o archivo de fondo (clara: #FDF1DC + Grid Overlay al 10 %; oscura: negro + líneas). */
+  fondo: z.string(),
+  detalle: z.string().default(""),
+  /** Objetos desenfocados de ambiente (por ejemplo hojas con saturación 48 y desenfoque 25). */
+  ambiente: z.array(z.string()).default([]),
+  /** Foto o ícono elegido por el sentido de la frase. */
+  protagonista: z.string().default(""),
+  /** Una sola entrada: suave (zoom out 120 → 100 + desenfoque 25 → 0) o extrema (Extreme Zoom Out 170 → 115). */
+  entrada: z.enum(["suave", "extrema"]).default("suave"),
+  /** Textura en video encima (Diferencia al 50 %), si se usa. */
+  textura: z.string().default(""),
+  nota: z.string().default(""),
+});
+export type Pantalla = z.infer<typeof Pantalla>;
 
 /**
  * Motion graphic a medida hecho en HyperFrames y exportado con fondo transparente:
@@ -172,6 +202,8 @@ export const PlanEdicion = z.object({
   textos: z.array(Texto).default([]),
   /** Patrones de texto de Ger (2, 3 y 4). Reemplazan a los subtítulos comunes en su tramo. */
   patrones: z.array(Patron).default([]),
+  /** Pantallas animadas que se arman en Premiere (receta por capas). */
+  pantallas: z.array(Pantalla).default([]),
   subtitulos: z
     .object({
       activar: z.boolean().default(true),
@@ -300,6 +332,10 @@ export function revisarPlan(plan: PlanEdicion): string[] {
     const siguiente = plan.patrones[i + 1];
     if (siguiente && siguiente.desde < pt.hasta - 0.01) p.push(`patrones[${i}] y [${i + 1}] se pisan: van uno después del otro.`);
   });
+  plan.pantallas.forEach((pa, i) => {
+    if (pa.hasta <= pa.desde) p.push(`pantallas[${i}]: "hasta" tiene que ser mayor que "desde".`);
+    if (pa.desde > total) p.push(`pantallas[${i}]: empieza después del final del video.`);
+  });
   plan.motion.forEach((m, i) => {
     if (m.enLinea + m.duracion > total + 0.01) p.push(`motion[${i}] (${m.id}): termina después del final del video.`);
   });
@@ -324,7 +360,7 @@ export function problemasDePatron(pt: Patron): string[] {
   const p: string[] = [];
   const roles = pt.lineas.map((l) => l.rol).join(",");
   if (pt.lineas.length !== pt.tipo) p.push(`el patrón de ${pt.tipo} lleva ${pt.tipo} líneas y tiene ${pt.lineas.length}.`);
-  const esperado: Record<number, string[]> = { 2: ["sub,clave", "clave,sub"], 3: ["sub,clave,sub"], 4: ["sub,clave,sub,ruptura"] };
+  const esperado: Record<number, string[]> = { 1: ["clave"], 2: ["sub,clave", "clave,sub"], 3: ["sub,clave,sub"], 4: ["sub,clave,sub,ruptura"] };
   if (!esperado[pt.tipo].includes(roles)) p.push(`el orden tiene que ser ${esperado[pt.tipo].join(" o ")} (es ${roles}).`);
   const tam = (l: Patron["lineas"][number]) => l.tamano ?? TAMANO_POR_ROL[l.rol];
   const clave = pt.lineas.find((l) => l.rol === "clave");

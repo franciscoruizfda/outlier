@@ -66,6 +66,8 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    pausa o baja el ritmo, el sonido de lo que se ve da inmersión. El diseño sonoro también da ritmo: pone acentos
    donde la música no los tiene. Uno por elemento que entra (texto, zoom, transición), de `recursos/sfx`; menos es más. En los movimientos
    importantes, en capas: grave + medio + agudo.
+5b. **Sonido de una pantalla animada:** riser antes, impacto + whoosh en el corte de entrada, whoosh grave cuando
+   entra el ícono y teclas con el texto (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
 6. **Silencio:** cortar la música rompe la monotonía y devuelve la atención; usalo para resaltar una frase o
    anticipar una explosión (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 6c. **Sonido que anticipa (J):** el ambiente o el SFX de la escena siguiente entra 0,3 a 0,5 s antes de su

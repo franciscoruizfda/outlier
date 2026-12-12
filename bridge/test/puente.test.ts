@@ -416,6 +416,18 @@ test("patrones de texto de Ger", () => {
   assert.match(xml, /SLIDE LEFT, SLIDE RIGHT, SLIDE LEFT/);
   assert.match(argumentosBorrador(plan, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, { ass: "s.ass", fuentes: "fuentes", salida: "x.mp4" }).join(" "), /ass=s.ass:fontsdir=fuentes/);
   assert.match(revisarPlan({ ...plan, patrones: [p3, { ...p3, desde: 3 }] }).join(), /se pisan/);
+  // Patrón de 1 (énfasis y cierre), fusión según el fondo y pantalla animada como receta en el XML.
+  const p1 = Patron.parse({ tipo: 1, desde: 3.6, hasta: 4, fusion: "superposicion", lineas: [{ texto: "hoy", rol: "clave" }] });
+  assert.deepEqual(problemasDePatron(p1), []);
+  assert.match(problemasDePatron({ ...p1, lineas: [{ ...p1.lineas[0], rol: "sub" }] }).join(), /orden/);
+  assert.equal(ubicarPatron(p1, 1080, 1920, "organico")[0].an, 8);
+  const conPantalla = PlanEdicion.parse({ ...plan, patrones: [p3, p1], pantallas: [{ desde: 1, hasta: 3.5, estilo: "oscura", fondo: "negro + líneas", protagonista: "ícono de reloj", entrada: "extrema" }] });
+  assert.deepEqual(revisarPlan(conPantalla).filter((e) => /patrones|pantallas/.test(e)), []);
+  const xml2 = generarXmlPremiere(conPantalla, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, "p");
+  assert.match(xml2, /Pantalla oscura/);
+  assert.match(xml2, /Extreme Zoom Out/);
+  assert.match(xml2, /Superposición, sin sombras/);
+  assert.match(lineas[0], /\\fad\(250,120\)/);
 });
 
 test("medidas de texto con fuentes reales", async (t) => {

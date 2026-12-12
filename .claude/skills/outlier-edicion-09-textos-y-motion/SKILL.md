@@ -54,11 +54,31 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
      (`"flicker"`). Casi nunca SLIDE UP CORTO (es muy rápido).
    - **MOGRT: solo "Apple Text Animation 2"** (`recursos/mogrt/Apple`). Clip más corto = animación más rápida. Si
      se ve gris, efecto Tinta con "Asignar negro a" blanco. Después, Black Pro Mist x2 y RGB + NOISE.
+3d. **Pantallas animadas** (`pantallas[]` del plan; se arman en Premiere y el XML lleva la receta en un marcador).
+   Los textos de la pantalla van como `patrones[]` en su mismo tramo.
+   - **Capas, de abajo a arriba:** fondo → detalle chico → objetos desenfocados de ambiente → protagonista (foto
+     o ícono) → textos → capas de ajuste. La textura en video puede ir encima o debajo de las de ajuste.
+   - **Clara:** fondo #FDF1DC + Grid Overlay al 10 %; ambiente con saturación 48 y desenfoque 25; foto con Bordes
+     CLEAN (30), Drop Shadow x2 y RGB + NOISE.
+   - **Oscura:** negro + líneas; ícono con Invertir + Wavy (14/15) + Slide Up Hard Stop; clave en un color tomado
+     del fondo (ejemplo #00E0FF); textura en Diferencia al 50 %.
+   - **Capas de ajuste:** Off Black + Noise (Diferencia, ruido 18 %); bordes desenfocados (desenfoque direccional
+     90°, longitud 12, máscara invertida con calado 555).
+   - **Una sola entrada:** suave (zoom out 120 → 100 con el último keyframe después del final del clip, y
+     desenfoque gaussiano 25 → 0 en ~0,7 s) o extrema (Extreme Zoom Out: escala 170 → 115 y sigue lento,
+     distorsión de lente desde −50). No las dos.
+   - **Ícono:** se elige por el sentido de la frase, va encima del texto tapándolo apenas; 3D básico 180° para
+     espejarlo. **Anidá antes del glow y antes del Hard Stop** si está rotado o escalado.
+   - Hard Stop: dura 0,26 s de fábrica; se estira el 2.º keyframe; obturación 180 a 360. Fondo animado al 120 %.
+   - El objeto de ambiente y la textura son a elección: tomá de `recursos` algo que combine con el tema.
+   - Presets en `recursos/presets/premiere/Presets_S.prfpset` y capas en el proyecto maestro de Fine Cut.
+   (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
 4b. **Peso visual:** una sola cosa domina el cuadro. Si los ojos están arriba, el texto va abajo para
    equilibrar (no al centro); usá los tercios y dejá aire en los bordes, siempre dentro de la zona útil (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 5. Nada tapa la cara en el momento clave ni el CTA, y todo texto va dentro de la zona segura del `destino`
    (motion de HyperFrames incluido: diseñalo dentro de la zona útil).
 
 ## En el plan
-`textos[]`, `patrones[]` (con `animacion` y `glow`, ver paso 8), `motion[]` (id, descripcion, composicion,
+`textos[]`, `patrones[]` (con `animacion`, `glow` y `fusion`, ver paso 8), `pantallas[]` (desde, hasta, estilo,
+fondo, detalle, ambiente, protagonista, entrada, textura, nota), `motion[]` (id, descripcion, composicion,
 archivoMov, archivoWebm, enLinea, duracion).

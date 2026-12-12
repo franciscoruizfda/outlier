@@ -224,7 +224,8 @@ export function eventosDePatron(
       out.push(`Dialogue: 2,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord0\\shad0\\blur18\\alpha&H90&}${texto}`);
       out.push(`Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord0\\shad0\\blur6\\alpha&HB0&}${texto}`);
     }
-    out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}}${texto}`);
+    // Salida corta (el Ctrl+D solo al final): un fundido breve.
+    out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}}${texto}`.replace(/\\fad\((\d+),0\)/, "\\fad($1,120)"));
   });
   return out;
 }

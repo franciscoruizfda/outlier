@@ -1,7 +1,7 @@
 # Proceso de edición de Ger
 
 Guía base y roadmap del agente de edición. Es el orden en que edita Ger y manda sobre cualquier otra fuente
-(Ger > Diego Hernández > base de las skills). Fuente: Ger, 10/12/2026, y sus tutoriales en `formacion/ger` de la memoria.
+(Ger > formaciones que Ger tomó y Diego Hernández > base de las skills). Fuente: Ger, 10/12/2026, y sus tutoriales en `formacion/ger` de la memoria.
 
 ## El orden
 
@@ -64,5 +64,6 @@ Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), bas
 - [ ] LUTs de log: son los 4 de `recursos/luts/LUT LOG`; falta cómo los ajusta.
 - [x] Patrones de texto (2, 3 y 4) con tamaños, fuentes y presets (tutorial de Ger).
 - [x] Efectos y animación de textos (tutorial de Ger).
-- [ ] Efectos de pantallas animadas y B-roll.
+- [x] Pantallas animadas (formación que tomó Ger; receta en la skill 09).
+- [ ] Cómo trata el B-roll (efectos).
 - [ ] Fuentes "Great Vibes" y "Romhead", si las usa como alternativa (no están en recursos).
