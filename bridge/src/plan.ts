@@ -103,6 +103,8 @@ export const Patron = z.object({
   glow: z.boolean().default(true),
   /** RGB + NOISE de Ger: en el borrador se aproxima con un leve corrimiento rojo y verde azulado; el ruido va en Premiere. */
   rgb: z.boolean().default(true),
+  /** Color del texto: blanca sobre la persona o fondos oscuros; negra sobre fondos claros (pantallas blancas). */
+  tinta: z.enum(["blanca", "negra"]).default("blanca"),
   /**
    * Modo de fusión en Premiere según el fondo: superposición en fondos claros (y sin sombras), diferencia en
    * oscuros. En el borrador se ve normal; va en el marcador del XML.
@@ -368,7 +370,15 @@ export function revisarPlan(plan: PlanEdicion): string[] {
   return p;
 }
 
-export const TAMANO_POR_ROL = { sub: 55, clave: 118, ruptura: 80 } as const;
+/**
+ * Tamaños de partida (px en Premiere sobre 1920 de alto). Regla de Ger: las subpalabras siempre en 50 Regular;
+ * la clave no tiene tamaño fijo: se agranda hasta casi tocar el margen (lo calcula `ubicarPatron` si no se da
+ * `tamano`); la ruptura en Garamond va un poco más chica que la clave (cerca del 70 %).
+ */
+export const TAMANO_POR_ROL = { sub: 50, clave: 118, ruptura: 83 } as const;
+/** Tope de la clave cuando se ajusta sola al margen (una palabra corta no se vuelve gigante). */
+export const TAMANO_MAXIMO_CLAVE = 200;
+export const RUPTURA_SOBRE_CLAVE = 0.7;
 export const FUENTE_POR_ROL = { sub: "sf-regular", clave: "sf-bold", ruptura: "garamond-italic" } as const;
 
 /** Reglas del tutorial de Ger: cantidad de líneas, una sola clave en el medio y tamaños sub < ruptura < clave. */

@@ -427,7 +427,13 @@ test("patrones de texto de Ger", () => {
   assert.ok(u[0].x < 540 && u[2].x > 540 && u[0].x + u[2].x - 2 * u[1].x <= 2 * (1080 - 50 - 140) / 2);
   assert.ok(u[0].y < u[1].y && u[1].y < u[2].y);
   assert.ok(u[2].y + u[2].tamano <= 1920 - 490, "dentro de la zona segura");
-  assert.equal(u[1].tamano, 118);
+  // La clave sin tamaño se agranda hasta casi tocar el margen (con tope); las subpalabras van en 50.
+  assert.ok(u[1].tamano > 118 && u[1].tamano <= 200, `clave ${u[1].tamano}`);
+  assert.equal(u[0].tamano, 50);
+  assert.equal(ubicarPatron(Patron.parse({ ...p3, lineas: [p3.lineas[0], { ...p3.lineas[1], tamano: 118 }, p3.lineas[2]] }), 1080, 1920, "organico")[1].tamano, 118);
+  const largo = ubicarPatron(Patron.parse({ tipo: 4, desde: 1, hasta: 3, lineas: [{ texto: "la mayoría", rol: "sub" }, { texto: "DE CLIENTAS DEL PROGRAMA", rol: "clave" }, { texto: "de mi programa", rol: "sub" }, { texto: "son mujeres", rol: "ruptura" }] }), 1080, 1920, "organico");
+  assert.ok(TIPOGRAFIA_ESTIMADA.ancho("DE CLIENTAS DEL PROGRAMA", "sf-bold", largo[1].tamano) <= 800);
+  assert.ok(largo[3].tamano < largo[1].tamano && largo[3].tamano > 50, `${largo[1].tamano} ${largo[3].tamano}`);
   assert.equal(u[1].fuente, "sf-bold");
   // Cada línea entra con su palabra; si no está en la voz, escalonada.
   const voz = [
@@ -498,7 +504,8 @@ test("medidas de texto con fuentes reales", async (t) => {
   // Con medidas reales, las subs quedan pegadas a los bordes de la clave.
   const pt = Patron.parse({ tipo: 3, desde: 0, hasta: 2, lineas: [{ texto: "seguís", rol: "sub" }, { texto: "perdiendo", rol: "clave" }, { texto: "ventas hoy", rol: "sub" }] });
   const u = ubicarPatron(pt, 1080, 1920, "organico", tipo);
-  const anchoClave = tipo.ancho("perdiendo", "sf-bold", 118);
+  const anchoClave = tipo.ancho("perdiendo", "sf-bold", u[1].tamano);
+  assert.ok(anchoClave <= 800 && anchoClave > 600, `la clave llega casi al margen: ${anchoClave}`);
   assert.ok(Math.abs(u[2].x - u[0].x - anchoClave) <= 2, `${u[0].x} ${u[2].x} ${anchoClave}`);
   assert.ok(Math.abs(u[1].x - 540) <= 1, "centrado en el cuadro");
 });

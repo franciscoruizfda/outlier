@@ -6,7 +6,7 @@
 import type { Palabra, FraseTranscripta } from "./analisis.ts";
 import { zonaSegura } from "./zonas.ts";
 import { TIPOGRAFIA_ESTIMADA, type Tipografia } from "./tipografia.ts";
-import { lineaDeTiempo, TAMANO_POR_ROL, FUENTE_POR_ROL, type PlanEdicion, type Patron } from "./plan.ts";
+import { lineaDeTiempo, TAMANO_POR_ROL, TAMANO_MAXIMO_CLAVE, RUPTURA_SOBRE_CLAVE, FUENTE_POR_ROL, type PlanEdicion, type Patron } from "./plan.ts";
 
 export interface PalabraEnLinea extends Palabra {
   segmentoId: string;
@@ -236,9 +236,23 @@ export function ubicarPatron(
 ): LineaUbicada[] {
   const k = alto / 1920;
   const z = zonaSegura(ancho, alto, destino);
+  // Regla de Ger: la clave se agranda hasta casi tocar el margen; las subpalabras van en 50; la ruptura, al 70 % de la clave.
+  // El bloque va centrado en el cuadro: el ancho útil es simétrico respecto del centro, sin salir de la zona segura.
+  const anchoUtil = 2 * Math.min(ancho / 2 - z.izquierda, ancho / 2 - z.derecha) * 0.97;
+  const queEntre = (texto: string, fuente: LineaUbicada["fuente"], tope: number) => {
+    const a100 = tipo.ancho(texto, fuente, 100);
+    return Math.max(20, Math.min(tope, Math.floor((anchoUtil / Math.max(a100, 1)) * 100)));
+  };
+  const textoDe = (l: Patron["lineas"][number]) => (l.mayusculas ? l.texto.toUpperCase() : l.texto);
+  const lClave = pt.lineas.find((l) => l.rol === "clave");
+  const tamClave = lClave ? (lClave.tamano !== undefined ? Math.round(lClave.tamano * k) : queEntre(textoDe(lClave), lClave.fuente ?? FUENTE_POR_ROL.clave, Math.round(TAMANO_MAXIMO_CLAVE * k))) : Math.round(TAMANO_POR_ROL.clave * k);
   const lineas = pt.lineas.map((l) => {
     const fuente = l.fuente ?? FUENTE_POR_ROL[l.rol];
-    const tamano = Math.round((l.tamano ?? TAMANO_POR_ROL[l.rol]) * k);
+    const tamano =
+      l.tamano !== undefined ? Math.round(l.tamano * k)
+      : l.rol === "clave" ? tamClave
+      : l.rol === "ruptura" ? queEntre(textoDe(l), fuente, Math.max(Math.round(tamClave * RUPTURA_SOBRE_CLAVE), Math.min(Math.round(62 * k), tamClave - 4)))
+      : Math.round(TAMANO_POR_ROL.sub * k);
     const texto = l.mayusculas ? l.texto.toUpperCase() : l.texto;
     return { texto, rol: l.rol, fuente, tamano, tamanoAss: tipo.tamanoAss(fuente, tamano), ancho: tipo.ancho(texto, fuente, tamano) };
   });
@@ -327,7 +341,7 @@ export function eventosDePatron(
     const ini = tiempoAss(entradas[i]);
     const fin = tiempoAss(pt.hasta);
     const texto = escaparAss(l.texto);
-    if (l.rol === "clave" && pt.glow) {
+    if (l.rol === "clave" && pt.glow && pt.tinta === "blanca") {
       // Glow en dos fases (Black Pro Mist y Black Pro Mist - 20): un halo ancho y uno cerrado debajo de la clave.
       out.push(`Dialogue: 2,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord${Math.round(6 * k)}\\3c&HFFFFFF&\\shad0\\blur${Math.round(28 * k)}\\alpha&H70&}${texto}`);
       out.push(`Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord${Math.round(2 * k)}\\3c&HFFFFFF&\\shad0\\blur${Math.round(9 * k)}\\alpha&H60&}${texto}`);
@@ -340,7 +354,7 @@ export function eventosDePatron(
       out.push(capa(-d, "&H3030FF&"), capa(d, "&HFFE030&"));
     }
     // Salida corta (el Ctrl+D solo al final): un fundido breve.
-    out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}}${texto}`);
+    out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}${pt.tinta === "negra" ? "\\c&H101010&\\shad0" : ""}}${texto}`);
   });
   // Salida corta en todas las capas: un fundido breve.
   return out.map((l) => l.replace(/\\fad\((\d+),0\)/, "\\fad($1,120)"));
@@ -363,7 +377,7 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
   const estilos = [
     // Base de Ger: SF Pro Display 60, sin la sombra por defecto de Premiere y con TR - Drop Shadow (sombra suave).
     `Style: Sub,${plan.subtitulos.fuente},${/^sf pro display$/i.test(plan.subtitulos.fuente) ? tipo.tamanoAss("sf-regular", Math.round(plan.subtitulos.tamano * k)) : Math.round(plan.subtitulos.tamano * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},2,${L},${R},${margenSub},1`,
-    `Style: Patron,SF Pro Display,${Math.round(55 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},8,0,0,0,1`,
+    `Style: Patron,SF Pro Display,${Math.round(50 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},8,0,0,0,1`,
     `Style: gancho,Arial Black,${Math.round(base * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,${L},${R},${arriba},1`,
     `Style: enfasis,Arial Black,${Math.round(base * 1.4)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,5,${L},${R},0,1`,
     `Style: cta,Arial Black,${Math.round(base * 1.1)},&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,${Math.round(base / 4)},0,2,${L},${R},${margenSub + Math.round(alto * 0.04)},1`,

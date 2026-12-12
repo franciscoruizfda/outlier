@@ -68,6 +68,17 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 - **Patrones y subtítulos comunes:** las palabras de un patrón no se repiten en los subtítulos y ninguno se muestra mientras el patrón está en pantalla. Revisalo igual en el SRT.
 - **Acabado en el borrador:** `glow` y `rgb` (por defecto activos) imitan el glow en dos fases y el RGB de Ger; el ruido y las animaciones exactas se hacen en Premiere con sus presets.
 
+### Reglas de tamaño y densidad de los patrones (corrección de Ger sobre la prueba de Pablo, 12/12/2026)
+- **Subpalabras: siempre 50, SF Pro Display Regular.** No se agrandan.
+- **La clave no tiene tamaño fijo:** se agranda hasta que casi toque el margen. No pongas `tamano` en la clave: el puente la ajusta sola al ancho (con tope 200). Poné `tamano` solo para achicarla si tapa la cara.
+- **Patrón de 4:** la última línea va en Apple Garamond, parecida a la línea del medio de un patrón de 3 pero un poco más chica (el puente la deja cerca del 70 % de la clave).
+- **La clave puede ir en Garamond** (`fuente: "garamond-italic"` en la clave), sobre todo en patrones de 2 y 3: "quedate / porque este video", "que tienen / un puesto laboral / importante", "muchísimo / estrés".
+- **Mayúsculas solo a veces:** "EN LA NOCHE", "DE CLIENTAS", "Y LA GRASA". La mayoría va en minúscula.
+- **Densidad:** en un video de venta de 1:30 Ger usa patrones casi de corrido (16 en el primer minuto), no 8 sueltos. Casi cada frase es un patrón de 1, 2, 3 o 4, y la clave puede ser la frase entera ("es para vos", "los antojos", "que genera", "empiezan a aparecer", "a causa de esto?"), no solo un sustantivo.
+- **No saques frases para acortar** si Ger no lo pidió: "¿Qué es lo que le sucede / a causa de esto?" era un patrón suyo.
+- **Fondo claro:** sobre pantallas blancas el texto va negro (`tinta: "negra"`).
+- Ejemplo completo de Ger para este video, en orden: si sos / **una mujer** / mayor / *de 30 años* · que sufre ansiedad / **EN LA NOCHE** · *quedate* / porque este video · **es para vos** · la mayoría / **DE CLIENTAS** / de mi programa / *son mujeres* · que tienen / *un puesto laboral* / importante · manejan / **un negocio** · y eso sabemos / **que genera** (negra) · muchísimo / *estrés* (negra) · ¿Qué es lo que le sucede / **a causa de esto?** · y cuando llega la noche / **empiezan a aparecer** · **los antojos** · no lleguen / **Y LA GRASA** / mucho menos / *desaparezca* · con un / *nutricionista* / de manera · lo más / **rápido posible** (negra) · Además les / **damos a todas**.
+
 ## En el plan
 `subtitulos` (activar, palabrasPorBloque, maxCaracteres, duracionMinima, resaltar, mayusculas, fuente, tamano) y
 `patrones[]` (tipo, desde, hasta, lineas con texto, rol, tamano, fuente y mayusculas; animacion, glow, posicion).
