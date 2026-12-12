@@ -64,6 +64,10 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 5. Estilo: si Ger tiene preset o MOGRT de subtítulos en el inventario (Captions, KH Text Pack, Presets_S), anotá cuál
    usar en Premiere.
 
+- **Bloques que no parten ideas:** los automáticos ya no cierran en una palabra de enlace ("y", "que", "de"...), no mezclan lo de antes y lo de después de un salto de tema y salen sin comas ni puntos. Si igual parten una frase, armalos a mano en `subtitulos.bloques` (`texto`, `desde`, `hasta`): reemplazan a los automáticos.
+- **Patrones y subtítulos comunes:** las palabras de un patrón no se repiten en los subtítulos y ninguno se muestra mientras el patrón está en pantalla. Revisalo igual en el SRT.
+- **Acabado en el borrador:** `glow` y `rgb` (por defecto activos) imitan el glow en dos fases y el RGB de Ger; el ruido y las animaciones exactas se hacen en Premiere con sus presets.
+
 ## En el plan
 `subtitulos` (activar, palabrasPorBloque, maxCaracteres, duracionMinima, resaltar, mayusculas, fuente, tamano) y
 `patrones[]` (tipo, desde, hasta, lineas con texto, rol, tamano, fuente y mayusculas; animacion, glow, posicion).

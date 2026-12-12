@@ -6,7 +6,7 @@ import path from "node:path";
 import { correrOFallar } from "../src/config.ts";
 import { analizarArchivo, hojaDeContactos, sondear, leerSilencios, leerTranscripcion, encontrarMuletillas, type FraseTranscripta } from "../src/analisis.ts";
 import { PlanEdicion, lineaDeTiempo, tramosDeAudio, revisarPlan, duracionTotal } from "../src/plan.ts";
-import { palabrasEnLinea, agruparEnBloques, generarAss, generarSrt, tiempoAss } from "../src/subtitulos.ts";
+import { palabrasEnLinea, agruparEnBloques, bloquesComunes, generarAss, generarSrt, tiempoAss } from "../src/subtitulos.ts";
 import { argumentosBorrador, filtroEncuadre, filtroColor, filtroVoz } from "../src/render.ts";
 import { generarXmlPremiere, pathUrl } from "../src/premiere-xml.ts";
 import * as memoria from "../src/memoria.ts";
@@ -129,9 +129,22 @@ test("subtítulos: palabras pasan a la línea de tiempo y se agrupan", () => {
     { palabra: "hoy", inicio: 3, fin: 3.3 },
   ];
   const ger = agruparEnBloques(largas, 8, { maxCaracteres: 20, duracionMinima: 2.5 });
-  assert.deepEqual(ger.map((b) => b.palabras.join(" ")), ["transformá tu", "negocio", "hoy"]);
+  assert.deepEqual(ger.map((b) => b.palabras.join(" ")), ["transformá", "tu negocio", "hoy"]); // "tu" no cierra un bloque: pasa al siguiente
   assert.ok(ger.every((b) => b.palabras.join(" ").length <= 20));
-  assert.deepEqual(ger.map((b) => +b.fin.toFixed(2)), [0.5, 3, 5.5]);
+  assert.deepEqual(ger.map((b) => +b.fin.toFixed(2)), [0.4, 2.9, 5.5]);
+  // Whisper estira el inicio de una palabra sobre el silencio anterior: si termina dentro del segmento, es suya.
+  const estirada: FraseTranscripta[] = [{ inicio: 0, fin: 4, texto: "", palabras: [
+    { palabra: "uno", inicio: 0.1, fin: 0.5 }, { palabra: "si", inicio: 0.6, fin: 2.1 }, { palabra: "sos", inicio: 2.1, fin: 2.4 }, { palabra: "perdida", inicio: 1.0, fin: 1.3 },
+  ] }];
+  const conHueco = PlanEdicion.parse({ ...plan, segmentos: [{ id: "e1", fuente: "/a.mp4", entrada: 0, salida: 0.55 }, { id: "e2", fuente: "/a.mp4", entrada: 2, salida: 3 }] });
+  assert.deepEqual(palabrasEnLinea(conHueco, { "/a.mp4": estirada }).map((p) => p.palabra), ["uno", "si", "sos"]);
+  // Las palabras de un patrón no se repiten en los subtítulos comunes, y ninguno se muestra encima del patrón.
+  const ptn = [Patron.parse({ tipo: 2, desde: 1.75, hasta: 2.6, lineas: [{ texto: "más", rol: "sub" }, { texto: "ventas", rol: "clave" }] })];
+  const comunes = bloquesComunes(palabras, { palabrasPorBloque: 3, duracionMinima: 2.5 }, ptn);
+  assert.ok(!comunes.some((b) => b.palabras.some((w) => /más|ventas/.test(w))));
+  assert.ok(comunes.every((b) => b.fin <= 1.75 || b.inicio >= 2.6));
+  // Bloques a mano: reemplazan a los automáticos.
+  assert.deepEqual(bloquesComunes(palabras, { palabrasPorBloque: 3, bloques: [{ texto: "hola cómo va", desde: 0.1, hasta: 1.4 }] }).map((b) => b.palabras.join(" ")), ["hola cómo va"]);
   const ass = generarAss(plan, palabras);
   assert.match(ass, /PlayResY: 1920/);
   assert.match(ass, /\{\\c&H0000E5FF&\}VENTAS/);
@@ -428,9 +441,11 @@ test("patrones de texto de Ger", () => {
   const plan = PlanEdicion.parse({ ...planBase("/a.mp4", "/b.mp4"), textos: [], patrones: [p3] });
   const ass = generarAss(plan, [{ palabra: "antes", inicio: 0.2, fin: 0.5 }, ...voz]);
   const lineas = ass.split("\n").filter((l) => l.includes(",Patron,"));
-  assert.equal(lineas.length, 5);
-  assert.match(lineas[0], /^Dialogue: 4,0:00:01.10,0:00:03.50,Patron.*\\an7.*\\move\(/);
-  assert.equal(lineas.filter((l) => /\\blur18|\\blur6/.test(l)).length, 2);
+  // 3 líneas + 2 capas de glow en la clave + 2 capas de color (RGB) por línea.
+  assert.equal(lineas.length, 11);
+  assert.match(lineas.find((l) => l.startsWith("Dialogue: 4"))!, /^Dialogue: 4,0:00:01.10,0:00:03.50,Patron.*\\an7.*\\move\(/);
+  assert.equal(lineas.filter((l) => /\\blur28|\\blur9/.test(l)).length, 2);
+  assert.equal(lineas.filter((l) => /\\c&H3030FF&|\\c&HFFE030&/.test(l)).length, 6);
   assert.match(ass, /Sub,,0,0,0,,ANTES/);
   assert.doesNotMatch(ass, /Sub,,0,0,0,,.*PERDIENDO/);
   assert.match(ass, /Style: Sub,SF Pro Display,60,/);

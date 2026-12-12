@@ -31,6 +31,28 @@ export function palabrasEnLinea(
   const out: PalabraEnLinea[] = [];
   const linea = lineaDeTiempo(plan);
   const solape = (p: Palabra, s: { entrada: number; salida: number }) => Math.min(p.fin, s.salida) - Math.max(p.inicio, s.entrada);
+  // Segmento al que pertenece una palabra. Whisper estira el inicio de una palabra sobre el silencio anterior,
+  // así que manda dónde TERMINA; si no termina en ninguno, el que más la contiene (35 % o más); y si cayó entera
+  // en un hueco corto entre dos cortes seguidos del mismo crudo (hasta 1 s), va al que empieza después.
+  const duenio = (fuente: string, p: Palabra): number => {
+    const mios = linea.map((l, m) => ({ s: l.segmento, m })).filter(({ s }) => s.fuente === fuente);
+    const termina = mios.find(({ s }) => p.fin > s.entrada + 0.02 && p.fin <= s.salida + 0.05);
+    if (termina) return termina.m;
+    const largo = Math.max(p.fin - p.inicio, 0.01);
+    let mejor = -1;
+    let mayor = 0;
+    for (const { s, m } of mios) {
+      const v = solape(p, s);
+      if (v > mayor + 1e-6) [mayor, mejor] = [v, m];
+    }
+    if (mejor >= 0 && mayor / largo >= 0.35) return mejor;
+    const orden = [...mios].sort((x, y) => x.s.entrada - y.s.entrada);
+    for (let i = 1; i < orden.length; i++) {
+      const hueco = orden[i].s.entrada - orden[i - 1].s.salida;
+      if (hueco > 0 && hueco <= 1 && p.inicio >= orden[i - 1].s.salida - 0.02 && p.fin <= orden[i].s.entrada + 0.02) return orden[i].m;
+    }
+    return -1;
+  };
   linea.forEach(({ segmento, inicio }, n) => {
     const frases = transcripciones[segmento.fuente] ?? [];
     const previo = linea[n - 1]?.segmento;
@@ -39,18 +61,10 @@ export function palabrasEnLinea(
     let primera = true;
     for (const f of frases) {
       for (const p of f.palabras) {
-        const largo = Math.max(p.fin - p.inicio, 0.01);
-        const mio = solape(p, segmento);
-        if (mio <= 0 || mio / largo < 0.35) continue;
-        // Si otro segmento de la misma fuente la contiene más (o igual y está antes), es de ese.
-        const deOtro = linea.some(({ segmento: o }, m) => {
-          if (m === n || o.fuente !== segmento.fuente) return false;
-          const suyo = solape(p, o);
-          return suyo > mio + 1e-6 || (Math.abs(suyo - mio) <= 1e-6 && m < n);
-        });
-        if (deOtro) continue;
-        const ini = Math.max(inicio, p.inicio - segmento.entrada + inicio, out[out.length - 1]?.inicio ?? 0);
-        const fin = Math.max(ini + 0.01, Math.min(inicio + (segmento.salida - segmento.entrada), p.fin - segmento.entrada + inicio));
+        if (duenio(segmento.fuente, p) !== n) continue;
+        const tope = inicio + (segmento.salida - segmento.entrada);
+        const ini = Math.min(Math.max(inicio, p.inicio - segmento.entrada + inicio, out[out.length - 1]?.inicio ?? 0), tope - 0.01);
+        const fin = Math.max(ini + 0.01, Math.min(tope, p.fin - segmento.entrada + inicio));
         out.push({ palabra: p.palabra, inicio: ini, fin, segmentoId: segmento.id, ...(primera && salto ? { corte: true } : {}) });
         primera = false;
       }
@@ -85,12 +99,22 @@ export function agruparEnBloques(
     if (palabrasLimpias.length) bloques.push({ inicio: actual[0].inicio, fin: actual[actual.length - 1].fin, palabras: palabrasLimpias });
     actual = [];
   };
+  // Un bloque que se llena no termina en una palabra de enlace ("y", "que", "de"...): esa pasa al siguiente.
+  const cerrarLleno = () => {
+    const ultima = actual[actual.length - 1];
+    if (actual.length > 1 && ENLACES.has(limpia(ultima.palabra)) && !/[.!?…,;:]$/.test(ultima.palabra)) {
+      actual.pop();
+      cerrar();
+      actual.push(ultima);
+    } else cerrar();
+  };
   palabras.forEach((p, i) => {
     const anterior = palabras[i - 1];
     if (anterior && (p.inicio - anterior.fin > 0.6 || (p as PalabraEnLinea).corte)) cerrar();
-    if (actual.length && largo([...actual, p]) > maxCar) cerrar();
+    if (actual.length && largo([...actual, p]) > maxCar) cerrarLleno();
     actual.push(p);
-    if (actual.length >= porBloque || /[.!?…]["»)]?$/.test(p.palabra)) cerrar();
+    if (/[.!?…]["»)]?$/.test(p.palabra)) cerrar();
+    else if (actual.length >= porBloque) cerrarLleno();
   });
   cerrar();
   // Duración mínima (se estira hasta el siguiente, sin espacio entre subtítulos) y que no se pisen.
@@ -100,6 +124,64 @@ export function agruparEnBloques(
     bloques[i].fin = Math.min(Math.max(bloques[i].fin, bloques[i].inicio + min), siguiente);
   }
   return bloques;
+}
+
+const ENLACES = new Set("y e o u ni que de del a al el la los las un una unos unas en con por para sin mi tu su mis tus sus se lo le me te nos pero porque si".split(" "));
+
+/** Índices de las palabras que dice cada patrón: por su texto cerca de su tramo y, si no aparece, por tiempo. */
+export function palabrasDePatrones(palabras: Palabra[], patrones: Patron[]): Set<number> {
+  const usadas = new Set<number>();
+  for (const pt of patrones) {
+    const texto = pt.lineas.flatMap((l) => l.texto.split(/\s+/)).map(limpia).filter(Boolean);
+    let hallado = -1;
+    for (let i = 0; i + texto.length <= palabras.length && hallado < 0; i++) {
+      if (palabras[i].inicio < pt.desde - 1 || palabras[i].inicio > pt.hasta) continue;
+      if (texto.length && texto.every((t, k) => limpia(palabras[i + k].palabra) === t)) hallado = i;
+    }
+    if (hallado >= 0) for (let k = 0; k < texto.length; k++) usadas.add(hallado + k);
+    palabras.forEach((p, i) => {
+      const medio = (p.inicio + p.fin) / 2;
+      if (medio >= pt.desde && medio < pt.hasta) usadas.add(i);
+    });
+  }
+  return usadas;
+}
+
+/**
+ * Bloques de subtítulo comunes: los armados a mano si el plan los trae; si no, automáticos. Nunca incluyen
+ * palabras de un patrón ni se muestran mientras el patrón está en pantalla.
+ */
+export function bloquesComunes(
+  palabras: Palabra[],
+  sub: { palabrasPorBloque: number; maxCaracteres?: number; duracionMinima?: number; bloques?: { texto: string; desde: number; hasta: number }[] },
+  patrones: Patron[] = [],
+): Bloque[] {
+  let bloques: Bloque[];
+  if (sub.bloques?.length) {
+    bloques = sub.bloques.map((b) => ({ inicio: b.desde, fin: b.hasta, palabras: b.texto.split(/\s+/).filter(Boolean) }));
+  } else {
+    const usadas = palabrasDePatrones(palabras, patrones);
+    bloques = [];
+    let tanda: Palabra[] = [];
+    const volcar = () => {
+      if (tanda.length) bloques.push(...agruparEnBloques(tanda, sub.palabrasPorBloque, sub));
+      tanda = [];
+    };
+    palabras.forEach((p, i) => (usadas.has(i) ? volcar() : tanda.push(p)));
+    volcar();
+  }
+  const out: Bloque[] = [];
+  for (const b of [...bloques].sort((x, y) => x.inicio - y.inicio)) {
+    let { inicio, fin } = b;
+    for (const pt of patrones) {
+      if (inicio >= pt.desde && inicio < pt.hasta) inicio = pt.hasta;
+      else if (inicio < pt.desde && fin > pt.desde) fin = pt.desde;
+    }
+    const siguiente = out.length;
+    if (siguiente && out[siguiente - 1].fin > inicio) out[siguiente - 1].fin = inicio;
+    if (fin - inicio >= 0.1) out.push({ inicio, fin, palabras: b.palabras });
+  }
+  return out;
 }
 
 export function tiempoAss(seg: number): string {
@@ -246,14 +328,22 @@ export function eventosDePatron(
     const fin = tiempoAss(pt.hasta);
     const texto = escaparAss(l.texto);
     if (l.rol === "clave" && pt.glow) {
-      // Glow en dos fases (Black Pro Mist y Black Pro Mist - 20): dos copias desenfocadas debajo de la clave.
-      out.push(`Dialogue: 2,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord0\\shad0\\blur18\\alpha&H90&}${texto}`);
-      out.push(`Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord0\\shad0\\blur6\\alpha&HB0&}${texto}`);
+      // Glow en dos fases (Black Pro Mist y Black Pro Mist - 20): un halo ancho y uno cerrado debajo de la clave.
+      out.push(`Dialogue: 2,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord${Math.round(6 * k)}\\3c&HFFFFFF&\\shad0\\blur${Math.round(28 * k)}\\alpha&H70&}${texto}`);
+      out.push(`Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${animGlow}\\bord${Math.round(2 * k)}\\3c&HFFFFFF&\\shad0\\blur${Math.round(9 * k)}\\alpha&H60&}${texto}`);
+    }
+    if (pt.rgb) {
+      // RGB + NOISE de Ger, aproximado: una copia roja y otra verde azulada corridas unos píxeles (el ruido se agrega en Premiere).
+      const d = Math.max(1, Math.round(l.tamano * 0.018));
+      const capa = (dx: number, color: string) =>
+        `Dialogue: 3,${ini},${fin},Patron,,0,0,0,,{${base}${animacionAss(pt.animacion, i, l.x + dx, l.y, k, false)}\\bord0\\shad0\\blur1\\c${color}\\alpha&H70&}${texto}`;
+      out.push(capa(-d, "&H3030FF&"), capa(d, "&HFFE030&"));
     }
     // Salida corta (el Ctrl+D solo al final): un fundido breve.
-    out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}}${texto}`.replace(/\\fad\((\d+),0\)/, "\\fad($1,120)"));
+    out.push(`Dialogue: 4,${ini},${fin},Patron,,0,0,0,,{${base}${anim}}${texto}`);
   });
-  return out;
+  // Salida corta en todas las capas: un fundido breve.
+  return out.map((l) => l.replace(/\\fad\((\d+),0\)/, "\\fad($1,120)"));
 }
 
 /** Arma el archivo .ass completo: subtítulos de la voz + textos del plan. */
@@ -283,12 +373,8 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
   const resaltar = new Set(plan.subtitulos.resaltar.map(limpia));
   const eventos: string[] = [];
   // Los patrones reemplazan a los subtítulos comunes en su tramo.
-  const enPatron = (b: Bloque) => plan.patrones.some((pt) => (b.inicio + b.fin) / 2 >= pt.desde && (b.inicio + b.fin) / 2 < pt.hasta);
   if (plan.subtitulos.activar) {
-    for (const b of agruparEnBloques(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos)) {
-      if (enPatron(b)) continue;
-      const corte = plan.patrones.find((pt) => pt.desde > b.inicio && pt.desde < b.fin);
-      if (corte) b.fin = corte.desde;
+    for (const b of bloquesComunes(palabras, plan.subtitulos, plan.patrones)) {
       const texto = b.palabras
         .map((p) => {
           const t = escaparAss(plan.subtitulos.mayusculas ? p.toUpperCase() : p);
@@ -326,17 +412,14 @@ export function generarSrt(
   palabras: Palabra[],
   porBloque: number,
   mayusculas: boolean,
-  o: { maxCaracteres?: number; duracionMinima?: number } = {},
+  o: { maxCaracteres?: number; duracionMinima?: number; bloques?: { texto: string; desde: number; hasta: number }[] } = {},
   patrones: Patron[] = [],
 ): string {
   const t = (s: number) => tiempoAss(s).replace(/^(\d):/, "0$1:").replace(".", ",") + "0";
-  const enPatron = (b: Bloque) => patrones.some((pt) => (b.inicio + b.fin) / 2 >= pt.desde && (b.inicio + b.fin) / 2 < pt.hasta);
   const cues: { inicio: number; fin: number; texto: string }[] = [];
-  for (const b of agruparEnBloques(palabras, porBloque, o)) {
-    if (enPatron(b)) continue;
-    const corte = patrones.find((pt) => pt.desde > b.inicio && pt.desde < b.fin);
+  for (const b of bloquesComunes(palabras, { palabrasPorBloque: porBloque, ...o }, patrones)) {
     const texto = b.palabras.join(" ");
-    cues.push({ inicio: b.inicio, fin: corte ? corte.desde : b.fin, texto: mayusculas ? texto.toUpperCase() : texto });
+    cues.push({ inicio: b.inicio, fin: b.fin, texto: mayusculas ? texto.toUpperCase() : texto });
   }
   for (const pt of patrones) {
     const entradas = entradasDeLineas(pt, palabras);

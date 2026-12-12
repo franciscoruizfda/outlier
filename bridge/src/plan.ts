@@ -101,6 +101,8 @@ export const Patron = z.object({
   animacion: z.enum(["alternada", "slide-up-clean", "flicker", "ninguna"]).default("alternada"),
   /** Glow en dos fases en la clave (Black Pro Mist + Black Pro Mist - 20). */
   glow: z.boolean().default(true),
+  /** RGB + NOISE de Ger: en el borrador se aproxima con un leve corrimiento rojo y verde azulado; el ruido va en Premiere. */
+  rgb: z.boolean().default(true),
   /**
    * Modo de fusión en Premiere según el fondo: superposición en fondos claros (y sin sombras), diferencia en
    * oscuros. En el borrador se ve normal; va en el marcador del XML.
@@ -228,8 +230,13 @@ export const PlanEdicion = z.object({
       /** Base de Ger: SF Pro Display 60 (px sobre 1920 de alto), sin sombra por defecto y con TR - Drop Shadow x2. */
       fuente: z.string().default("SF Pro Display"),
       tamano: z.number().min(20).max(200).default(60),
+      /**
+       * Bloques armados a mano (tiempos de la línea de tiempo). Si hay alguno, reemplazan a los automáticos:
+       * sirve para que cada subtítulo sea una idea entera y no parta frases.
+       */
+      bloques: z.array(z.object({ texto: z.string().min(1), desde: z.number().min(0), hasta: z.number().positive() })).default([]),
     })
-    .default({ activar: true, palabrasPorBloque: 3, maxCaracteres: 20, duracionMinima: 2.5, resaltar: [], mayusculas: false, fuente: "SF Pro Display", tamano: 60 }),
+    .default({ activar: true, palabrasPorBloque: 3, maxCaracteres: 20, duracionMinima: 2.5, resaltar: [], mayusculas: false, fuente: "SF Pro Display", tamano: 60, bloques: [] }),
   /** Arreglo de la voz en el borrador (en Premiere se afina con los presets de Ger). */
   audio: z
     .object({
