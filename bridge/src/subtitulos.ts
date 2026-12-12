@@ -406,6 +406,8 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
       }
       cortes.sort((x, y) => x - y);
       for (let n = 0; n + 1 < cortes.length; n++) {
+        // Un pedacito de menos de 0,3 s al partir en el borde no se muestra (sería un parpadeo).
+        if (cortes.length > 2 && cortes[n + 1] - cortes[n] < 0.3) continue;
         const medio = (cortes[n] + cortes[n + 1]) / 2;
         const sobreBroll = plan.broll.some((br) => !br.textoAbajo && medio >= br.enLinea && medio < br.enLinea + br.salida - br.entrada);
         const lugar = sobreBroll ? `{\\an5\\pos(${Math.round(ancho / 2)},${Math.round(alto / 2)})}` : "";

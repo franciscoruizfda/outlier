@@ -63,7 +63,9 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   let contador = 0;
 
   const fileXml = (fuente: string): string => {
-    const s = sondeos[fuente];
+    // Una imagen fija no necesita análisis: no tiene duración propia ni audio.
+    const fija = /\.(png|jpe?g|webp)$/i.test(fuente);
+    const s = sondeos[fuente] ?? (fija ? ({ archivo: fuente, duracion: 0, ancho: 0, alto: 0, fps, tieneAudio: false } as Sondeo) : undefined);
     if (!s) throw new Error(`Falta el análisis de ${fuente}`);
     if (archivos.has(fuente)) return `<file id="${archivos.get(fuente)}"/>`;
     const id = `file-${archivos.size + 1}`;
@@ -73,7 +75,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       `<name>${esc(path.basename(fuente.replace(/\\/g, "/")))}</name>`,
       `<pathurl>${esc(pathUrl(fuente))}</pathurl>`,
       R,
-      `<duration>${f(s.duracion)}</duration>`,
+      `<duration>${fija ? 3000 : f(s.duracion)}</duration>`,
       "<media>",
       s.ancho ? `<video><samplecharacteristics><width>${s.ancho}</width><height>${s.alto}</height></samplecharacteristics></video>` : "",
       s.tieneAudio ? `<audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>2</channelcount></audio>` : "",
@@ -89,7 +91,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       `<clipitem id="clipitem-${contador}">`,
       `<name>${esc(o.nombre)}</name>`,
       "<enabled>TRUE</enabled>",
-      `<duration>${f(o.fija ? Math.max(o.salida, 1) : (s?.duracion ?? o.salida))}</duration>`,
+      `<duration>${o.fija ? 3000 : f(s?.duracion ?? o.salida)}</duration>`,
       R,
       `<start>${f(o.inicio)}</start><end>${f(o.fin)}</end>`,
       `<in>${f(o.entrada)}</in><out>${f(o.salida)}</out>`,
@@ -110,10 +112,18 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   );
   // Motion con render (.mov con alfa) y también imágenes fijas (degradé, fondos, franjas): van en V3.
   const esImagen = (a?: string) => !!a && /\.(png|jpe?g|webp)$/i.test(a);
-  const v3 = plan.motion
-    .map((m) => ({ m, archivo: m.archivoMov && sondeos[m.archivoMov] ? m.archivoMov : esImagen(m.archivoWebm) && sondeos[m.archivoWebm!] ? m.archivoWebm! : undefined }))
+  const pistasMotion: { fin: number; items: string[] }[] = [];
+  plan.motion
+    .map((m) => ({ m, archivo: m.archivoMov && sondeos[m.archivoMov] ? m.archivoMov : esImagen(m.archivoWebm) ? m.archivoWebm! : undefined }))
     .filter((x) => x.archivo)
-    .map(({ m, archivo }) => clip({ fuente: archivo!, nombre: `motion-${m.id}`, inicio: m.enLinea, fin: m.enLinea + m.duracion, entrada: 0, salida: m.duracion, fija: esImagen(archivo) }));
+    .sort((x, y) => x.m.enLinea - y.m.enLinea)
+    .forEach(({ m, archivo }) => {
+      // Si dos se pisan (un fondo blanco dentro de un degradé largo), el que entra después sube de pista.
+      let pista = pistasMotion.find((t) => t.fin <= m.enLinea + 1e-6);
+      if (!pista) pistasMotion.push((pista = { fin: 0, items: [] }));
+      pista.fin = m.enLinea + m.duracion;
+      pista.items.push(clip({ fuente: archivo!, nombre: `motion-${m.id}`, inicio: m.enLinea, fin: m.enLinea + m.duracion, entrada: 0, salida: m.duracion, fija: esImagen(archivo) }));
+    });
   // Con cortes en J/L el audio queda corrido respecto de la imagen, como en Premiere al desvincularlo.
   const a1 = tramosDeAudio(plan)
     .filter(({ segmento: s }) => sondeos[s.fuente]?.tieneAudio)
@@ -205,7 +215,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
     `<format><samplecharacteristics>${R}<width>${ancho}</width><height>${alto}</height><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance></samplecharacteristics></format>`,
     track(v1),
     track(v2),
-    track(v3),
+    ...(pistasMotion.length ? pistasMotion.map((t) => track(t.items)) : [track([])]),
     "</video>",
     "<audio>",
     "<numOutputChannels>2</numOutputChannels>",
