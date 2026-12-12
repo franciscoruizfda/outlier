@@ -69,6 +69,7 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     rol: l.rol,
     fuente: (l.fuente ?? FUENTE_POR_ROL[l.rol]) as FuenteTexto,
     pedido: l.tamano,
+    dx: l.dx ?? 0,
   }));
   const iClave = base.findIndex((l) => l.rol === "clave");
   const clave = base[iClave];
@@ -105,11 +106,17 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     derBajo = lc.x + g[0] - 6 * k;
   }
   const centrada = (l: (typeof lineas)[number]) => cx - (l.b[0] + l.b[2]) / 2;
+  const fija: boolean[] = [];
   lineas.forEach((l, i) => {
     if (i === iClave) return;
-    const a = pt.tipo === 2 ? pt.alinea : i < iClave ? "izquierda" : "derecha";
     const debajo = i > iClave;
-    l.x = a === "izquierda" ? (debajo ? izqBajo : izq) - l.b[0] : a === "derecha" ? (debajo ? derBajo : der) - l.b[2] : centrada(l);
+    // "auto" debajo de una clave que empieza (o termina) con una letra que baja: al lado de esa letra, como "quedate".
+    const a = pt.tipo !== 2 ? (i < iClave ? "izquierda" : "derecha")
+      : pt.alinea === "auto" && debajo && izqBajo > izq ? "izquierda"
+      : pt.alinea === "auto" && debajo && derBajo < der ? "derecha"
+      : pt.alinea;
+    fija[i] = a !== "auto" && a !== "centro";
+    l.x = (a === "izquierda" ? (debajo ? izqBajo : izq) - l.b[0] : a === "derecha" ? (debajo ? derBajo : der) - l.b[2] : centrada(l)) + l.dx * k;
   });
   // Vertical: cada línea baja hasta quedar a un aire fijo de lo que tiene encima. Con la silueta real de las
   // letras (columna por columna) las líneas se acoplan: una línea chica entra en el hueco entre dos letras altas
@@ -143,7 +150,7 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
   };
   // Patrón de 2 sin alineación pedida: la línea chica va centrada, salvo que corrida a un costado se acople
   // bastante más contra la clave (15 px o más); ahí va al lugar más cercano al centro donde entra casi al máximo.
-  if (pt.tipo === 2 && pt.alinea === "auto" && lineas.length === 2 && lineas.every((l) => l.p)) {
+  if (pt.tipo === 2 && pt.alinea === "auto" && lineas.length === 2 && lineas.every((l) => l.p) && !fija[1 - iClave] && !lineas[1 - iClave].dx) {
     const l = lineas[1 - iClave];
     const desde = izq - l.b[0];
     const hasta = der - l.b[2];

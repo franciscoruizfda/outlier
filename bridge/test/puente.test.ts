@@ -543,6 +543,11 @@ test("medidas de texto con fuentes reales", async (t) => {
   const cq = ubicarPatronFino(pq, 1080, 1920, "organico", tipo);
   assert.ok(cq[1].tinta[0] > cq[0].tinta[0] + 60 && cq[1].tinta[0] < cq[0].tinta[0] + 220, `${cq[1].tinta[0]} ${cq[0].tinta[0]}`);
   assert.ok(cq[1].tinta[1] < cq[0].tinta[3], "queda al lado del palo de la q, no debajo");
+  // Sin pedir alineación sale igual (auto), y dx la corre a mano.
+  const qa = ubicarPatronFino({ ...pq, alinea: "auto" }, 1080, 1920, "organico", tipo);
+  assert.ok(Math.abs(qa[1].tinta[0] - cq[1].tinta[0]) < 1);
+  const qd = ubicarPatronFino({ ...pq, lineas: [pq.lineas[0], { ...pq.lineas[1], dx: 30 }] }, 1080, 1920, "organico", tipo);
+  assert.ok(Math.abs(qd[1].tinta[0] - cq[1].tinta[0] - 30) < 1);
   // Una clave sin letras que bajen al principio sigue alineando con su borde.
   const pm = ubicarPatronFino({ ...pq, lineas: [{ ...pq.lineas[0], texto: "mirate" }, pq.lineas[1]] }, 1080, 1920, "organico", tipo);
   assert.ok(Math.abs(pm[1].tinta[0] - pm[0].tinta[0]) < 1);

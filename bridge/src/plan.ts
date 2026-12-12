@@ -95,6 +95,8 @@ export const LineaPatron = z.object({
   fuente: FuentePatron.optional(),
   /** Mayúsculas solo si el texto es irregular: compactan el bloque. */
   mayusculas: z.boolean().default(false),
+  /** Corrimiento a mano de esta línea, en px sobre 1080 de ancho (negativo = izquierda). Para acomodarla donde Ger la quiere cuando la regla no alcanza. */
+  dx: z.number().min(-600).max(600).default(0),
 });
 export const Patron = z.object({
   tipo: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
@@ -110,7 +112,7 @@ export const Patron = z.object({
   glow: z.boolean().default(true),
   /** RGB + NOISE de Ger: en el borrador se aproxima con un leve corrimiento rojo y verde azulado; el ruido va en Premiere. */
   rgb: z.boolean().default(true),
-  /** Patrón de 2: dónde va la subpalabra respecto de la clave. Ger la centra casi siempre. En 3 y 4 no se usa. */
+  /** Patrón de 2: dónde va la subpalabra respecto de la clave. auto: centrada, salvo que corrida se acople mucho más o que vaya debajo de una clave que empieza o termina con una letra que baja. En 3 y 4 no se usa. */
   alinea: z.enum(["auto", "izquierda", "centro", "derecha"]).default("auto"),
   /** Color del texto: blanca sobre la persona o fondos oscuros; negra sobre fondos claros (pantallas blancas). */
   tinta: z.enum(["blanca", "negra"]).default("blanca"),
