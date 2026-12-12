@@ -41,7 +41,7 @@ Imagen pareja y con el look de la marca.
   Los 4 LUTs de `recursos/luts/LUT LOG` quedan como alternativa. Nunca las dos cosas juntas: el clip se
   convertiría dos veces. Dejalo anotado en `notas` para Premiere, porque el borrador MP4 no aplica este paso.
 
-- **LUT "Vidit CC" (de Ger):** es el LUT que usa Ger. Después de aplicarlo normalmente hay que corregirlo un poco,
+- **LUT "Vidit CC" (de Ger):** es el LUT que usa Ger y lo aplica directamente sobre el video original. Después de aplicarlo normalmente hay que corregirlo un poco,
   bajando levemente la saturación, pero depende del video: miralo antes de tocar. El archivo lo deja Ger en
   `entrada`; cuando esté en `recursos/luts`, usalo con ese nombre.
 
