@@ -61,7 +61,7 @@ Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de
 - Recursos del inventario que usan estas clases: Motion Pulse, Saturn's Ring, FINE CUT.
 - Anotá cada zoom, desenfoque o VFX en `broll[].nota` o en `notas` con el segundo, para armarlo en Premiere.
 
-- **Datos privados en capturas:** si un B-roll muestra nombres, teléfonos o mensajes de clientes, poné `desenfoque` (0 a 60) en ese B-roll. El borrador lo difumina y en el XML queda marcado "(DESENFOCAR)". `espejar: true` voltea un B-roll espejado.
+- **Datos privados en capturas:** si un B-roll muestra nombres, teléfonos o mensajes de clientes, poné `desenfoque` (0 a 60) en ese B-roll. Para que no se lean usá 30 o más y comprobalo en una captura del borrador. El borrador lo difumina, pero al XML el clip llega nítido y solo marcado "(DESENFOCAR)": para datos de clientes dejá además en el proyecto una copia ya difuminada y usá esa como fuente, así no puede exportarse sin tapar. `espejar: true` voltea un B-roll espejado.
 
 ## En el plan
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).
