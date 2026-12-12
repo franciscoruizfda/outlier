@@ -135,7 +135,9 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   // Motion de HyperFrames: WebM VP9 con alfa (hay que forzar libvpx-vp9 para que FFmpeg lea el alfa).
   plan.motion.forEach((m, i) => {
     if (!m.archivoWebm) return;
-    const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : []);
+    // Una imagen fija (degradé, fondo, franja) se repite todo lo que haga falta.
+    const esImagen = /\.(png|jpe?g|webp)$/i.test(m.archivoWebm);
+    const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : esImagen ? ["-loop", "1", "-framerate", fpsFfmpeg(fps)] : []);
     const ini = r3(m.enLinea);
     filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p,tpad=stop_mode=clone:stop_duration=0.25[mo${i}]`);
     filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion)})'[vm${i}]`);

@@ -54,6 +54,11 @@ export const Broll = z.object({
   espejar: z.boolean().default(false),
   /** Desenfoque de toda la imagen, de 0 a 60 (para tapar nombres o mensajes privados en capturas). 0 = nítido. */
   desenfoque: z.number().min(0).max(60).default(0),
+  /**
+   * Regla de Ger: sobre un B-roll el texto va centrado en la toma. true deja los subtítulos abajo en este B-roll
+   * (por ejemplo un ícono que el texto centrado taparía).
+   */
+  textoAbajo: z.boolean().default(false),
   nota: z.string().default(""),
 });
 
@@ -351,6 +356,16 @@ export function revisarPlan(plan: PlanEdicion): string[] {
     if (pt.desde > total) p.push(`patrones[${i}]: empieza después del final del video.`);
     const siguiente = plan.patrones[i + 1];
     if (siguiente && siguiente.desde < pt.hasta - 0.01) p.push(`patrones[${i}] y [${i + 1}] se pisan: van uno después del otro.`);
+    // Regla de Ger: sobre B-roll el texto va centrado; un patrón no puede quedar mitad sobre B-roll y mitad sobre la persona.
+    plan.broll.forEach((b, j) => {
+      const ini = b.enLinea;
+      const fin = b.enLinea + b.salida - b.entrada;
+      const pisa = Math.min(pt.hasta, fin) - Math.max(pt.desde, ini);
+      if (pisa <= 0.05) return;
+      const entero = pt.desde >= ini - 0.05 && pt.hasta <= fin + 0.05;
+      if (!entero) p.push(`patrones[${i}]: cruza el borde de broll[${j}] (${ini.toFixed(2)} a ${fin.toFixed(2)} s). Alargá o acortá el B-roll o el patrón para que quede entero de un lado.`);
+      else if (pt.posicion !== "centro" && !b.textoAbajo) p.push(`patrones[${i}]: va sobre broll[${j}]; sobre B-roll el texto va centrado (posicion "centro").`);
+    });
   });
   plan.pantallas.forEach((pa, i) => {
     if (pa.hasta <= pa.desde) p.push(`pantallas[${i}]: "hasta" tiene que ser mayor que "desde".`);

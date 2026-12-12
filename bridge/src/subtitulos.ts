@@ -398,7 +398,19 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
         .join(" ");
       // Tiempos al cuadro: así un subtítulo no queda un cuadro de más sobre el cambio de plano.
       const alCuadro = (s: number) => tiempoDeCuadro(Math.round(s * plan.resolucion.fps), plan.resolucion.fps);
-      eventos.push(`Dialogue: 0,${alCuadro(b.inicio)},${alCuadro(b.fin)},Sub,,0,0,0,,${texto}`);
+      // Regla de Ger: sobre un B-roll el subtítulo va centrado en la toma. Si el bloque cruza el borde, se parte ahí.
+      const cortes = [b.inicio, b.fin];
+      for (const br of plan.broll) {
+        if (br.textoAbajo) continue;
+        for (const t of [br.enLinea, br.enLinea + br.salida - br.entrada]) if (t > b.inicio + 0.04 && t < b.fin - 0.04) cortes.push(t);
+      }
+      cortes.sort((x, y) => x - y);
+      for (let n = 0; n + 1 < cortes.length; n++) {
+        const medio = (cortes[n] + cortes[n + 1]) / 2;
+        const sobreBroll = plan.broll.some((br) => !br.textoAbajo && medio >= br.enLinea && medio < br.enLinea + br.salida - br.entrada);
+        const lugar = sobreBroll ? `{\\an5\\pos(${Math.round(ancho / 2)},${Math.round(alto / 2)})}` : "";
+        eventos.push(`Dialogue: 0,${alCuadro(cortes[n])},${alCuadro(cortes[n + 1])},Sub,,0,0,0,,${lugar}${texto}`);
+      }
     }
   }
   // Con las fuentes de Ger, los patrones se dibujan midiendo la tinta y cuadro por cuadro; sin ellas, estimados.

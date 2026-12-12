@@ -467,7 +467,18 @@ test("patrones de texto de Ger", () => {
   assert.match(problemasDePatron({ ...p1, lineas: [{ ...p1.lineas[0], rol: "sub" }] }).join(), /orden/);
   assert.equal(ubicarPatron(p1, 1080, 1920, "organico")[0].an, 8);
   const conPantalla = PlanEdicion.parse({ ...plan, patrones: [p3, p1], pantallas: [{ desde: 1, hasta: 3.5, estilo: "oscura", fondo: "negro + líneas", protagonista: "ícono de reloj", entrada: "extrema" }] });
-  assert.deepEqual(revisarPlan(conPantalla).filter((e) => /patrones|pantallas/.test(e)), []);
+  // Regla de Ger: un patrón no cruza el borde de un B-roll (acá el B-roll va de 2 a 3 s y el patrón de 1 a 3,5).
+  assert.match(revisarPlan(conPantalla).join(), /patrones\[0\]: cruza el borde de broll\[0\]/);
+  const sinBroll = { ...conPantalla, broll: [] };
+  assert.deepEqual(revisarPlan(sinBroll).filter((e) => /patrones|pantallas/.test(e)), []);
+  const dentro = PlanEdicion.parse({ ...plan, patrones: [{ ...p3, desde: 2.1, hasta: 2.9 }] });
+  assert.match(revisarPlan(dentro).join(), /sobre B-roll el texto va centrado/);
+  assert.deepEqual(revisarPlan(PlanEdicion.parse({ ...plan, patrones: [{ ...p3, desde: 2.1, hasta: 2.9, posicion: "centro" }] })).filter((e) => /patrones/.test(e)), []);
+  // Los subtítulos comunes también van al centro sobre el B-roll, y se parten en su borde.
+  const assBroll = generarAss(PlanEdicion.parse({ ...plan, textos: [], patrones: [], subtitulos: { ...plan.subtitulos, bloques: [{ texto: "hola", desde: 1.5, hasta: 2.5 }] } }), []);
+  const subs = assBroll.split("\n").filter((l) => l.includes(",Sub,"));
+  assert.equal(subs.length, 2);
+  assert.ok(!subs[0].includes("\\pos(") && subs[1].includes("\\an5\\pos(540,960)"));
   const xml2 = generarXmlPremiere(conPantalla, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, "p");
   assert.match(xml2, /Pantalla oscura/);
   assert.match(xml2, /Extreme Zoom Out/);

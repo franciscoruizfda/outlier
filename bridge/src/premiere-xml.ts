@@ -82,14 +82,14 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
     ].join("");
   };
 
-  const clip = (o: { fuente: string; nombre: string; inicio: number; fin: number; entrada: number; salida: number; audio?: boolean; zoom?: number; db?: number }) => {
+  const clip = (o: { fuente: string; nombre: string; inicio: number; fin: number; entrada: number; salida: number; audio?: boolean; zoom?: number; db?: number; fija?: boolean }) => {
     contador += 1;
     const s = sondeos[o.fuente];
     return [
       `<clipitem id="clipitem-${contador}">`,
       `<name>${esc(o.nombre)}</name>`,
       "<enabled>TRUE</enabled>",
-      `<duration>${f(s?.duracion ?? o.salida)}</duration>`,
+      `<duration>${f(o.fija ? Math.max(o.salida, 1) : (s?.duracion ?? o.salida))}</duration>`,
       R,
       `<start>${f(o.inicio)}</start><end>${f(o.fin)}</end>`,
       `<in>${f(o.entrada)}</in><out>${f(o.salida)}</out>`,
@@ -108,9 +108,12 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const v2 = plan.broll.map((b, i) =>
     clip({ fuente: b.fuente, nombre: `broll-${i + 1}${b.espejar ? " (VOLTEAR)" : ""}${b.desenfoque > 0 ? " (DESENFOCAR)" : ""}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida, zoom: b.reencuadre?.zoom }),
   );
+  // Motion con render (.mov con alfa) y también imágenes fijas (degradé, fondos, franjas): van en V3.
+  const esImagen = (a?: string) => !!a && /\.(png|jpe?g|webp)$/i.test(a);
   const v3 = plan.motion
-    .filter((m) => m.archivoMov && sondeos[m.archivoMov])
-    .map((m) => clip({ fuente: m.archivoMov!, nombre: `motion-${m.id}`, inicio: m.enLinea, fin: m.enLinea + m.duracion, entrada: 0, salida: m.duracion }));
+    .map((m) => ({ m, archivo: m.archivoMov && sondeos[m.archivoMov] ? m.archivoMov : esImagen(m.archivoWebm) && sondeos[m.archivoWebm!] ? m.archivoWebm! : undefined }))
+    .filter((x) => x.archivo)
+    .map(({ m, archivo }) => clip({ fuente: archivo!, nombre: `motion-${m.id}`, inicio: m.enLinea, fin: m.enLinea + m.duracion, entrada: 0, salida: m.duracion, fija: esImagen(archivo) }));
   // Con cortes en J/L el audio queda corrido respecto de la imagen, como en Premiere al desvincularlo.
   const a1 = tramosDeAudio(plan)
     .filter(({ segmento: s }) => sondeos[s.fuente]?.tieneAudio)
@@ -177,7 +180,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
         pa.hasta,
       ),
     ),
-    ...plan.motion.filter((m) => !m.archivoMov).map((m) => marcador(`Motion (falta render): ${m.id}`, m.descripcion, m.enLinea, m.enLinea + m.duracion)),
+    ...plan.motion.filter((m) => !m.archivoMov && !esImagen(m.archivoWebm)).map((m) => marcador(`Motion (falta render): ${m.id}`, m.descripcion, m.enLinea, m.enLinea + m.duracion)),
     ...plan.zooms.map((z) => marcador(`Zoom ${z.escala}x (${z.tipo})`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
     ...plan.sfx.map((s) => marcador("SFX", s.descripcion, s.enLinea)),
     ...plan.musica.filter((m) => !m.archivo).map((m) => marcador("Música (bajar)", `${m.tema} ${m.link} · ${m.volumenDb} dB`, m.desde, m.hasta)),

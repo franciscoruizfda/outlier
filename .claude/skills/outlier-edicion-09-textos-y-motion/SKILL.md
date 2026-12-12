@@ -97,6 +97,8 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
 - Transformar va debajo del VFX en el orden de efectos.
 - **Anuncios de Instagram:** nada de texto en la franja de abajo, donde va el botón del anuncio.
 
+- **Imágenes fijas como capa:** el degradé `black.png`, un fondo blanco o una franja van en `motion[]` con la imagen (.png) en `archivoWebm`: el borrador la sostiene toda su duración y en el XML sale como clip en V3. No hace falta convertirla a video.
+
 ## En el plan
 `textos[]`, `patrones[]` (con `animacion`, `glow` y `fusion`, ver paso 8), `pantallas[]` (desde, hasta, estilo,
 fondo, detalle, ambiente, protagonista, entrada, textura, nota), `motion[]` (id, descripcion, composicion,
