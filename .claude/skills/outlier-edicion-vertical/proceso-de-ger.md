@@ -61,7 +61,7 @@ Configuración de subtítulos en Premiere (Transcribir y crear subtítulos), bas
 - [x] Estructura exacta de carpetas del proyecto (tutorial de Ger).
 - [x] Presets de voz: preset "Mejora Audio" con sus valores (tutorial de Ger).
 - [x] Plantilla "00_NOMBRE DE TU PROYECTO" y preset "Mejora Audio" en recursos. Si Premiere no guarda bien el EQ del preset, se ajusta a mano a los valores del tutorial.
-- [x] Material en log: perfil del clip en Lumetri > Configuración, LUT de entrada en "Ninguno", Viewer Gamma 2.4, tonos "By Channel" y bajar exposición a ojo. Los 4 LUTs de `recursos/luts/LUT LOG` quedan como alternativa, nunca junto con esto.
+- [x] Material en log (Sony S-Log3): preset "VIDIT CC" directo sobre el video original, bajando levemente la saturación según el video. Alternativa, nunca junto con el preset: perfil del clip en Lumetri > Configuración, LUT de entrada en "Ninguno", Viewer Gamma 2.4, tonos "By Channel" y bajar exposición a ojo. Los 4 LUTs de `recursos/luts/LUT LOG` quedan como alternativa, nunca junto con esto.
 - [x] Patrones de texto (2, 3 y 4) con tamaños, fuentes y presets (tutorial de Ger).
 - [x] Efectos y animación de textos (tutorial de Ger).
 - [x] Pantallas animadas (formación que tomó Ger; receta en la skill 09).
