@@ -537,6 +537,15 @@ test("medidas de texto con fuentes reales", async (t) => {
   const c2 = ubicarPatronFino(p2, 1080, 1920, "organico", tipo);
   assert.ok(Math.abs((c2[0].tinta[0] + c2[0].tinta[2]) / 2 - 540) < 1);
   assert.ok(Math.abs(ubicarPatronFino({ ...p2, alinea: "derecha" }, 1080, 1920, "organico", tipo)[0].tinta[2] - 940) < 4);
+  // Clave que empieza con una letra que baja (q): la línea chica de abajo arranca donde termina la q,
+  // pegada bajo el resto de la palabra, y no alineada con el borde de la q ni empujada bajo su palo.
+  const pq = Patron.parse({ tipo: 2, alinea: "izquierda", desde: 0, hasta: 2, lineas: [{ texto: "quedate", rol: "clave" }, { texto: "porque este video", rol: "sub" }] });
+  const cq = ubicarPatronFino(pq, 1080, 1920, "organico", tipo);
+  assert.ok(cq[1].tinta[0] > cq[0].tinta[0] + 60 && cq[1].tinta[0] < cq[0].tinta[0] + 220, `${cq[1].tinta[0]} ${cq[0].tinta[0]}`);
+  assert.ok(cq[1].tinta[1] < cq[0].tinta[3], "queda al lado del palo de la q, no debajo");
+  // Una clave sin letras que bajen al principio sigue alineando con su borde.
+  const pm = ubicarPatronFino({ ...pq, lineas: [{ ...pq.lineas[0], texto: "mirate" }, pq.lineas[1]] }, 1080, 1920, "organico", tipo);
+  assert.ok(Math.abs(pm[1].tinta[0] - pm[0].tinta[0]) < 1);
   // Cuadro por cuadro: muchos eventos, todos dentro del tramo, y el texto escapado.
   const ev = eventosDePatronFino({ ...p2, lineas: [p2.lineas[0], { ...p2.lineas[1], texto: "un {negocio}" }] }, [0.2, 0.6], 1080, 1920, 23.976, "organico", tipo);
   assert.ok(ev.length > 100);

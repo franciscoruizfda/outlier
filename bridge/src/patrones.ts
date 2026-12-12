@@ -39,6 +39,9 @@ const limites = (c: Caja[]): Caja => [
 ];
 
 /** true si la tipografía tiene las letras reales de todas las fuentes que usa el patrón. */
+/** Aire entre una línea chica y la ruptura que va debajo, en px a 1920 de alto. */
+export const AIRE_RUPTURA = 3;
+
 export function sePuedeMedir(pt: Patron, tipo: Tipografia): boolean {
   if (!tipo.cajas || !tipo.metricas) return false;
   return pt.lineas.every((l) => {
@@ -83,10 +86,27 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
   lc.x = cx - (lc.b[2] - lc.b[0]) / 2 - lc.b[0];
   const izq = lc.x + lc.b[0];
   const der = lc.x + lc.b[2];
+  // Letras de la clave que bajan de la línea de base (q, p, g, j, y): una línea chica que va debajo no se
+  // alinea con ellas sino que arranca donde terminan, pegada bajo el resto de la palabra (corrección de Ger
+  // en "quedate / porque este video": el texto chico empieza a la derecha del palo de la q).
+  const fondos = lc.c.map((g) => g[3]).sort((p, q) => p - q);
+  const baseClave = fondos[Math.floor(fondos.length / 2)] ?? 0;
+  const baja = (g: Caja) => g[3] > baseClave + lc.tamano * 0.08;
+  let izqBajo = izq;
+  for (const g of lc.c) {
+    if (!baja(g)) break;
+    izqBajo = lc.x + g[2] + 6 * k;
+  }
+  let derBajo = der;
+  for (const g of [...lc.c].reverse()) {
+    if (!baja(g)) break;
+    derBajo = lc.x + g[0] - 6 * k;
+  }
   lineas.forEach((l, i) => {
     if (i === iClave) return;
     const a = pt.tipo === 2 ? pt.alinea : i < iClave ? "izquierda" : "derecha";
-    l.x = a === "izquierda" ? izq - l.b[0] : a === "derecha" ? der - l.b[2] : cx - (l.b[0] + l.b[2]) / 2;
+    const debajo = i > iClave;
+    l.x = a === "izquierda" ? (debajo ? izqBajo : izq) - l.b[0] : a === "derecha" ? (debajo ? derBajo : der) - l.b[2] : cx - (l.b[0] + l.b[2]) / 2;
   });
   // Vertical: cada línea baja hasta quedar a un aire fijo de lo que tiene encima, letra por letra.
   const aire = 9 * k;
@@ -95,10 +115,12 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     let y = -1e9;
     for (let j = 0; j < i; j++) {
       const q = lineas[j];
-      for (const a of q.c) for (const b of l.c) if (a[2] + q.x + 6 * k > b[0] + l.x && b[2] + l.x + 6 * k > a[0] + q.x) y = Math.max(y, q.y + a[3] + aire - b[1]);
+      // La ruptura va más pegada a la línea chica que tiene encima (en la captura de Ger casi la toca).
+      const hueco = l.rol === "ruptura" && q.rol === "sub" ? AIRE_RUPTURA * k : aire;
+      for (const a of q.c) for (const b of l.c) if (a[2] + q.x + 6 * k > b[0] + l.x && b[2] + l.x + 6 * k > a[0] + q.x) y = Math.max(y, q.y + a[3] + hueco - b[1]);
     }
     const previa = lineas[i - 1];
-    l.y = Math.max(y, previa.y + Math.min(l.tamano, previa.tamano) * 0.55);
+    l.y = Math.max(y, previa.y + Math.min(l.tamano, previa.tamano) * (l.rol === "ruptura" ? 0.4 : 0.55));
   });
   const arriba = Math.min(...lineas.map((l) => l.y + l.b[1]));
   const abajo = Math.max(...lineas.map((l) => l.y + l.b[3]));

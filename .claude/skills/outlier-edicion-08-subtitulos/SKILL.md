@@ -88,3 +88,6 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 `subtitulos` (activar, palabrasPorBloque, maxCaracteres, duracionMinima, resaltar, mayusculas, fuente, tamano) y
 `patrones[]` (tipo, desde, hasta, lineas con texto, rol, tamano, fuente y mayusculas; animacion, glow, posicion).
 En Premiere se importa `subtitulos.srt`.
+
+- **Clave que empieza o termina con una letra que baja (q, p, g, j, y), corrección de Ger en Pablo R1:** la línea chica que va debajo no se centra ni se alinea con el borde de esa letra. Arranca justo donde termina la letra que baja (en "quedate / porque este video", a la derecha del palo de la q) y queda pegada bajo el resto de la palabra. En el plan: `alinea: "izquierda"` (o `"derecha"` si la que baja es la última letra); el puente corre la línea solo.
+- **Patrón de 4:** la última línea en Garamond va bien pegada a la línea chica de arriba, casi tocándola (en la captura de Ger, el punto de la j de "son mujeres" queda al ras de "de mi programa"), con los bordes derechos al ras de la clave.
