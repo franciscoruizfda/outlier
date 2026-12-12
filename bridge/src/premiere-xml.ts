@@ -40,6 +40,16 @@ function movimiento(escala: number): string {
   ].join("");
 }
 
+/** Volumen de un clip de audio (dB → ganancia lineal), como lo guarda el XML de Final Cut que importa Premiere. */
+function nivel(db: number): string {
+  return [
+    "<filter><effect><name>Audio Levels</name><effectid>audiolevels</effectid><effectcategory>audiolevels</effectcategory>",
+    "<effecttype>audiolevels</effecttype><mediatype>audio</mediatype>",
+    `<parameter><parameterid>level</parameterid><name>Level</name><valuemin>0</valuemin><valuemax>3.98109</valuemax><value>${Number(Math.pow(10, db / 20).toFixed(5))}</value></parameter>`,
+    "</effect></filter>",
+  ].join("");
+}
+
 function rate(fps: number): string {
   const ntsc = Math.abs(fps - Math.round(fps)) > 0.01;
   return `<rate><timebase>${Math.round(fps)}</timebase><ntsc>${ntsc ? "TRUE" : "FALSE"}</ntsc></rate>`;
@@ -72,7 +82,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
     ].join("");
   };
 
-  const clip = (o: { fuente: string; nombre: string; inicio: number; fin: number; entrada: number; salida: number; audio?: boolean }) => {
+  const clip = (o: { fuente: string; nombre: string; inicio: number; fin: number; entrada: number; salida: number; audio?: boolean; zoom?: number; db?: number }) => {
     contador += 1;
     const s = sondeos[o.fuente];
     return [
@@ -84,17 +94,19 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       `<start>${f(o.inicio)}</start><end>${f(o.fin)}</end>`,
       `<in>${f(o.entrada)}</in><out>${f(o.salida)}</out>`,
       fileXml(o.fuente),
-      o.audio ? "<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>" : movimiento(escalaParaCubrir(s, ancho, alto)),
+      o.audio
+        ? `<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>${o.db === undefined ? "" : nivel(o.db)}`
+        : movimiento(Number((escalaParaCubrir(s, ancho, alto) * (o.zoom ?? 1)).toFixed(2))),
       "</clipitem>",
     ].join("");
   };
 
   const linea = lineaDeTiempo(plan);
   const v1 = linea.map(({ segmento: s, inicio, fin }) =>
-    clip({ fuente: s.fuente, nombre: s.espejar ? `${s.id} (VOLTEAR)` : s.id, inicio, fin, entrada: s.entrada, salida: s.salida }),
+    clip({ fuente: s.fuente, nombre: s.espejar ? `${s.id} (VOLTEAR)` : s.id, inicio, fin, entrada: s.entrada, salida: s.salida, zoom: s.reencuadre?.zoom }),
   );
   const v2 = plan.broll.map((b, i) =>
-    clip({ fuente: b.fuente, nombre: `broll-${i + 1}${b.espejar ? " (VOLTEAR)" : ""}${b.desenfoque > 0 ? " (DESENFOCAR)" : ""}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida }),
+    clip({ fuente: b.fuente, nombre: `broll-${i + 1}${b.espejar ? " (VOLTEAR)" : ""}${b.desenfoque > 0 ? " (DESENFOCAR)" : ""}`, inicio: b.enLinea, fin: b.enLinea + b.salida - b.entrada, entrada: b.entrada, salida: b.salida, zoom: b.reencuadre?.zoom }),
   );
   const v3 = plan.motion
     .filter((m) => m.archivoMov && sondeos[m.archivoMov])
@@ -105,7 +117,20 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
     .map(({ segmento: s, inicio, fin, entrada, salida }) => clip({ fuente: s.fuente, nombre: s.id, inicio, fin, entrada, salida, audio: true }));
   const a2 = plan.musica
     .filter((m) => m.archivo && sondeos[m.archivo])
-    .map((m) => clip({ fuente: m.archivo!, nombre: m.tema, inicio: m.desde, fin: m.hasta, entrada: 0, salida: m.hasta - m.desde, audio: true }));
+    .map((m) => clip({ fuente: m.archivo!, nombre: m.tema, inicio: m.desde, fin: m.hasta, entrada: m.inicioTema, salida: m.inicioTema + m.hasta - m.desde, audio: true, db: m.volumenDb }));
+  // SFX con archivo: en A3, enteros, en su punto y con su volumen.
+  // SFX con archivo: de A3 en adelante, enteros, en su punto y con su volumen. Si dos se pisan, el segundo sube de pista.
+  const pistasSfx: { fin: number; items: string[] }[] = [];
+  [...plan.sfx]
+    .filter((s) => s.archivo && sondeos[s.archivo])
+    .sort((x, y) => x.enLinea - y.enLinea)
+    .forEach((s) => {
+      const dur = sondeos[s.archivo!].duracion;
+      let pista = pistasSfx.find((t) => t.fin <= s.enLinea);
+      if (!pista) pistasSfx.push((pista = { fin: 0, items: [] }));
+      pista.fin = s.enLinea + dur;
+      pista.items.push(clip({ fuente: s.archivo!, nombre: s.descripcion, inicio: s.enLinea, fin: s.enLinea + dur, entrada: 0, salida: dur, audio: true, db: s.volumenDb }));
+    });
 
   const marcador = (nombreM: string, comentario: string, desde: number, hasta?: number) =>
     `<marker><name>${esc(nombreM)}</name><comment>${esc(comentario)}</comment><in>${f(desde)}</in><out>${hasta === undefined ? -1 : f(hasta)}</out></marker>`;
@@ -184,6 +209,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
     "<format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>",
     track(a1),
     track(a2),
+    ...pistasSfx.map((t) => track(t.items)),
     "</audio>",
     "</media>",
     ...marcadores,

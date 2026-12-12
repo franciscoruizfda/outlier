@@ -10,30 +10,53 @@ import { lineaDeTiempo, TAMANO_POR_ROL, FUENTE_POR_ROL, type PlanEdicion, type P
 
 export interface PalabraEnLinea extends Palabra {
   segmentoId: string;
+  /** true en la primera palabra después de un salto de tema: el subtítulo no mezcla lo de antes con lo de después. */
+  corte?: boolean;
 }
 
-/** Pasa las palabras de cada fuente a tiempos de la línea de tiempo según los segmentos. */
+/** Texto de subtítulo: sin comas ni puntos sueltos (los signos de pregunta y exclamación se quedan). */
+export function limpiarPalabra(p: string): string {
+  return p.replace(/[.,;:…]+$/g, "").replace(/^[.,;:…]+/g, "");
+}
+
+/**
+ * Pasa las palabras de cada fuente a tiempos de la línea de tiempo según los segmentos.
+ * Cada palabra va al segmento que más la contiene (si un corte la parte, no se pierde ni se repite) y el
+ * resultado queda en el orden en que se dice: nunca se reordena por tiempo.
+ */
 export function palabrasEnLinea(
   plan: Pick<PlanEdicion, "segmentos">,
   transcripciones: Record<string, FraseTranscripta[]>,
 ): PalabraEnLinea[] {
   const out: PalabraEnLinea[] = [];
-  for (const { segmento, inicio } of lineaDeTiempo(plan)) {
+  const linea = lineaDeTiempo(plan);
+  const solape = (p: Palabra, s: { entrada: number; salida: number }) => Math.min(p.fin, s.salida) - Math.max(p.inicio, s.entrada);
+  linea.forEach(({ segmento, inicio }, n) => {
     const frases = transcripciones[segmento.fuente] ?? [];
+    const previo = linea[n - 1]?.segmento;
+    // Salto de tema: otra fuente, se vuelve atrás o se saltea más de 1,5 s del crudo.
+    const salto = !!previo && (previo.fuente !== segmento.fuente || segmento.entrada < previo.salida - 0.05 || segmento.entrada - previo.salida > 1.5);
+    let primera = true;
     for (const f of frases) {
       for (const p of f.palabras) {
-        const medio = (p.inicio + p.fin) / 2;
-        if (medio < segmento.entrada || medio > segmento.salida) continue;
-        out.push({
-          palabra: p.palabra,
-          inicio: Math.max(inicio, p.inicio - segmento.entrada + inicio),
-          fin: Math.min(inicio + (segmento.salida - segmento.entrada), p.fin - segmento.entrada + inicio),
-          segmentoId: segmento.id,
+        const largo = Math.max(p.fin - p.inicio, 0.01);
+        const mio = solape(p, segmento);
+        if (mio <= 0 || mio / largo < 0.35) continue;
+        // Si otro segmento de la misma fuente la contiene más (o igual y está antes), es de ese.
+        const deOtro = linea.some(({ segmento: o }, m) => {
+          if (m === n || o.fuente !== segmento.fuente) return false;
+          const suyo = solape(p, o);
+          return suyo > mio + 1e-6 || (Math.abs(suyo - mio) <= 1e-6 && m < n);
         });
+        if (deOtro) continue;
+        const ini = Math.max(inicio, p.inicio - segmento.entrada + inicio, out[out.length - 1]?.inicio ?? 0);
+        const fin = Math.max(ini + 0.01, Math.min(inicio + (segmento.salida - segmento.entrada), p.fin - segmento.entrada + inicio));
+        out.push({ palabra: p.palabra, inicio: ini, fin, segmentoId: segmento.id, ...(primera && salto ? { corte: true } : {}) });
+        primera = false;
       }
     }
-  }
-  return out.sort((a, b) => a.inicio - b.inicio);
+  });
+  return out;
 }
 
 export interface Bloque {
@@ -58,15 +81,16 @@ export function agruparEnBloques(
   const largo = (ps: Palabra[]) => ps.map((p) => p.palabra).join(" ").length;
   const cerrar = () => {
     if (!actual.length) return;
-    bloques.push({ inicio: actual[0].inicio, fin: actual[actual.length - 1].fin, palabras: actual.map((p) => p.palabra) });
+    const palabrasLimpias = actual.map((p) => limpiarPalabra(p.palabra)).filter(Boolean);
+    if (palabrasLimpias.length) bloques.push({ inicio: actual[0].inicio, fin: actual[actual.length - 1].fin, palabras: palabrasLimpias });
     actual = [];
   };
   palabras.forEach((p, i) => {
     const anterior = palabras[i - 1];
-    if (anterior && p.inicio - anterior.fin > 0.6) cerrar();
+    if (anterior && (p.inicio - anterior.fin > 0.6 || (p as PalabraEnLinea).corte)) cerrar();
     if (actual.length && largo([...actual, p]) > maxCar) cerrar();
     actual.push(p);
-    if (actual.length >= porBloque || /[.!?…]$/.test(p.palabra)) cerrar();
+    if (actual.length >= porBloque || /[.!?…]["»)]?$/.test(p.palabra)) cerrar();
   });
   cerrar();
   // Duración mínima (se estira hasta el siguiente, sin espacio entre subtítulos) y que no se pisen.
@@ -137,10 +161,12 @@ export function ubicarPatron(
     return { texto, rol: l.rol, fuente, tamano, tamanoAss: tipo.tamanoAss(fuente, tamano), ancho: tipo.ancho(texto, fuente, tamano) };
   });
   const aire = Math.round(4 * k);
+  // Debajo de la clave las letras quedan casi pegadas: un poco más de aire según su tamaño.
+  const bajoClave = (i: number) => (lineas[i]?.rol === "clave" && lineas[i + 1] ? Math.round(lineas[i].tamano * 0.07) : 0);
   // Paso entre líneas: 0,85 del tamaño (las cajas de libass se tocan, las letras no).
   const altoLinea = (t: number) => Math.round(t * 0.85);
   const altoBloque =
-    lineas.reduce((s, l) => s + altoLinea(l.tamano), 0) + aire * (lineas.length - 1) + (lineas.some((l) => l.rol === "ruptura") ? Math.round(6 * k) : 0);
+    lineas.reduce((s, l) => s + altoLinea(l.tamano), 0) + aire * (lineas.length - 1) + (lineas.some((l) => l.rol === "ruptura") ? Math.round(6 * k) : 0) + lineas.reduce((t, _, i) => t + bajoClave(i), 0);
   const margen = Math.round(20 * k);
   const arriba =
     pt.posicion === "arriba" ? z.arriba + margen : pt.posicion === "centro" ? Math.round(alto / 2 - altoBloque / 2) : alto - z.abajo - margen - altoBloque;
@@ -161,7 +187,7 @@ export function ubicarPatron(
     else if (l.rol === "sub" || l.rol === "ruptura") [an, x] = [9, bordeDer];
     const out: LineaUbicada = { texto: l.texto, rol: l.rol, fuente: l.fuente, tamano: l.tamano, tamanoAss: l.tamanoAss, an, x, y };
     // Antes de la ruptura (Garamond) un poco más de aire: es la línea que más se pega.
-    y += altoLinea(l.tamano) + aire + (lineas[i + 1]?.rol === "ruptura" ? Math.round(6 * k) : 0);
+    y += altoLinea(l.tamano) + aire + (lineas[i + 1]?.rol === "ruptura" ? Math.round(6 * k) : 0) + bajoClave(i);
     return out;
   });
 }
@@ -295,18 +321,33 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
   ].join("\n");
 }
 
-/** Subtítulos en SRT, para importarlos en Premiere como pista de subtítulos. */
+/** Subtítulos en SRT, para importarlos en Premiere. Cada línea de un patrón va entera, en su propio subtítulo. */
 export function generarSrt(
   palabras: Palabra[],
   porBloque: number,
   mayusculas: boolean,
   o: { maxCaracteres?: number; duracionMinima?: number } = {},
+  patrones: Patron[] = [],
 ): string {
   const t = (s: number) => tiempoAss(s).replace(/^(\d):/, "0$1:").replace(".", ",") + "0";
-  return agruparEnBloques(palabras, porBloque, o)
-    .map((b, i) => {
-      const texto = b.palabras.join(" ");
-      return `${i + 1}\n${t(b.inicio)} --> ${t(b.fin)}\n${mayusculas ? texto.toUpperCase() : texto}\n`;
-    })
+  const enPatron = (b: Bloque) => patrones.some((pt) => (b.inicio + b.fin) / 2 >= pt.desde && (b.inicio + b.fin) / 2 < pt.hasta);
+  const cues: { inicio: number; fin: number; texto: string }[] = [];
+  for (const b of agruparEnBloques(palabras, porBloque, o)) {
+    if (enPatron(b)) continue;
+    const corte = patrones.find((pt) => pt.desde > b.inicio && pt.desde < b.fin);
+    const texto = b.palabras.join(" ");
+    cues.push({ inicio: b.inicio, fin: corte ? corte.desde : b.fin, texto: mayusculas ? texto.toUpperCase() : texto });
+  }
+  for (const pt of patrones) {
+    const entradas = entradasDeLineas(pt, palabras);
+    pt.lineas.forEach((l, i) => {
+      const fin = entradas[i + 1] ?? pt.hasta;
+      if (fin - entradas[i] < 0.05) return;
+      cues.push({ inicio: entradas[i], fin, texto: l.mayusculas ? l.texto.toUpperCase() : l.texto });
+    });
+  }
+  return cues
+    .sort((a, b) => a.inicio - b.inicio)
+    .map((c, i) => `${i + 1}\n${t(c.inicio)} --> ${t(c.fin)}\n${c.texto}\n`)
     .join("\n");
 }

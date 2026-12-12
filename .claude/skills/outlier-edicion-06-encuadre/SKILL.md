@@ -29,5 +29,7 @@ La persona bien ubicada en el 9:16 en todo momento, sin cortes que salten.
 
 - **Tomas espejadas:** si los logos o textos de la toma salen al revés, poné `espejar: true` en el segmento. El borrador la voltea y en el XML el clip queda nombrado "(VOLTEAR)" con un marcador, para aplicar Volteo horizontal en Premiere.
 
+- **Zooms en el borrador:** `zooms[]` ahora se ve en el MP4: `tipo: "corte"` entra de golpe y `tipo: "suave"` crece de a poco durante su duración (zoom lento). No hace falta partir segmentos. En el XML siguen como marcadores; el `zoom` del reencuadre sí viaja como escala del clip.
+
 ## En el plan
 `segmentos[].reencuadre`, `zooms[]`.

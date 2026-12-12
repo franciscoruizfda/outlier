@@ -105,6 +105,17 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   filtros.push(`[vozcruda]${filtroVoz(plan.audio)}anull[voz]`);
 
   let video = "base";
+  // Zooms del plan sobre la cámara (el B-roll va encima, sin zoom): "corte" entra de golpe y "suave" crece de a poco.
+  if (plan.zooms.length) {
+    const Z = "1" + plan.zooms.map((zm) => {
+      const a = r3(zm.enLinea);
+      const b = r3(zm.enLinea + zm.duracion);
+      const sube = zm.tipo === "suave" ? `*(t-${a})/${r3(zm.duracion)}` : "";
+      return `+${r3(zm.escala - 1)}*between(t,${a},${b})${sube}`;
+    }).join("");
+    filtros.push(`[base]scale=w='trunc(${ancho}*(${Z})/2)*2':h='trunc(${alto}*(${Z})/2)*2':eval=frame,crop=${ancho}:${alto},setsar=1[basez]`);
+    video = "basez";
+  }
   const audiosExtra: string[] = [];
   plan.broll.forEach((b, i) => {
     const sondeo = sondeos[b.fuente];
@@ -112,7 +123,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const k = entrada(b.fuente);
     const ini = r3(b.enLinea);
     const fin = r3(b.enLinea + b.salida - b.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${filtroColor(plan.color, o.lut)}[br${i}]`);
+    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${filtroColor(plan.color, o.lut)},tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
     filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
     video = `vb${i}`;
     if (b.conAudio && sondeo.tieneAudio) {
@@ -140,13 +151,13 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     if (!m.archivo) return;
     const k = entrada(m.archivo);
     const dur = r3(Math.min(m.hasta, total) - m.desde);
-    filtros.push(`[${k}:a]atrim=start=0:end=${dur},asetpts=PTS-STARTPTS,afade=t=out:st=${r3(Math.max(0, dur - 1))}:d=1,volume=${m.volumenDb}dB,adelay=${Math.round(m.desde * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[mu${i}]`);
+    filtros.push(`[${k}:a]atrim=start=${r3(m.inicioTema)}:end=${r3(m.inicioTema + dur)},asetpts=PTS-STARTPTS,afade=t=out:st=${r3(Math.max(0, dur - 1))}:d=1,volume=${m.volumenDb}dB,adelay=${Math.round(m.desde * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[mu${i}]`);
     audiosExtra.push(`mu${i}`);
   });
   plan.sfx.forEach((s, i) => {
     if (!s.archivo) return;
     const k = entrada(s.archivo);
-    filtros.push(`[${k}:a]adelay=${Math.round(s.enLinea * 1000)}:all=1,volume=-6dB,aresample=48000,aformat=channel_layouts=stereo[fx${i}]`);
+    filtros.push(`[${k}:a]adelay=${Math.round(s.enLinea * 1000)}:all=1,volume=${s.volumenDb}dB,aresample=48000,aformat=channel_layouts=stereo[fx${i}]`);
     audiosExtra.push(`fx${i}`);
   });
 

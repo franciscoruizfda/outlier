@@ -123,5 +123,7 @@ Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como 
 - **Corte con eco:** reverb "Gran salón" y volumen a silencio en 7 fotogramas.
 - **Voz:** estas clases usan pasa altos de 105-121 Hz; Ger usa los valores de su tutorial (paso 5). Manda Ger.
 
+- **Punto de entrada del tema:** `musica[].inicioTema` es el segundo del tema desde donde empieza a sonar; usalo en vez de recortar una copia. En el XML la música y los SFX con archivo salen como clips (música en A2, SFX desde A3) con su `volumenDb`.
+
 ## En el plan
 `musica[]` (tema, link, licencia, archivo, desde, hasta, volumenDb), `sfx[]` (descripcion, enLinea, archivo).

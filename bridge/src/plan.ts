@@ -170,6 +170,8 @@ export const Musica = z.object({
   desde: z.number().min(0),
   hasta: z.number().positive(),
   volumenDb: z.number().default(-20),
+  /** Segundo del tema desde donde empieza a sonar (para entrar en un punto alto o caer justo en un cambio). */
+  inicioTema: z.number().min(0).default(0),
 });
 
 export const Sfx = z.object({
@@ -177,6 +179,7 @@ export const Sfx = z.object({
   enLinea: z.number().min(0),
   archivo: z.string().optional(),
   licencia: z.string().default(""),
+  volumenDb: z.number().default(-6),
 });
 
 export const Tramo = z.object({

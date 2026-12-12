@@ -51,20 +51,27 @@ function fpsDe(texto: string | undefined): number {
   return b ? a / b : a;
 }
 
+/** true si el video trae una rotación de 90° o 270° en sus metadatos (típico de celular). */
+export function girado(v?: { tags?: { rotate?: string }; side_data_list?: { rotation?: number }[] }): boolean {
+  const grados = v?.side_data_list?.find((d) => d.rotation !== undefined)?.rotation ?? Number(v?.tags?.rotate ?? 0);
+  return Math.abs(Math.round(grados / 90)) % 2 === 1;
+}
+
 export async function sondear(archivo: string): Promise<Sondeo> {
   const r = await correrOFallar(config.ffprobe, [
     "-v", "error", "-print_format", "json", "-show_format", "-show_streams", archivo,
   ]);
   const datos = JSON.parse(r.stdout) as {
     format: { duration?: string };
-    streams: { codec_type: string; width?: number; height?: number; avg_frame_rate?: string; r_frame_rate?: string }[];
+    streams: { codec_type: string; width?: number; height?: number; avg_frame_rate?: string; r_frame_rate?: string; tags?: { rotate?: string }; side_data_list?: { rotation?: number }[] }[];
   };
   const video = datos.streams.find((s) => s.codec_type === "video");
   return {
     archivo,
     duracion: Number(datos.format.duration ?? 0),
-    ancho: video?.width ?? 0,
-    alto: video?.height ?? 0,
+    // FFmpeg aplica solo la rotación al decodificar: con ±90° el cuadro que llega tiene ancho y alto cruzados.
+    ancho: (girado(video) ? video?.height : video?.width) ?? 0,
+    alto: (girado(video) ? video?.width : video?.height) ?? 0,
     fps: fpsDe(video?.avg_frame_rate) || fpsDe(video?.r_frame_rate),
     tieneAudio: datos.streams.some((s) => s.codec_type === "audio"),
   };

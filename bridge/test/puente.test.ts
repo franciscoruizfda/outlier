@@ -99,7 +99,28 @@ test("subtítulos: palabras pasan a la línea de tiempo y se agrupan", () => {
   assert.ok(Math.abs(palabras[0].inicio - 0.1) < 1e-9);
   assert.ok(Math.abs(palabras[3].inicio - 1.7) < 1e-9); // 3.2 - 3 + 1.5
   const bloques = agruparEnBloques(palabras, 2);
-  assert.deepEqual(bloques.map((b) => b.palabras.join(" ")), ["hola cómo", "va.", "más ventas", "ya"]);
+  assert.deepEqual(bloques.map((b) => b.palabras.join(" ")), ["hola cómo", "va", "más ventas", "ya"]);
+  // Una palabra partida por un corte no se pierde ni se repite, y el orden es el que se dice.
+  const cortado = PlanEdicion.parse({ ...plan, segmentos: [
+    { id: "c1", fuente: "/a.mp4", entrada: 0.5, salida: 1.5 },
+    { id: "c2", fuente: "/a.mp4", entrada: 1.62, salida: 2 },
+    { id: "c3", fuente: "/a.mp4", entrada: 3.1, salida: 5 },
+  ] });
+  const pc = palabrasEnLinea(cortado, { "/a.mp4": transcripcion });
+  assert.deepEqual(pc.map((p) => p.palabra), ["hola", "cómo", "va.", "más", "ventas", "ya"]);
+  assert.equal(pc[2].segmentoId, "c2");
+  assert.ok(pc.every((p, i) => i === 0 || p.inicio >= pc[i - 1].inicio));
+  // Salto de tema (más de 1,5 s del crudo): el bloque no mezcla lo de antes con lo de después.
+  assert.equal(pc[3].corte, undefined);
+  const salto = PlanEdicion.parse({ ...plan, segmentos: [{ id: "d1", fuente: "/a.mp4", entrada: 0.5, salida: 1.35 }, { id: "d2", fuente: "/a.mp4", entrada: 3.1, salida: 5 }] });
+  assert.equal(palabrasEnLinea(salto, { "/a.mp4": transcripcion }).find((p) => p.palabra === "más")?.corte, true);
+  const sinPunto = [{ palabra: "hola,", inicio: 0, fin: 0.2 }, { palabra: "vos", inicio: 0.2, fin: 0.4, corte: true }];
+  assert.deepEqual(agruparEnBloques(sinPunto, 4).map((b) => b.palabras.join(" ")), ["hola", "vos"]);
+  // El SRT lleva cada línea de un patrón entera.
+  const srtPatron = generarSrt(palabras, 2, false, {}, [Patron.parse({ tipo: 2, desde: 1.6, hasta: 3.4, lineas: [{ texto: "más", rol: "sub" }, { texto: "ventas ya", rol: "clave", mayusculas: true }] })]);
+  assert.match(srtPatron, /\nmás\n/);
+  assert.match(srtPatron, /\nVENTAS YA\n/);
+  assert.doesNotMatch(srtPatron, /más ventas/);
   // Configuración de Ger: hasta 20 caracteres por línea y 2,5 s mínimos, estirando hasta el siguiente sin espacio.
   const largas = [
     { palabra: "transformá", inicio: 0, fin: 0.4 },
@@ -354,7 +375,9 @@ test("secuencia y carpetas de Ger", async () => {
     "/b.mp4": { archivo: "", duracion: 3, ancho: 1080, alto: 1920, fps: 23.976, tieneAudio: false },
   }, "g");
   assert.match(xml, /<timebase>24<\/timebase><ntsc>TRUE<\/ntsc>/);
-  assert.equal((xml.match(/<value>50<\/value>/g) ?? []).length, 2);
+  // El zoom del reencuadre se suma a la escala (s1 con zoom 1,1 queda en 55).
+  assert.equal((xml.match(/<value>50<\/value>/g) ?? []).length, 1);
+  assert.match(xml, /<value>55<\/value>/);
   assert.equal((xml.match(/Basic Motion/g) ?? []).length, 2);
   // Carpetas con R1…Rn en cada carpeta final y copia de recursos sin pisar.
   assert.equal(estructuraDeProyecto(2).length, 18);

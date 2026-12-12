@@ -378,7 +378,7 @@ servidor.registerTool(
       // Medidas reales de las fuentes de Ger para alinear los patrones como en Premiere.
       const tipografia = await tipografiaDeCarpeta(path.join(config.memoriaDir, "recursos", "fuentes"));
       await fs.writeFile(path.join(dir, "subtitulos.ass"), generarAss(plan, palabras, tipografia), "utf8");
-      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas, plan.subtitulos), "utf8");
+      await fs.writeFile(path.join(dir, "subtitulos.srt"), generarSrt(palabras, plan.subtitulos.palabrasPorBloque, plan.subtitulos.mayusculas, plan.subtitulos, plan.patrones), "utf8");
       const xml = path.join(dir, "secuencia-premiere.xml");
       await fs.writeFile(xml, generarXmlPremiere(plan, sondeos, `Outlier ${trabajo}`), "utf8");
       const salida: Record<string, unknown> = { carpeta: dir, xmlPremiere: xml, subtitulosSrt: path.join(dir, "subtitulos.srt"), duracion: duracionTotal(plan), medidasDeTexto: tipografia.origen };
