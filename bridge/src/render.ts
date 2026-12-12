@@ -137,7 +137,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     if (!m.archivoWebm) return;
     const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : []);
     const ini = r3(m.enLinea);
-    filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p[mo${i}]`);
+    filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p,tpad=stop_mode=clone:stop_duration=0.25[mo${i}]`);
     filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion)})'[vm${i}]`);
     video = `vm${i}`;
   });
