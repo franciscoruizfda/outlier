@@ -369,8 +369,10 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
   // Todo dentro de la zona segura del destino (ver zonas.ts).
   const z = zonaSegura(ancho, alto, plan.destino);
   const margenSub = z.abajo + Math.round(alto * 0.02);
-  const L = z.izquierda + Math.round(ancho * 0.02);
-  const R = z.derecha + Math.round(ancho * 0.02);
+  // Márgenes iguales a los dos lados (el mayor de la zona segura): con márgenes distintos el texto
+  // quedaba centrado en la zona y no en el cuadro, corrido unos 45 px a la izquierda.
+  const L = Math.max(z.izquierda, z.derecha) + Math.round(ancho * 0.02);
+  const R = L;
   const arriba = z.arriba + Math.round(alto * 0.01);
   // Colores ASS: &HAABBGGRR
   const k = alto / 1920;

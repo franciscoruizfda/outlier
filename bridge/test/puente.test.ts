@@ -578,3 +578,11 @@ test("curvas de zoom de los presets de Ger", async () => {
   assert.deepEqual(enArchivo.args.slice(enArchivo.args.indexOf("-/filter_complex"), enArchivo.args.indexOf("-/filter_complex") + 2), ["-/filter_complex", "filtros.txt"]);
   assert.ok(grafoEnArchivo(args, "filtros.txt", true).args.includes("-filter_complex_script"));
 });
+
+test("los subtítulos comunes quedan centrados en el cuadro", () => {
+  const ass = generarAss(planBase("/a.mp4", "/b.mp4"), palabrasEnLinea(planBase("/a.mp4", "/b.mp4"), { "/a.mp4": transcripcion }));
+  for (const linea of ass.split("\n").filter((l) => l.startsWith("Style: ") && !l.startsWith("Style: Patron"))) {
+    const c = linea.split(",");
+    assert.equal(c[19], c[20], linea);
+  }
+});
