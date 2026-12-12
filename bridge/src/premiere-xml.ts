@@ -192,7 +192,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       ),
     ),
     ...plan.motion.filter((m) => !m.archivoMov && !esImagen(m.archivoWebm)).map((m) => marcador(`Motion (falta render): ${m.id}`, m.descripcion, m.enLinea, m.enLinea + m.duracion)),
-    ...plan.zooms.map((z) => marcador(z.tipo === "suave" ? `${CURVAS_DE_ZOOM[z.curva].preset}${z.hacia === "centro" ? "" : ` (hacia la ${z.hacia})`}: ${Math.round(z.desde * 100)} → ${Math.round(z.escala * 100)}` : `Zoom ${z.escala}x (corte)`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
+    ...plan.zooms.map((z) => marcador(z.tipo === "suave" ? `Zoom ${Math.round(z.desde * 1000) / 10} → ${Math.round(z.escala * 1000) / 10} en ${Math.min(z.rampa ?? CURVAS_DE_ZOOM[z.curva].rampa, z.duracion).toFixed(2)} s, ${CURVAS_DE_ZOOM[z.curva].preset || z.curva}${z.hacia === "centro" ? "" : ` (hacia la ${z.hacia})`}` : `Zoom ${z.escala}x (corte)`, `${z.duracion} s`, z.enLinea, z.enLinea + z.duracion)),
     ...plan.sfx.map((s) => marcador("SFX", s.descripcion, s.enLinea)),
     ...plan.musica.filter((m) => !m.archivo).map((m) => marcador("Música (bajar)", `${m.tema} ${m.link} · ${m.volumenDb} dB`, m.desde, m.hasta)),
     ...linea

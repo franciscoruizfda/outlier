@@ -15,6 +15,20 @@ interface Encuadre {
 }
 
 /** fps para FFmpeg: 23,976 y 29,97 van como fracción exacta (24000/1001, 30000/1001). */
+/** Lo que multiplica la imagen cada punto de Exposición de Lumetri (medido en un proyecto de Ger: -1 lleva el blanco de 255 a 189). */
+export const GANANCIA_POR_PUNTO = 1 / 0.741;
+
+/**
+ * Windows corta la línea de comando en unos 32.000 caracteres y un plan con muchos zooms la pasa.
+ * Devuelve los argumentos con el grafo leído de un archivo y el texto que hay que escribir en él.
+ * FFmpeg 7 o más nuevo lo lee con "-/filter_complex"; los anteriores, con "-filter_complex_script".
+ */
+export function grafoEnArchivo(args: string[], archivo: string, viejo = false): { args: string[]; grafo: string } {
+  const i = args.indexOf("-filter_complex");
+  if (i < 0) return { args, grafo: "" };
+  return { args: [...args.slice(0, i), viejo ? "-filter_complex_script" : "-/filter_complex", archivo, ...args.slice(i + 2)], grafo: args[i + 1] };
+}
+
 export function fpsFfmpeg(fps: number): string {
   const redondo = Math.round(fps);
   return Math.abs(fps - redondo) > 0.01 ? `${redondo * 1000}/1001` : String(redondo);
@@ -106,7 +120,23 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   filtros.push(`[vozcruda]${filtroVoz(plan.audio)}anull[voz]`);
 
   let video = "base";
-  // Zooms del plan sobre la cámara (el B-roll va encima, sin zoom): "corte" entra de golpe y "suave" crece de a poco.
+  const audiosExtra: string[] = [];
+  plan.broll.forEach((b, i) => {
+    const sondeo = sondeos[b.fuente];
+    if (!sondeo) throw new Error(`Falta el análisis de ${b.fuente}`);
+    const k = entrada(b.fuente);
+    const ini = r3(b.enLinea);
+    const fin = r3(b.enLinea + b.salida - b.entrada);
+    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${b.exposicion ? `,lutrgb=r='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':g='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':b='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)'` : ""}${filtroColor(plan.color, o.lut)},tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
+    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
+    video = `vb${i}`;
+    if (b.conAudio && sondeo.tieneAudio) {
+      filtros.push(`[${k}:a]atrim=start=${r3(b.entrada)}:end=${r3(b.salida)},asetpts=PTS-STARTPTS,adelay=${Math.round(ini * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[bra${i}]`);
+      audiosExtra.push(`bra${i}`);
+    }
+  });
+
+  // Zooms del plan: como la capa de ajuste de Ger, agarran la cámara y el B-roll, y no los textos ni el motion.
   if (plan.zooms.length) {
     const lateral: string[] = [];
     const Z = "1" + plan.zooms.map((zm) => {
@@ -122,24 +152,9 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
       return `+between(t,${a},${b})*(${r3(zm.desde - 1)}+${r3(zm.escala - zm.desde)}*${avance})`;
     }).join("");
     const x = lateral.length ? `:x='clip((iw-${ancho})/2+${ancho}*(${lateral.join("+")}),0,iw-${ancho})'` : "";
-    filtros.push(`[base]scale=w='trunc(${ancho}*(${Z})/2)*2':h='trunc(${alto}*(${Z})/2)*2':eval=frame,crop=${ancho}:${alto}${x},setsar=1[basez]`);
+    filtros.push(`[${video}]scale=w='trunc(${ancho}*(${Z})/2)*2':h='trunc(${alto}*(${Z})/2)*2':eval=frame,crop=${ancho}:${alto}${x},setsar=1[basez]`);
     video = "basez";
   }
-  const audiosExtra: string[] = [];
-  plan.broll.forEach((b, i) => {
-    const sondeo = sondeos[b.fuente];
-    if (!sondeo) throw new Error(`Falta el análisis de ${b.fuente}`);
-    const k = entrada(b.fuente);
-    const ini = r3(b.enLinea);
-    const fin = r3(b.enLinea + b.salida - b.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${filtroColor(plan.color, o.lut)},tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
-    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
-    video = `vb${i}`;
-    if (b.conAudio && sondeo.tieneAudio) {
-      filtros.push(`[${k}:a]atrim=start=${r3(b.entrada)}:end=${r3(b.salida)},asetpts=PTS-STARTPTS,adelay=${Math.round(ini * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[bra${i}]`);
-      audiosExtra.push(`bra${i}`);
-    }
-  });
 
   // Motion de HyperFrames: WebM VP9 con alfa (hay que forzar libvpx-vp9 para que FFmpeg lea el alfa).
   plan.motion.forEach((m, i) => {

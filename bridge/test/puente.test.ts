@@ -563,5 +563,18 @@ test("curvas de zoom de los presets de Ger", async () => {
   assert.match(expresionDeProgreso(CURVAS_DE_ZOOM.smooth, 2, 1.1667), /clip\(\(t-2\)/);
   const plan = planBase("/a.mp4", "/b.mp4");
   const z = PlanEdicion.parse({ ...plan, zooms: [{ enLinea: 1.6, duracion: 2, escala: 1.3, tipo: "suave", hacia: "derecha" }] }).zooms[0];
-  assert.deepEqual([z.desde, z.curva, z.hacia], [1, "smooth", "derecha"]);
+  assert.deepEqual([z.desde, z.curva, z.hacia], [1, "suavizado", "derecha"]);
+  // Suavizado de Premiere = 3u² − 2u³.
+  for (const u of [0.2, 0.5, 0.8]) assert.ok(Math.abs(progresoDeZoom(CURVAS_DE_ZOOM.suavizado, u) - (3 * u * u - 2 * u ** 3)) < 1e-4);
+  // Zoom out de 120 a 100, después del B-roll, y el grafo en un archivo.
+  const fuera = PlanEdicion.parse({ ...plan, zooms: [{ enLinea: 1.6, duracion: 1.4, escala: 1, desde: 1.2, tipo: "suave" }] });
+  const s30 = { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true };
+  const args = argumentosBorrador(fuera, { "/a.mp4": s30, "/b.mp4": s30 }, { salida: "x.mp4" });
+  const grafo = args[args.indexOf("-filter_complex") + 1];
+  assert.match(grafo, /\[vb0\]scale=.*0\.2\+-0\.2\*/);
+  const { grafoEnArchivo } = await import("../src/render.ts");
+  const enArchivo = grafoEnArchivo(args, "filtros.txt");
+  assert.equal(enArchivo.grafo, grafo);
+  assert.deepEqual(enArchivo.args.slice(enArchivo.args.indexOf("-/filter_complex"), enArchivo.args.indexOf("-/filter_complex") + 2), ["-/filter_complex", "filtros.txt"]);
+  assert.ok(grafoEnArchivo(args, "filtros.txt", true).args.includes("-filter_complex_script"));
 });

@@ -54,6 +54,8 @@ export const Broll = z.object({
   espejar: z.boolean().default(false),
   /** Desenfoque de toda la imagen, de 0 a 60 (para tapar nombres o mensajes privados en capturas). 0 = nítido. */
   desenfoque: z.number().min(0).max(60).default(0),
+  /** Exposición de Lumetri sobre este B-roll, en puntos (por ejemplo -1 para que el texto blanco se lea encima). */
+  exposicion: z.number().min(-3).max(3).default(0),
   /**
    * Regla de Ger: sobre un B-roll el texto va centrado en la toma. true deja los subtítulos abajo en este B-roll
    * (por ejemplo un ícono que el texto centrado taparía).
@@ -169,10 +171,10 @@ export const Zoom = z.object({
   duracion: z.number().positive(),
   escala: z.number().min(1).max(3),
   tipo: z.enum(["corte", "suave"]).default("corte"),
-  /** Solo "suave". Escala de la que parte (1 = sin zoom). */
+  /** Solo "suave". Escala de la que parte (1 = sin zoom). Mayor que `escala` hace un zoom out. */
   desde: z.number().min(1).max(3).default(1),
-  /** Solo "suave". Curva del preset de Ger: smooth (Zoom centro smooth), camara (Camera Zoom In) o lineal. */
-  curva: z.enum(["smooth", "camara", "lineal"]).default("smooth"),
+  /** Solo "suave". suavizado (keyframes con suavizado, lo que más usa Ger), lineal, smooth (Zoom centro smooth) o camara (Camera Zoom In). */
+  curva: z.enum(["suavizado", "lineal", "smooth", "camara"]).default("suavizado"),
   /** Solo "suave". Segundos que tarda en llegar a la escala; después se queda quieto hasta el final. Si falta, lo que dura en el preset. */
   rampa: z.number().positive().optional(),
   /** Solo "suave". Hacia dónde se corre mientras crece: Zoom derecha / izquierda smooth. */
@@ -385,7 +387,7 @@ export function revisarPlan(plan: PlanEdicion): string[] {
   });
   plan.zooms.forEach((z, i) => {
     if (z.enLinea > total) p.push(`zooms[${i}]: está después del final del video.`);
-    const doble = lineaDeTiempo(plan).find((l) => (l.segmento.reencuadre?.zoom ?? 1) > 1.001 && l.inicio < z.enLinea + z.duracion - 0.01 && l.fin > z.enLinea + 0.01);
+    const doble = lineaDeTiempo(plan).find((l) => (l.segmento.reencuadre?.zoom ?? 1) >= 1.1 && l.inicio < z.enLinea + z.duracion - 0.01 && l.fin > z.enLinea + 0.01);
     if (doble) p.push(`zooms[${i}]: cae sobre el segmento ${doble.segmento.id}, que ya tiene reencuadre.zoom ${doble.segmento.reencuadre?.zoom}. Los dos se multiplican en el borrador: dejá el zoom en uno solo.`);
   });
   const ids = new Set<string>();

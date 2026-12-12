@@ -5,7 +5,7 @@
  * por duración total", así sirve para cualquier escala y cualquier largo.
  */
 export interface CurvaDeZoom {
-  /** Nombre del preset en Premiere, para el marcador. */
+  /** Nombre del preset en Premiere, para el marcador. Vacío si son keyframes a mano. */
   preset: string;
   /** Segundos que dura la subida en el preset. */
   rampa: number;
@@ -16,12 +16,14 @@ export interface CurvaDeZoom {
 }
 
 export const CURVAS_DE_ZOOM = {
+  /** Dos keyframes con suavizado de entrada y salida (influencia 1/3, velocidad 0): 3u² − 2u³. Ger lo usa en 0,5 s. */
+  suavizado: { preset: "", rampa: 0.5005, velSalida: 0, inflSalida: 1 / 3, velLlegada: 0, inflLlegada: 1 / 3 },
   /** "Zoom centro smooth" (y derecha / izquierda): 100 → 130 en 1,17 s, arranca fuerte y frena largo. */
   smooth: { preset: "Zoom centro smooth", rampa: 1.1667, velSalida: 0, inflSalida: 0.2839, velLlegada: 0.0341, inflLlegada: 1 },
   /** "Camera Zoom In": 100 → 115 en 2,87 s. */
   camara: { preset: "Camera Zoom In", rampa: 2.8695, velSalida: 0, inflSalida: 0.374, velLlegada: 0, inflLlegada: 0.9244 },
-  /** "SLOW ZOOM IN - Fine Cut" (100 → 107 en 4,07 s) y "Quick Zoom In" (100 → 110 en 0,5 s): parejo. */
-  lineal: { preset: "SLOW ZOOM IN - Fine Cut", rampa: 4.0667, velSalida: 1, inflSalida: 1 / 6, velLlegada: 1, inflLlegada: 1 / 6 },
+  /** Keyframes lineales. Ger lo usa largo: 20 puntos en 4,71 s, cortado por el fin de la toma. */
+  lineal: { preset: "", rampa: 4.713, velSalida: 1, inflSalida: 1 / 6, velLlegada: 1, inflLlegada: 1 / 6 },
 } as const satisfies Record<string, CurvaDeZoom>;
 export type NombreDeCurva = keyof typeof CURVAS_DE_ZOOM;
 

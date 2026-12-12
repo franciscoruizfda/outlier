@@ -67,3 +67,5 @@ Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de
 
 ## En el plan
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).
+
+- **Exposición por B-roll:** `broll[].exposicion` en puntos de Lumetri (por ejemplo `-1`) oscurece esa toma para que el texto blanco se lea encima. Ger lo usó en la captura de WhatsApp de Pablo R1, con el texto en blanco.

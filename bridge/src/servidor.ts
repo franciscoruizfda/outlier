@@ -16,7 +16,7 @@ import { config, correrOFallar, correrNpx } from "./config.ts";
 import { analizarArchivo, extraerFotogramas, hojaDeContactos, resumenParaAgente, type AnalisisArchivo } from "./analisis.ts";
 import { PlanEdicion, revisarPlan, duracionTotal } from "./plan.ts";
 import { palabrasEnLinea, generarAss, generarSrt } from "./subtitulos.ts";
-import { argumentosBorrador } from "./render.ts";
+import { argumentosBorrador, grafoEnArchivo } from "./render.ts";
 import { generarXmlPremiere } from "./premiere-xml.ts";
 import * as memoria from "./memoria.ts";
 import { guiaPng, ZONAS_9x16 } from "./zonas.ts";
@@ -391,12 +391,23 @@ servidor.registerTool(
       // Las fuentes de Ger (recursos/fuentes de la memoria) se copian a la carpeta del trabajo para el borrador.
       const fuentes = await copiarFuentes(path.join(config.memoriaDir, "recursos", "fuentes"), path.join(dir, "fuentes"));
       if (renderizar) {
-        const args = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", fuentes, salida: "borrador.mp4", lut, codecVideo: gpu ? "h264_nvenc" : "libx264" });
+        // El grafo va en un archivo: con muchos zooms no entra en la línea de comando de Windows.
+        const correr = async (codecVideo?: string) => {
+          const base = argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", fuentes, salida: "borrador.mp4", lut, codecVideo });
+          await fs.writeFile(path.join(dir, "filtros.txt"), grafoEnArchivo(base, "filtros.txt").grafo, "utf8");
+          try {
+            await correrOFallar(config.ffmpeg, grafoEnArchivo(base, "filtros.txt").args, { cwd: dir });
+          } catch (e) {
+            // FFmpeg anterior al 7 no conoce "-/filter_complex".
+            if (!/Unrecognized option|Option not found|filter_complex/i.test(String(e))) throw e;
+            await correrOFallar(config.ffmpeg, grafoEnArchivo(base, "filtros.txt", true).args, { cwd: dir });
+          }
+        };
         try {
-          await correrOFallar(config.ffmpeg, args, { cwd: dir });
+          await correr(gpu ? "h264_nvenc" : "libx264");
         } catch (e) {
           if (!gpu) throw e;
-          await correrOFallar(config.ffmpeg, argumentosBorrador(plan, sondeos, { ass: "subtitulos.ass", fuentes, salida: "borrador.mp4", lut }), { cwd: dir });
+          await correr();
         }
         salida.borrador = path.join(dir, "borrador.mp4");
       }
