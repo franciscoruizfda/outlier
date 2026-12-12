@@ -175,7 +175,7 @@ export const Zoom = z.object({
   desde: z.number().min(1).max(3).default(1),
   /** Solo "suave". suavizado (keyframes con suavizado, lo que más usa Ger), lineal, smooth (Zoom centro smooth) o camara (Camera Zoom In). */
   curva: z.enum(["suavizado", "lineal", "smooth", "camara"]).default("suavizado"),
-  /** Solo "suave". Segundos que tarda en llegar a la escala; después se queda quieto hasta el final. Si falta, lo que dura en el preset. */
+  /** Solo "suave". Segundos que tarda en llegar a la escala; después se queda quieto hasta el final. Si falta, lo que dura en el preset. Puede ser más largo que `duracion`: la toma lo corta antes de llegar, como en Premiere. */
   rampa: z.number().positive().optional(),
   /** Solo "suave". Hacia dónde se corre mientras crece: Zoom derecha / izquierda smooth. */
   hacia: z.enum(["centro", "izquierda", "derecha"]).default("centro"),
@@ -279,6 +279,8 @@ export const PlanEdicion = z.object({
     })
     .default({ brillo: 0, contraste: 1, saturacion: 1 }),
   zooms: z.array(Zoom).default([]),
+  /** Desenfoque de movimiento en los zooms (obturación 360, como el Transformar de Ger). El borrador tarda varias veces más. */
+  desenfoqueDeZoom: z.boolean().default(true),
   motion: z.array(Motion).default([]),
   musica: z.array(Musica).default([]),
   sfx: z.array(Sfx).default([]),

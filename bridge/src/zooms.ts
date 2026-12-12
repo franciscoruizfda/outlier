@@ -49,15 +49,25 @@ export function progresoDeZoom(curva: CurvaDeZoom, u: number): number {
   return bez((lo + hi) / 2, y1, y2);
 }
 
-/** Expresión de FFmpeg (variable `t`) con el avance 0 a 1 de una subida que empieza en `inicio` y dura `rampa`. */
-export function expresionDeProgreso(curva: CurvaDeZoom, inicio: number, rampa: number, tramos = 12): string {
+/**
+ * Expresión de FFmpeg con el avance 0 a 1 de una subida que empieza en `inicio` y dura `rampa`.
+ * `t` es la expresión del tiempo en segundos (la variable `t`, o una cuenta con el número de cuadro).
+ */
+export function expresionDeProgreso(curva: CurvaDeZoom, inicio: number, rampa: number, t = "t", tramos = 12): string {
   const r = (n: number) => Number(n.toFixed(4));
+  // Una recta no necesita tramos.
+  if (Math.abs(progresoDeZoom(curva, 0.25) - 0.25) < 1e-4 && Math.abs(progresoDeZoom(curva, 0.6) - 0.6) < 1e-4) return `clip((${t}-${r(inicio)})/${r(rampa)},0,1)`;
+  // El suavizado de Premiere (influencia 1/3 y velocidad 0 en las dos puntas) tiene fórmula exacta.
+  if (curva.velSalida === 0 && curva.velLlegada === 0 && Math.abs(curva.inflSalida - 1 / 3) < 1e-6 && Math.abs(curva.inflLlegada - 1 / 3) < 1e-6) {
+    const u = `clip((${t}-${r(inicio)})/${r(rampa)},0,1)`;
+    return `(3*pow(${u},2)-2*pow(${u},3))`;
+  }
   const dt = rampa / tramos;
   const partes: string[] = [];
   for (let i = 0; i < tramos; i++) {
     const d = progresoDeZoom(curva, (i + 1) / tramos) - progresoDeZoom(curva, i / tramos);
     if (Math.abs(d) < 1e-5) continue;
-    partes.push(`${r(d)}*clip((t-${r(inicio + i * dt)})/${r(dt)},0,1)`);
+    partes.push(`${r(d)}*clip((${t}-${r(inicio + i * dt)})/${r(dt)},0,1)`);
   }
   return `(${partes.join("+") || "0"})`;
 }

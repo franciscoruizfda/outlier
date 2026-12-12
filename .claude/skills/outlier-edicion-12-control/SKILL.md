@@ -33,3 +33,11 @@ Que a Ger le llegue algo que ya pasó todos los controles.
 
 ## Sale
 Puntaje, hoja de 6 cuadros y la lista de lo que queda para Premiere.
+
+## Repaso obligatorio de las correcciones de Ger
+
+Antes de mostrar un borrador, abrí en la memoria `lecciones/vertical/` (y la ficha del cliente en `lecciones/clientes/`) y repasá la lista de correcciones de Ger punto por punto contra el borrador. Como mínimo, medidos en cuadros reales y no solo en el plan:
+- Subtítulos comunes centrados en el cuadro (desvío de pocos píxeles) y, sobre B-roll, en el medio de la toma y sin degradé.
+- Ningún zoom aplicado dos veces (`reencuadre.zoom` y `zooms[]` sobre el mismo segmento) y ninguno de golpe.
+- Ningún texto, zoom o B-roll que se quede un cuadro de más sobre la toma siguiente: mirá el último cuadro de cada uno y el primero de la toma que sigue.
+- La hoja de capturas va en cada entrega.

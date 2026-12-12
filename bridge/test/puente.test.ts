@@ -191,7 +191,7 @@ test("motion de HyperFrames: borrador, XML y revisión", () => {
   const args = argumentosBorrador(plan, sondeos, { salida: "x.mp4" });
   const i = args.indexOf("/hf/g.webm");
   assert.deepEqual(args.slice(i - 3, i + 1), ["-c:v", "libvpx-vp9", "-i", "/hf/g.webm"]);
-  assert.match(args.join(" "), /overlay=eof_action=pass:enable='between\(t,0.5,2.5\)'\[vm0\]/);
+  assert.match(args.join(" "), /overlay=eof_action=pass:enable='between\(t,0.5,2.483\)'\[vm0\]/);
   const xml = generarXmlPremiere(plan, sondeos, "m");
   assert.match(xml, /<name>motion-gancho<\/name>/);
   assert.equal((xml.match(/<track>/g) ?? []).length, 5);
@@ -561,6 +561,7 @@ test("curvas de zoom de los presets de Ger", async () => {
   assert.ok(progresoDeZoom(CURVAS_DE_ZOOM.smooth, 0.5) > 0.85);
   assert.ok(Math.abs(progresoDeZoom(CURVAS_DE_ZOOM.lineal, 0.5) - 0.5) < 0.01);
   assert.match(expresionDeProgreso(CURVAS_DE_ZOOM.smooth, 2, 1.1667), /clip\(\(t-2\)/);
+  assert.equal(expresionDeProgreso(CURVAS_DE_ZOOM.lineal, 2, 4), "clip((t-2)/4,0,1)");
   const plan = planBase("/a.mp4", "/b.mp4");
   const z = PlanEdicion.parse({ ...plan, zooms: [{ enLinea: 1.6, duracion: 2, escala: 1.3, tipo: "suave", hacia: "derecha" }] }).zooms[0];
   assert.deepEqual([z.desde, z.curva, z.hacia], [1, "suavizado", "derecha"]);
@@ -571,7 +572,10 @@ test("curvas de zoom de los presets de Ger", async () => {
   const s30 = { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true };
   const args = argumentosBorrador(fuera, { "/a.mp4": s30, "/b.mp4": s30 }, { salida: "x.mp4" });
   const grafo = args[args.indexOf("-filter_complex") + 1];
-  assert.match(grafo, /\[vb0\]scale=.*0\.2\+-0\.2\*/);
+  assert.ok(grafo.includes("[vb0]fps=30,tpad=stop_mode=clone:stop_duration=0.2,fps=30*8,perspective=x0='W/2-(W/(2*(1+between(((on-1)/(30*8)),1.6,2.983)*(0.2+-0.2*(3*pow(clip("), "zoom out con perspective después del B-roll");
+  assert.ok(grafo.includes("tmix=frames=8,select='eq(mod(n,8),7)',setpts=N/(30)/TB,fps=30"));
+  const sinBlur = argumentosBorrador({ ...fuera, desenfoqueDeZoom: false }, { "/a.mp4": s30, "/b.mp4": s30 }, { salida: "x.mp4" }).join(" ");
+  assert.ok(!sinBlur.includes("tmix") && sinBlur.includes("perspective"));
   const { grafoEnArchivo } = await import("../src/render.ts");
   const enArchivo = grafoEnArchivo(args, "filtros.txt");
   assert.equal(enArchivo.grafo, grafo);

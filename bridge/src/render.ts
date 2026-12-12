@@ -29,6 +29,9 @@ export function grafoEnArchivo(args: string[], archivo: string, viejo = false): 
   return { args: [...args.slice(0, i), viejo ? "-filter_complex_script" : "-/filter_complex", archivo, ...args.slice(i + 2)], grafo: args[i + 1] };
 }
 
+/** Momentos que se promedian por cuadro para el desenfoque de movimiento de los zooms. */
+export const SUBCUADROS = 8;
+
 export function fpsFfmpeg(fps: number): string {
   const redondo = Math.round(fps);
   return Math.abs(fps - redondo) > 0.01 ? `${redondo * 1000}/1001` : String(redondo);
@@ -128,7 +131,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const ini = r3(b.enLinea);
     const fin = r3(b.enLinea + b.salida - b.entrada);
     filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${b.exposicion ? `,lutrgb=r='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':g='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':b='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)'` : ""}${filtroColor(plan.color, o.lut)},tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
-    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${fin})'[vb${i}]`);
+    filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(b.enLinea + b.salida - b.entrada - 0.5 / fps)})'[vb${i}]`);
     video = `vb${i}`;
     if (b.conAudio && sondeo.tieneAudio) {
       filtros.push(`[${k}:a]atrim=start=${r3(b.entrada)}:end=${r3(b.salida)},asetpts=PTS-STARTPTS,adelay=${Math.round(ini * 1000)}:all=1,aresample=48000,aformat=channel_layouts=stereo[bra${i}]`);
@@ -137,22 +140,37 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
   });
 
   // Zooms del plan: como la capa de ajuste de Ger, agarran la cámara y el B-roll, y no los textos ni el motion.
+  // Se hacen con perspective, que mueve la imagen por fracciones de píxel: con scale y crop el tamaño se
+  // redondeaba a píxeles pares y los zooms lentos temblaban. Con desenfoque de movimiento (obturación 360,
+  // como el Transformar de Ger) cada cuadro es el promedio de 8 momentos dentro de su duración.
   if (plan.zooms.length) {
+    const sub = plan.desenfoqueDeZoom && plan.zooms.some((zm) => zm.tipo === "suave") ? SUBCUADROS : 1;
+    const f = fpsFfmpeg(fps);
+    const t = `((on-1)/(${f}*${sub}))`;
     const lateral: string[] = [];
-    const Z = "1" + plan.zooms.map((zm) => {
+    const Z = "(1" + plan.zooms.map((zm) => {
       const a = r3(zm.enLinea);
-      const b = r3(zm.enLinea + zm.duracion);
-      if (zm.tipo !== "suave") return `+${r3(zm.escala - 1)}*between(t,${a},${b})`;
+      const b = r3(zm.enLinea + zm.duracion - 0.5 / fps);
+      if (zm.tipo !== "suave") return `+${r3(zm.escala - 1)}*between(${t},${a},${b})`;
       const curva = CURVAS_DE_ZOOM[zm.curva];
-      const avance = expresionDeProgreso(curva, zm.enLinea, Math.min(zm.rampa ?? curva.rampa, zm.duracion));
+      const avance = expresionDeProgreso(curva, zm.enLinea, zm.rampa ?? curva.rampa, t);
       if (zm.hacia !== "centro") {
-        const corre = Math.min(CORRIMIENTO_LATERAL, (zm.escala - 1) / 2) * (zm.hacia === "derecha" ? 1 : -1);
-        lateral.push(`${r3(corre)}*between(t,${a},${b})*${avance}`);
+        const corre = Math.min(CORRIMIENTO_LATERAL, (Math.max(zm.escala, zm.desde) - 1) / 2) * (zm.hacia === "derecha" ? 1 : -1);
+        lateral.push(`${r3(corre)}*between(${t},${a},${b})*${avance}`);
       }
-      return `+between(t,${a},${b})*(${r3(zm.desde - 1)}+${r3(zm.escala - zm.desde)}*${avance})`;
-    }).join("");
-    const x = lateral.length ? `:x='clip((iw-${ancho})/2+${ancho}*(${lateral.join("+")}),0,iw-${ancho})'` : "";
-    filtros.push(`[${video}]scale=w='trunc(${ancho}*(${Z})/2)*2':h='trunc(${alto}*(${Z})/2)*2':eval=frame,crop=${ancho}:${alto}${x},setsar=1[basez]`);
+      return `+between(${t},${a},${b})*(${r3(zm.desde - 1)}+${r3(zm.escala - zm.desde)}*${avance})`;
+    }).join("") + ")";
+    const mitad = `(W/(2*${Z}))`;
+    const cx = lateral.length ? `clip(W/2+W*(${lateral.join("+")})/${Z},${mitad},W-${mitad})` : "W/2";
+    const izq = `${cx}-${mitad}`;
+    const der = `${cx}+${mitad}`;
+    const arr = `H/2-H/(2*${Z})`;
+    const aba = `H/2+H/(2*${Z})`;
+    const mover = `perspective=x0='${izq}':y0='${arr}':x1='${der}':y1='${arr}':x2='${izq}':y2='${aba}':x3='${der}':y3='${aba}':interpolation=cubic:sense=source:eval=frame`;
+    filtros.push(sub === 1
+      ? `[${video}]fps=${f},${mover},setsar=1[basez]`
+      // El promedio va de un cuadro hacia adelante: así ningún cuadro arrastra restos de la toma anterior.
+      : `[${video}]fps=${f},tpad=stop_mode=clone:stop_duration=0.2,fps=${f}*${sub},${mover},tmix=frames=${sub},select='eq(mod(n,${sub}),${sub - 1})',setpts=N/(${f})/TB,fps=${f},setsar=1[basez]`);
     video = "basez";
   }
 
@@ -164,7 +182,7 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const k = entrada(m.archivoWebm, m.archivoWebm.toLowerCase().endsWith(".webm") ? ["-c:v", "libvpx-vp9"] : esImagen ? ["-loop", "1", "-framerate", fpsFfmpeg(fps)] : []);
     const ini = r3(m.enLinea);
     filtros.push(`[${k}:v]trim=duration=${r3(m.duracion)},setpts=PTS-STARTPTS+${ini}/TB,scale=${ancho}:${alto},format=yuva420p,tpad=stop_mode=clone:stop_duration=0.25[mo${i}]`);
-    filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion)})'[vm${i}]`);
+    filtros.push(`[${video}][mo${i}]overlay=eof_action=pass:enable='between(t,${ini},${r3(m.enLinea + m.duracion - 0.5 / fps)})'[vm${i}]`);
     video = `vm${i}`;
   });
 
