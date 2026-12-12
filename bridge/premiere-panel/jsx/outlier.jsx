@@ -20,7 +20,8 @@ if (typeof JSON.stringify !== "function") {
     if (v === null || v === undefined) return "null";
     if (typeof v === "number" || typeof v === "boolean") return String(v);
     if (typeof v === "string") {
-      return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t") + '"';
+      return '"' + v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t")
+        .replace(/[\x00-\x1f]/g, function (c) { return "\\u" + ("0000" + c.charCodeAt(0).toString(16)).slice(-4); }) + '"';
     }
     if (v instanceof Array) {
       for (i = 0; i < v.length; i++) partes.push(JSON.stringify(v[i]));
@@ -83,12 +84,12 @@ OUTLIER.escribirTexto = function (componente, texto, nombreParametro) {
   return "";
 };
 
-/** true si la pista ya tiene un clip en ese punto (importMGT lo pisaria). */
+/** true si la pista tiene un clip en ese punto o mas adelante (importMGT lo podria pisar). */
 OUTLIER.pistaOcupada = function (sec, pista, segundos) {
   if (pista >= sec.videoTracks.numTracks) return false;
   var clips = sec.videoTracks[pista].clips;
   for (var i = 0; i < clips.numItems; i++) {
-    if (clips[i].start.seconds <= segundos && clips[i].end.seconds > segundos) return true;
+    if (clips[i].end.seconds > segundos) return true;
   }
   return false;
 };
@@ -112,7 +113,7 @@ OUTLIER.insertarMogrt = function (ordenJson) {
     }
     var pista = orden.pistaVideo || 0;
     if (!orden.pisar && OUTLIER.pistaOcupada(sec, pista, tiempo.seconds)) {
-      return OUTLIER.responder(false, { error: "La pista V" + (pista + 1) + " ya tiene un clip en ese punto. Elegi otra pista o move el cabezal." });
+      return OUTLIER.responder(false, { error: "La pista V" + (pista + 1) + " tiene un clip en ese punto o mas adelante. Elegi una pista vacia desde ahi." });
     }
     var clip = sec.importMGT(archivo.fsName, tiempo.ticks, pista, 0);
     if (!clip) return OUTLIER.responder(false, { error: "Premiere no pudo insertar el MOGRT." });
