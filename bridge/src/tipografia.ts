@@ -18,6 +18,11 @@ export interface Tipografia {
   tamanoAss(fuente: FuenteTexto, tamano: number): number;
   /** Cajas de tinta de cada letra (x1, y1, x2, y2 con la línea de base en y = 0), o null si falta esa fuente. */
   cajas?(texto: string, fuente: FuenteTexto, tamano: number): number[][] | null;
+  /**
+   * Silueta del texto por columnas de 1 px: el punto más alto y el más bajo de la tinta en cada columna
+   * (línea de base en y = 0; `desde` es la x de la primera columna). null si falta esa fuente.
+   */
+  perfil?(texto: string, fuente: FuenteTexto, tamano: number): { desde: number; arriba: number[]; abajo: number[] } | null;
   /** Métricas para libass: alto de celda y ascendente, en em. null si falta esa fuente. */
   metricas?(fuente: FuenteTexto): { celda: number; ascenso: number } | null;
   /** De dónde salen las medidas: "estimadas" o los archivos de fuente usados. */
@@ -118,6 +123,44 @@ export async function tipografiaDeCarpeta(carpeta: string, buscadas = BUSCADAS):
         if (b.x2 > b.x1) out.push([b.x1, b.y1, b.x2, b.y2]);
       });
       return out;
+    },
+    perfil: (texto, fuente, tamano) => {
+      const c = elegida[fuente];
+      if (!c) return null;
+      const camino = c.font.getPath(texto, 0, 0, tamano, { kerning: true });
+      const caja = camino.getBoundingBox();
+      if (!(caja.x2 > caja.x1)) return null;
+      const desde = Math.floor(caja.x1);
+      const n = Math.ceil(caja.x2) - desde + 1;
+      const arriba = new Array<number>(n).fill(Infinity);
+      const abajo = new Array<number>(n).fill(-Infinity);
+      const punto = (x: number, y: number) => {
+        const i = Math.min(n - 1, Math.max(0, Math.floor(x) - desde));
+        if (y < arriba[i]) arriba[i] = y;
+        if (y > abajo[i]) abajo[i] = y;
+      };
+      // El contorno se recorre de a medio píxel; los extremos del contorno son los de la tinta.
+      const tramo = (f: (t: number) => [number, number], largo: number) => {
+        const pasos = Math.max(1, Math.ceil(largo * 2));
+        for (let j = 0; j <= pasos; j++) punto(...f(j / pasos));
+      };
+      let x0 = 0, y0 = 0, xi = 0, yi = 0;
+      const d = (ax: number, ay: number, bx: number, by: number) => Math.hypot(bx - ax, by - ay);
+      for (const m of camino.commands as { type: string; x?: number; y?: number; x1?: number; y1?: number; x2?: number; y2?: number }[]) {
+        if (m.type === "M") { x0 = xi = m.x!; y0 = yi = m.y!; continue; }
+        if (m.type === "Z") { const [ax, ay] = [x0, y0]; tramo((t) => [ax + (xi - ax) * t, ay + (yi - ay) * t], d(ax, ay, xi, yi)); x0 = xi; y0 = yi; continue; }
+        const [ax, ay, bx, by] = [x0, y0, m.x!, m.y!];
+        if (m.type === "L") tramo((t) => [ax + (bx - ax) * t, ay + (by - ay) * t], d(ax, ay, bx, by));
+        else if (m.type === "Q") {
+          const [cx, cy] = [m.x1!, m.y1!];
+          tramo((t) => [(1 - t) ** 2 * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) ** 2 * ay + 2 * (1 - t) * t * cy + t * t * by], d(ax, ay, cx, cy) + d(cx, cy, bx, by));
+        } else if (m.type === "C") {
+          const [cx, cy, ex, ey] = [m.x1!, m.y1!, m.x2!, m.y2!];
+          tramo((t) => [(1 - t) ** 3 * ax + 3 * (1 - t) ** 2 * t * cx + 3 * (1 - t) * t * t * ex + t ** 3 * bx, (1 - t) ** 3 * ay + 3 * (1 - t) ** 2 * t * cy + 3 * (1 - t) * t * t * ey + t ** 3 * by], d(ax, ay, cx, cy) + d(cx, cy, ex, ey) + d(ex, ey, bx, by));
+        }
+        x0 = bx; y0 = by;
+      }
+      return { desde, arriba, abajo };
     },
     metricas: (fuente) => {
       const c = elegida[fuente];

@@ -111,7 +111,7 @@ export const Patron = z.object({
   /** RGB + NOISE de Ger: en el borrador se aproxima con un leve corrimiento rojo y verde azulado; el ruido va en Premiere. */
   rgb: z.boolean().default(true),
   /** Patrón de 2: dónde va la subpalabra respecto de la clave. Ger la centra casi siempre. En 3 y 4 no se usa. */
-  alinea: z.enum(["izquierda", "centro", "derecha"]).default("centro"),
+  alinea: z.enum(["auto", "izquierda", "centro", "derecha"]).default("auto"),
   /** Color del texto: blanca sobre la persona o fondos oscuros; negra sobre fondos claros (pantallas blancas). */
   tinta: z.enum(["blanca", "negra"]).default("blanca"),
   /**

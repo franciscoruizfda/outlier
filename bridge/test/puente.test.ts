@@ -546,6 +546,21 @@ test("medidas de texto con fuentes reales", async (t) => {
   // Una clave sin letras que bajen al principio sigue alineando con su borde.
   const pm = ubicarPatronFino({ ...pq, lineas: [{ ...pq.lineas[0], texto: "mirate" }, pq.lineas[1]] }, 1080, 1920, "organico", tipo);
   assert.ok(Math.abs(pm[1].tinta[0] - pm[0].tinta[0]) < 1);
+  // Acople por silueta: "muchísimo" baja sobre las letras bajas de "estrés" en vez de quedar centrada
+  // sobre las altas, y aun así las tintas no se tocan.
+  const pe = Patron.parse({ tipo: 2, desde: 0, hasta: 2, lineas: [{ texto: "muchísimo", rol: "sub" }, { texto: "estrés", rol: "clave" }] });
+  const auto = ubicarPatronFino(pe, 1080, 1920, "organico", tipo);
+  const alCentro = ubicarPatronFino({ ...pe, alinea: "centro" }, 1080, 1920, "organico", tipo);
+  const separa = (u: typeof auto) => u[1].tinta[1] - u[0].tinta[3];
+  assert.ok(separa(auto) <= separa(alCentro), `${separa(auto)} ${separa(alCentro)}`);
+  const sub = tipo.perfil!("muchísimo", "sf-regular", auto[0].tamano)!;
+  const cla = tipo.perfil!("estrés", "sf-bold", auto[1].tamano)!;
+  let minimo = Infinity;
+  sub.abajo.forEach((fondo, c) => {
+    const d = Math.round(auto[0].x + sub.desde + c - (auto[1].x + cla.desde));
+    if (fondo > -Infinity && cla.arriba[d] !== undefined && cla.arriba[d] < Infinity) minimo = Math.min(minimo, auto[1].y + cla.arriba[d] - (auto[0].y + fondo));
+  });
+  assert.ok(minimo >= 7.5 && minimo < 60, `aire entre siluetas: ${minimo}`);
   // Cuadro por cuadro: muchos eventos, todos dentro del tramo, y el texto escapado.
   const ev = eventosDePatronFino({ ...p2, lineas: [p2.lineas[0], { ...p2.lineas[1], texto: "un {negocio}" }] }, [0.2, 0.6], 1080, 1920, 23.976, "organico", tipo);
   assert.ok(ev.length > 100);

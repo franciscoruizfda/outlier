@@ -41,6 +41,8 @@ const limites = (c: Caja[]): Caja => [
 /** true si la tipografía tiene las letras reales de todas las fuentes que usa el patrón. */
 /** Aire entre una línea chica y la ruptura que va debajo, en px a 1920 de alto. */
 export const AIRE_RUPTURA = 3;
+/** Aire entre dos líneas cuando se mide por la silueta real de las letras. A confirmar por Ger: en sus capturas a veces se rozan. */
+export const AIRE_ACOPLE = 8;
 
 export function sePuedeMedir(pt: Patron, tipo: Tipografia): boolean {
   if (!tipo.cajas || !tipo.metricas) return false;
@@ -79,7 +81,7 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
       : l.rol === "ruptura" ? Math.floor(Math.min(112 * k, tamClave * 0.92, (100 * util * 0.8) / anchoTinta(l.texto, l.fuente)))
       : TAMANO_POR_ROL.sub * k;
     const c = cajas(l.texto, l.fuente, tamano);
-    return { ...l, tamano, c, b: limites(c), x: 0, y: 0 };
+    return { ...l, tamano, c, b: limites(c), p: tipo.perfil?.(l.texto, l.fuente, tamano) ?? null, x: 0, y: 0 };
   });
   // Horizontal: la clave centrada por su tinta; las demás, contra sus bordes.
   const lc = lineas[iClave];
@@ -102,26 +104,62 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     if (!baja(g)) break;
     derBajo = lc.x + g[0] - 6 * k;
   }
+  const centrada = (l: (typeof lineas)[number]) => cx - (l.b[0] + l.b[2]) / 2;
   lineas.forEach((l, i) => {
     if (i === iClave) return;
     const a = pt.tipo === 2 ? pt.alinea : i < iClave ? "izquierda" : "derecha";
     const debajo = i > iClave;
-    l.x = a === "izquierda" ? (debajo ? izqBajo : izq) - l.b[0] : a === "derecha" ? (debajo ? derBajo : der) - l.b[2] : cx - (l.b[0] + l.b[2]) / 2;
+    l.x = a === "izquierda" ? (debajo ? izqBajo : izq) - l.b[0] : a === "derecha" ? (debajo ? derBajo : der) - l.b[2] : centrada(l);
   });
-  // Vertical: cada línea baja hasta quedar a un aire fijo de lo que tiene encima, letra por letra.
-  const aire = 9 * k;
-  lineas.forEach((l, i) => {
-    if (!i) return;
-    let y = -1e9;
-    for (let j = 0; j < i; j++) {
-      const q = lineas[j];
-      // La ruptura va más pegada a la línea chica que tiene encima (en la captura de Ger casi la toca).
-      const hueco = l.rol === "ruptura" && q.rol === "sub" ? AIRE_RUPTURA * k : aire;
-      for (const a of q.c) for (const b of l.c) if (a[2] + q.x + 6 * k > b[0] + l.x && b[2] + l.x + 6 * k > a[0] + q.x) y = Math.max(y, q.y + a[3] + hueco - b[1]);
+  // Vertical: cada línea baja hasta quedar a un aire fijo de lo que tiene encima. Con la silueta real de las
+  // letras (columna por columna) las líneas se acoplan: una línea chica entra en el hueco entre dos letras altas
+  // y el punto de una j pasa entre dos letras que bajan. Sin silueta se mide por la caja de cada letra.
+  const apilar = () => {
+    lineas.forEach((l, i) => {
+      if (!i) { l.y = 0; return; }
+      let y = -1e9;
+      for (let j = 0; j < i; j++) {
+        const q = lineas[j];
+        const pegada = l.rol === "ruptura" && q.rol === "sub";
+        if (l.p && q.p) {
+          const hueco = (pegada ? AIRE_RUPTURA : AIRE_ACOPLE) * k;
+          const g = Math.ceil(hueco);
+          const corre = Math.round(l.x + l.p.desde - (q.x + q.p.desde));
+          for (let c = 0; c < l.p.arriba.length; c++) {
+            const tope = l.p.arriba[c];
+            if (tope === Infinity) continue;
+            let fondo = -Infinity;
+            for (let d = Math.max(0, c + corre - g); d <= Math.min(q.p.abajo.length - 1, c + corre + g); d++) if (q.p.abajo[d] > fondo) fondo = q.p.abajo[d];
+            if (fondo > -Infinity) y = Math.max(y, q.y + fondo + hueco - tope);
+          }
+        } else {
+          const hueco = pegada ? AIRE_RUPTURA * k : 9 * k;
+          for (const a of q.c) for (const b of l.c) if (a[2] + q.x + 6 * k > b[0] + l.x && b[2] + l.x + 6 * k > a[0] + q.x) y = Math.max(y, q.y + a[3] + hueco - b[1]);
+        }
+      }
+      const previa = lineas[i - 1];
+      l.y = Math.max(y, previa.y + Math.min(l.tamano, previa.tamano) * (l.rol === "ruptura" ? 0.4 : 0.55));
+    });
+  };
+  // Patrón de 2 sin alineación pedida: la línea chica va centrada, salvo que corrida a un costado se acople
+  // bastante más contra la clave (15 px o más); ahí va al lugar más cercano al centro donde entra casi al máximo.
+  if (pt.tipo === 2 && pt.alinea === "auto" && lineas.length === 2 && lineas.every((l) => l.p)) {
+    const l = lineas[1 - iClave];
+    const desde = izq - l.b[0];
+    const hasta = der - l.b[2];
+    const medio = centrada(l);
+    const altura = (x: number) => { l.x = x; apilar(); return lineas[1].y; };
+    const enElCentro = altura(medio);
+    let mejor = enElCentro;
+    const pruebas: [number, number][] = [];
+    for (let x = desde; x <= hasta; x += 2 * k) { const y = altura(x); pruebas.push([x, y]); if (y < mejor) mejor = y; }
+    l.x = medio;
+    if (enElCentro - mejor >= 15 * k) {
+      const buenas = pruebas.filter(([, y]) => y <= mejor + k).sort((p, q) => Math.abs(p[0] - medio) - Math.abs(q[0] - medio));
+      l.x = buenas[0][0];
     }
-    const previa = lineas[i - 1];
-    l.y = Math.max(y, previa.y + Math.min(l.tamano, previa.tamano) * (l.rol === "ruptura" ? 0.4 : 0.55));
-  });
+  }
+  apilar();
   const arriba = Math.min(...lineas.map((l) => l.y + l.b[1]));
   const abajo = Math.max(...lineas.map((l) => l.y + l.b[3]));
   const margen = 22 * k;
