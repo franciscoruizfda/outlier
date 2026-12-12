@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Outlier Edición</title>
+<style>
+  body { font-family: "Segoe UI", sans-serif; font-size: 12px; color: #ddd; background: #232323; margin: 10px; }
+  h1 { font-size: 14px; margin: 0 0 8px; }
+  label { display: block; margin-top: 8px; color: #aaa; }
+  input { width: 100%; box-sizing: border-box; padding: 5px; background: #1a1a1a; color: #eee; border: 1px solid #444; border-radius: 3px; }
+  button { margin-top: 10px; padding: 6px 10px; background: #2d6cdf; color: #fff; border: 0; border-radius: 3px; cursor: pointer; }
+  button.gris { background: #444; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #1a1a1a; padding: 8px; border-radius: 3px; margin-top: 10px; min-height: 60px; }
+</style>
+</head>
+<body>
+  <h1>Outlier Edición · prueba</h1>
+  <button class="gris" id="estado">Ver estado</button>
+  <label>Ruta del MOGRT</label>
+  <input id="mogrt" placeholder="D:\Outlier\Memoria de edicion\recursos\mogrt\...\algo.mogrt">
+  <label>Texto</label>
+  <input id="texto" value="prueba outlier">
+  <label>Pista de video (0 = V1)</label>
+  <input id="pista" value="1">
+  <button id="insertar">Insertar donde está el cabezal</button>
+  <button class="gris" id="orden">Leer orden del agente</button>
+  <pre id="salida">Abrí una secuencia y probá.</pre>
+<script>
+  // Puente mínimo con Premiere: __adobe_cep__ lo pone el propio Premiere en los paneles CEP.
+  function evalScript(codigo, alTerminar) {
+    if (!window.__adobe_cep__) { mostrar({ ok: false, error: "Este panel solo funciona dentro de Premiere." }); return; }
+    window.__adobe_cep__.evalScript(codigo, alTerminar);
+  }
+  function mostrar(r) {
+    document.getElementById("salida").textContent = typeof r === "string" ? r : JSON.stringify(r, null, 2);
+  }
+  function llamar(funcion, argumento) {
+    var arg = argumento === undefined ? "" : JSON.stringify(JSON.stringify(argumento));
+    evalScript("OUTLIER." + funcion + "(" + arg + ")", function (r) {
+      try { mostrar(JSON.parse(r)); } catch (e) { mostrar(r); }
+    });
+  }
+  document.getElementById("estado").onclick = function () { llamar("estado"); };
+  document.getElementById("insertar").onclick = function () {
+    llamar("insertarMogrt", {
+      mogrt: document.getElementById("mogrt").value.trim().replace(/^"|"$/g, ""),
+      texto: document.getElementById("texto").value,
+      pistaVideo: parseInt(document.getElementById("pista").value, 10) || 0,
+      segundo: -1
+    });
+  };
+  // El agente deja una orden en un archivo; el panel la lee y la ejecuta cuando apretás el botón.
+  document.getElementById("orden").onclick = function () {
+    try {
+      var fs = require("fs");
+      var ruta = "D:\\Outlier\\Trabajos\\_panel\\orden.json";
+      var orden = JSON.parse(fs.readFileSync(ruta, "utf8"));
+      llamar("insertarMogrt", orden);
+    } catch (e) {
+      mostrar({ ok: false, error: "No pude leer D:\\Outlier\\Trabajos\\_panel\\orden.json: " + e.message });
+    }
+  };
+</script>
+</body>
+</html>
