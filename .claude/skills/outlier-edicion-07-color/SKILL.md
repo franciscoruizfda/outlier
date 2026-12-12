@@ -32,5 +32,14 @@ Imagen pareja y con el look de la marca.
   cambian con cada clip; lo que se repite es el orden. La clase corrige todos los videos, pero Ger corrige solo si
   hace falta: manda lo de Ger. No cubre material log (los LUTs de log siguen pendientes de Ger).
 
+- **Material en log (método de Ger; tutorial que él señaló como "exactamente como yo lo hago"):**
+  1. En Lumetri, pestaña Configuración, indicá el perfil con que se grabó el clip (por ejemplo Sony S-Log3).
+     Si no sabés la cámara y el perfil, preguntáselo a Ger antes de corregir.
+  2. LUT de entrada en "Ninguno".
+  3. Viewer Gamma 2.4 y asignación de tonos "By Channel".
+  4. Bajá la exposición mirando la imagen (en el ejemplo, -2,0) y recién después hacé el ajuste fino.
+  Los 4 LUTs de `recursos/luts/LUT LOG` quedan como alternativa. Nunca las dos cosas juntas: el clip se
+  convertiría dos veces. Dejalo anotado en `notas` para Premiere, porque el borrador MP4 no aplica este paso.
+
 ## En el plan
 `color` (lut con ruta completa, brillo, contraste, saturacion). En Premiere, Ger afina con Lumetri.
