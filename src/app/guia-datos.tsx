@@ -58,15 +58,16 @@ const PASOS = [
 
 export function GuiaDatos() {
   return (
-    <details className="group mb-3 rounded-2xl border border-inteligencia/30 bg-inteligencia/[0.06]">
+    <details id="guia-datos" className="group mb-3 scroll-mt-6 rounded-2xl border border-inteligencia/30 bg-inteligencia/[0.06]">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-texto">
         <ChevronRight className="size-4 text-inteligencia transition group-open:rotate-90" />
         Qué datos cargar para que los análisis usen números reales
       </summary>
       <div className="space-y-3 px-4 pb-4">
         <p className="text-xs leading-relaxed text-suave">
-          Todo sale de <b className="text-texto">YouTube Studio → Estadísticas → Modo avanzado</b>. Elegí el período arriba a la derecha y
-          exportá la tabla (ícono de flecha → CSV o Google Sheets): pegar el export sirve más que una captura. Anotá la fecha en que lo
+          Casi todo sale de <b className="text-texto">YouTube Studio → Estadísticas</b>: la tabla por video desde el Modo avanzado, la
+          audiencia desde su pestaña y las curvas desde cada video. Elegí el período arriba a la derecha y, cuando se pueda, exportá la
+          tabla (ícono de flecha → CSV o Google Sheets): pegar el export sirve más que una captura. Anotá la fecha en que lo
           sacaste. Si solo podés juntar una parte, empezá por audiencia, la tabla por video y las curvas de los videos largos.
         </p>
         <ol className="space-y-2">
