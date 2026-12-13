@@ -152,6 +152,13 @@ Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande
 - **Íconos detrás de la persona:** centrados a lo ancho y derechos, asomando parejo por arriba de la cabeza, no corridos a un costado.
 - **Figura de una pantalla negra (corrección de Ger, 13/12):** tiene que tener presencia, como su P1: de perfil o tres cuartos, seria, casi en silueta a contraluz, con trama o grano. No sirve una foto de stock sonriendo de frente. Si no hay en sus packs, para una prueba se puede buscar una imagen de licencia libre y anotar la fuente; antes de montarla se le muestran dos opciones.
 
+## Pantallas con dibujo y patrón, y colores por cliente (VHT V1, 13/12)
+
+- **Centrar el bloque:** en una pantalla con dibujo y patrón de texto ("el acto de amor": corazón, manos y patrón), los dos se centran juntos en el cuadro, como un solo bloque. No queda el dibujo arriba y la mitad de abajo vacía. La línea de subtítulos de Ger solo vale cuando la persona está en cámara.
+- **Colores de la referencia del cliente:** si Ger pasa una referencia del cliente, se toman sus colores y se mantiene el estilo de íconos y animaciones de Ger. Para virtualhero se usan azul #2F3970 y #31305F de fondo, lima #D4ED5D para lo importante y blanco para el texto, con zooms de 100 a 120. Es un punto de partida, no una regla fija: "depende el enfoque del video". Se propone en el mapa de escenas y Ger lo confirma en cada video.
+- **Cantidad de pantallas:** la decide Ger en cada video. En VHT V1 fueron 3 como mucho, con sonido moderado.
+- **Logo del cliente:** solo de un archivo que dé Ger, nunca sacado del video de referencia.
+
 ## Qué necesita el agente de edición de un agente de pantallas (propuesta, 13/12)
 
 Idea de Ger, con el visto bueno de Fran: que otro agente diseñe las pantallas y este solo las anime. El agente nuevo lo define Fran; acá queda solo lo que el de edición necesita recibir para animar sin adivinar:
