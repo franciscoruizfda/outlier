@@ -12,7 +12,7 @@ import { promptParaCopiar } from "@/engine/prompt";
 import { estadoDelCiclo, quienesSeDesbloquean } from "@/engine/motor";
 import { BotonCopiar } from "./copiar";
 import { Borrador } from "@/app/borrador";
-import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Tarjeta } from "@/app/ui";
+import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Tarjeta, TextoFormateado } from "@/app/ui";
 import { Refrescar } from "../../refrescar";
 
 import { SalidaAgente } from "@/app/vistas/salida";
@@ -32,7 +32,9 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
   const aprobadores: readonly string[] = cliente.modo === "agencia" ? EQUIPO : ["Usuario"];
   const clave = claveEquipo();
   const miembro = clave ? await leerSesion((await cookies()).get(COOKIE_SESION)?.value, clave) : null;
-  const siguientes = e.estado === "pendiente" ? quienesSeDesbloquean(await estadoDelCiclo(id), a.id).map((n) => n.agente.nombre) : [];
+  const esRespuesta = e.tipo === "consulta";
+  const respuesta = esRespuesta ? (e.salida as { titulo?: string; respuesta?: string } | null) : null;
+  const siguientes = e.estado === "pendiente" && !esRespuesta ? quienesSeDesbloquean(await estadoDelCiclo(id), a.id).map((n) => n.agente.nombre) : [];
   const visibleParaCliente = cliente.modo === "agencia" && (a.area !== "comercial" || a.id === "gestor-cuenta");
 
   return (
@@ -40,10 +42,10 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
       {e.estado === "corriendo" && <Refrescar clienteId={id} />}
       <AvisoError error={error} />
       <Link
-        href={`/clientes/${id}`}
+        href={`/clientes/${id}/agentes/${a.id}`}
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-tenue transition hover:text-texto"
       >
-        <ArrowLeft className="size-4" /> {cliente.nombre}
+        <ArrowLeft className="size-4" /> {cliente.nombre} · {a.nombre}
       </Link>
 
       <div className={`relative mb-8 overflow-hidden rounded-3xl border ${E.borde} ${E.fondo} p-6`}>
@@ -58,8 +60,10 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
               {a.subarea ? ` · ${a.subarea}` : ""}
             </div>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-texto">
-              {a.nombre} <span className="text-tenue">v{e.version}</span>
+              {esRespuesta ? (respuesta?.titulo ?? "Respuesta del chat") : a.nombre}{" "}
+              {!esRespuesta && <span className="text-tenue">v{e.version}</span>}
             </h1>
+            {esRespuesta && <p className="mt-1 text-sm font-medium text-suave">Respuesta de {a.nombre} en el chat</p>}
             <p className="mt-2 max-w-2xl text-sm text-suave">{a.resumen}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
               <Estado
@@ -83,7 +87,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
       </div>
 
       {e.indicaciones && (
-        <Aviso icono={MessageSquare} clase="border-sky-500/30 bg-sky-500/10 text-sky-100" titulo="Indicaciones">
+        <Aviso icono={MessageSquare} clase="border-sky-500/30 bg-sky-500/10 text-sky-100" titulo={esRespuesta ? "Lo que se le pidió" : "Indicaciones"}>
           {e.indicaciones}
         </Aviso>
       )}
@@ -109,6 +113,10 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
         <Tarjeta className="flex items-center gap-3 text-sm text-suave">
           <Loader2 className="size-5 animate-spin text-amber-300" />
           El agente está trabajando. Esta página se actualiza sola cuando termina.
+        </Tarjeta>
+      ) : esRespuesta && respuesta?.respuesta ? (
+        <Tarjeta className="p-7">
+          <TextoFormateado texto={respuesta.respuesta} />
         </Tarjeta>
       ) : e.salida ? (
         <Tarjeta className="p-7">
