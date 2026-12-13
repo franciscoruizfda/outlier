@@ -478,7 +478,10 @@ test("patrones de texto de Ger", () => {
   assert.deepEqual(revisarPlan(PlanEdicion.parse({ ...plan, patrones: [{ ...p3, desde: 2.1, hasta: 2.9, posicion: "centro" }] })).filter((e) => /patrones/.test(e)), []);
   // Los subtítulos comunes también van al centro sobre el B-roll, y se parten en su borde.
   const assBroll = generarAss(PlanEdicion.parse({ ...plan, textos: [], patrones: [], subtitulos: { ...plan.subtitulos, bloques: [{ texto: "hola", desde: 1.5, hasta: 2.5 }] } }), []);
-  const subs = assBroll.split("\n").filter((l) => l.includes(",Sub,"));
+  const todosSub = assBroll.split("\n").filter((l) => l.includes(",Sub,"));
+  // Cada subtítulo común lleva detrás su copia negra difusa (la sombra de Ger), sin sombra dura en el estilo.
+  assert.equal(todosSub.filter((l) => l.includes("\\blur15")).length, 2);
+  const subs = todosSub.filter((l) => !l.includes("\\blur15"));
   assert.equal(subs.length, 2);
   assert.ok(!subs[0].includes("\\pos(") && subs[1].includes("\\an5\\pos(540,960)"));
   const xml2 = generarXmlPremiere(conPantalla, { "/a.mp4": { archivo: "", duracion: 10, ancho: 1920, alto: 1080, fps: 30, tieneAudio: true }, "/b.mp4": { archivo: "", duracion: 3, ancho: 1920, alto: 1080, fps: 30, tieneAudio: false } }, "p");

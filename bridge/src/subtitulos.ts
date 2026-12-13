@@ -380,7 +380,7 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
   const sombra = Math.max(1, Math.round(3 * k));
   const estilos = [
     // Base de Ger: SF Pro Display 60, sin la sombra por defecto de Premiere y con TR - Drop Shadow (sombra suave).
-    `Style: Sub,${plan.subtitulos.fuente},${/^sf pro display$/i.test(plan.subtitulos.fuente) ? tipo.tamanoAss("sf-regular", Math.round(plan.subtitulos.tamano * k)) : Math.round(plan.subtitulos.tamano * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},2,${L},${R},${margenSub},1`,
+    `Style: Sub,${plan.subtitulos.fuente},${/^sf pro display$/i.test(plan.subtitulos.fuente) ? tipo.tamanoAss("sf-regular", Math.round(plan.subtitulos.tamano * k)) : Math.round(plan.subtitulos.tamano * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,0,2,${L},${R},${margenSub},1`,
     `Style: Patron,SF Pro Display,${Math.round(50 * k)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,0,${sombra},8,0,0,0,1`,
     `Style: gancho,Arial Black,${Math.round(base * 1.25)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,8,${L},${R},${arriba},1`,
     `Style: enfasis,Arial Black,${Math.round(base * 1.4)},&H0000E5FF,&H0000E5FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,${Math.round(base / 8)},3,5,${L},${R},0,1`,
@@ -414,7 +414,12 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
         const medio = (cortes[n] + cortes[n + 1]) / 2;
         const sobreBroll = plan.broll.some((br) => !br.textoAbajo && medio >= br.enLinea && medio < br.enLinea + br.salida - br.entrada);
         const lugar = sobreBroll ? `{\\an5\\pos(${Math.round(ancho / 2)},${Math.round(alto / 2)})}` : "";
-        eventos.push(`Dialogue: 0,${alCuadro(cortes[n])},${alCuadro(cortes[n + 1])},Sub,,0,0,0,,${lugar}${texto}`);
+        // Sombra de Ger (corrección de la v12 de Pablo R1): nada de sombra dura corrida. Una copia negra detrás,
+        // difusa y sin corrimiento (borde 5, blur 15, 55 % de opacidad sobre 1920 de alto), como en sus referencias.
+        const ks = alto / 1920;
+        const sinColor = texto.replace(/\\(?:[1-4]?c|alpha|[1-4]a)&H[0-9A-Fa-f]+&/g, "");
+        eventos.push(`Dialogue: 0,${alCuadro(cortes[n])},${alCuadro(cortes[n + 1])},Sub,,0,0,0,,${lugar}{\\1c&H000000&\\3c&H000000&\\bord${Math.round(5 * ks)}\\blur${Math.round(15 * ks)}\\alpha&H73&\\shad0}${sinColor}`);
+        eventos.push(`Dialogue: 1,${alCuadro(cortes[n])},${alCuadro(cortes[n + 1])},Sub,,0,0,0,,${lugar}${texto}`);
       }
     }
   }

@@ -56,6 +56,8 @@ export const Broll = z.object({
   desenfoque: z.number().min(0).max(60).default(0),
   /** Exposición de Lumetri sobre este B-roll, en puntos (por ejemplo -1 para que el texto blanco se lea encima). */
   exposicion: z.number().min(-3).max(3).default(0),
+  /** Efecto de Ger para B-roll (MotionPulse - Stutter Impact_2): desenfoque direccional y separación de colores solo en los bordes, con el centro limpio, más ruido. No usar cuando hay que leer lo que se ve (chats, capturas). */
+  bordes: z.boolean().default(false),
   /**
    * Regla de Ger: sobre un B-roll el texto va centrado en la toma. true deja los subtítulos abajo en este B-roll
    * (por ejemplo un ícono que el texto centrado taparía).
@@ -183,8 +185,8 @@ export const Zoom = z.object({
   tipo: z.enum(["corte", "suave"]).default("corte"),
   /** Solo "suave". Escala de la que parte (1 = sin zoom). Mayor que `escala` hace un zoom out. */
   desde: z.number().min(1).max(3).default(1),
-  /** Solo "suave". suavizado (keyframes con suavizado, lo que más usa Ger), lineal, smooth (Zoom centro smooth) o camara (Camera Zoom In). */
-  curva: z.enum(["suavizado", "lineal", "smooth", "camara"]).default("suavizado"),
+  /** Solo "suave". suavizado (keyframes con suavizado, lo que más usa Ger para acercar), alejar (zoom out suave de 1,17 s, el que pidió Ger para los zoom out), lineal, smooth (Zoom centro smooth) o camara (Camera Zoom In). */
+  curva: z.enum(["suavizado", "alejar", "lineal", "smooth", "camara"]).default("suavizado"),
   /** Solo "suave". Segundos que tarda en llegar a la escala; después se queda quieto hasta el final. Si falta, lo que dura en el preset. Puede ser más largo que `duracion`: la toma lo corta antes de llegar, como en Premiere. */
   rampa: z.number().positive().optional(),
   /** Solo "suave". Hacia dónde se corre mientras crece: Zoom derecha / izquierda smooth. */

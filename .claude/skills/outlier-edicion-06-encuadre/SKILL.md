@@ -42,3 +42,7 @@ La persona bien ubicada en el 9:16 en todo momento, sin cortes que salten.
 
 ## En el plan
 `segmentos[].reencuadre`, `zooms[]`.
+
+## Zoom out suaves (corrección de Ger, Pablo R1 v12)
+
+Los zoom out no van en 0,5 s. Van con `curva: "alejar"`: 120 a 100 en 1,17 s, arrancan despacio y frenan de a poco (medido en cuatro referencias de Ger, que van de 0,3 a 1,8 s). Si enseguida viene un corte, `rampa: 0.75` para que el zoom termine antes del corte. Los zoom in siguen con `suavizado` en 0,5 s.

@@ -127,3 +127,14 @@ Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como 
 
 ## En el plan
 `musica[]` (tema, link, licencia, archivo, desde, hasta, volumenDb), `sfx[]` (descripcion, enLinea, archivo).
+
+## Diseño sonoro que Ger pidió rehacer (Pablo R1 v12)
+
+La primera versión no le sirvió: pidió rehacerlo usando lo que ya enseñó. Lo que se aplicó, como guía general y no como receta:
+- El golpe fuerte de la música cae donde empieza la solución, no al principio.
+- Silencio antes del giro y en las preguntas ("¿por qué?").
+- Los efectos nombran lo que se ve (teclado, reloj, papeles, latido, notificaciones) y cada pantalla o patrón nuevo tiene su sonido.
+- Voz siempre arriba (en esa mezcla: voz -16,7 LUFS, efectos -25,7, música -30,3; final -14 LUFS).
+- Con cada borrador va una tabla de sonido: segundo, qué suena, por qué y a qué volumen. El agente no puede escuchar: decirlo y pedirle a Ger los segundos que molesten.
+
+Falta la opinión de Ger sobre esa mezcla; hasta entonces esto es una propuesta.

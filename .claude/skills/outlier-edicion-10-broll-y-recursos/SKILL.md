@@ -69,3 +69,9 @@ Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de
 `broll[]` (fuente, entrada, salida, enLinea, reencuadre, nota).
 
 - **Exposición por B-roll:** `broll[].exposicion` en puntos de Lumetri (por ejemplo `-1`) oscurece esa toma para que el texto blanco se lea encima. Ger lo usó en la captura de WhatsApp de Pablo R1, con el texto en blanco.
+
+## B-roll como lo quiere Ger (correcciones de Pablo R1 v12)
+
+- **Exposición en -0,5** en todos los B-roll (`broll[].exposicion: -0.5`), no en -1.
+- **Efecto de bordes** (`broll[].bordes: true`): desenfoque direccional y separación de colores solo a los costados, con el centro limpio, más ruido. Sale de su preset MotionPulse - Stutter Impact_2 (elipse invertida con calado 336, expansión 120 y opacidad 67 %; ángulo 90°, cantidad 35, aberración cromática 80; ruido 20 %). En el borrador es una aproximación; el efecto exacto se pone en Premiere.
+- No se usa el efecto de bordes cuando hay que leer lo que se ve: chats, capturas, prueba social.

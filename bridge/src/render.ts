@@ -138,7 +138,18 @@ export function argumentosBorrador(plan: PlanEdicion, sondeos: Record<string, So
     const k = entrada(b.fuente);
     const ini = r3(b.enLinea);
     const fin = r3(b.enLinea + b.salida - b.entrada);
-    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${b.exposicion ? `,lutrgb=r='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':g='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':b='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)'` : ""}${filtroColor(plan.color, o.lut)},tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
+    filtros.push(`[${k}:v]trim=start=${r3(b.entrada)}:end=${r3(b.salida)},setpts=PTS-STARTPTS+${ini}/TB,${filtroEncuadre(sondeo, ancho, alto, fps, b.reencuadre)}${b.espejar ? ",hflip" : ""}${b.desenfoque > 0 ? `,gblur=sigma=${b.desenfoque}:steps=3` : ""}${b.exposicion ? `,lutrgb=r='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':g='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)':b='clip(val*${r3(GANANCIA_POR_PUNTO ** b.exposicion)},0,255)'` : ""}${filtroColor(plan.color, o.lut)}${b.bordes ? `,format=yuv420p[brn${i}]` : `,tpad=stop_mode=clone:stop_duration=0.25[br${i}]`}`);
+    if (b.bordes) {
+      // Bordes de Ger: copia con separación de rojo y azul y desenfoque horizontal, mezclada al 67 % con una
+      // elipse invertida (expansión 120, calado 336 sobre 1080 de ancho). Encima, ruido de luminancia.
+      const e = alto / 1920;
+      const corre = Math.round(50 * e);
+      const mascara = `clip((hypot((X-W/2)/(W/2+${r3(120 * e)}*W/${ancho}),(Y-H/2)/(H/2+${r3(120 * e)}*H/${alto}))-1)*(W/2)/(${r3(336 * e)}*W/${ancho})+0.5,0,1)*171`;
+      filtros.push(`[brn${i}]split[brl${i}][brc${i}]`);
+      filtros.push(`[brc${i}]format=gbrp,rgbashift=rh=${-corre}:bh=${corre}:edge=smear,gblur=sigma=${r3(45 * e)}:sigmaV=0.01:steps=2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[brb${i}]`);
+      filtros.push(`color=c=black:s=${ancho}x${alto}:r=${fpsFfmpeg(fps)},format=yuv420p,geq=lum='${mascara}':cb='${mascara}':cr='${mascara}',trim=end_frame=1,loop=loop=-1:size=1,setpts=N/(${fpsFfmpeg(fps)})/TB+${ini}/TB,trim=end=${r3(Number(fin) + 0.3)}[brm${i}]`);
+      filtros.push(`[brl${i}][brb${i}][brm${i}]maskedmerge,noise=c0s=10:c0f=t,tpad=stop_mode=clone:stop_duration=0.25[br${i}]`);
+    }
     filtros.push(`[${video}][br${i}]overlay=eof_action=pass:enable='between(t,${ini},${ultimoCuadro(b.enLinea + b.salida - b.entrada, fps)})'[vb${i}]`);
     video = `vb${i}`;
     if (b.conAudio && sondeo.tieneAudio) {

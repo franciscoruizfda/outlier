@@ -18,6 +18,8 @@ export interface CurvaDeZoom {
 export const CURVAS_DE_ZOOM = {
   /** Dos keyframes con suavizado de entrada y salida (influencia 1/3, velocidad 0): 3u² − 2u³. Ger lo usa en 0,5 s. */
   suavizado: { preset: "", rampa: 0.5005, velSalida: 0, inflSalida: 1 / 3, velLlegada: 0, inflLlegada: 1 / 3 },
+  /** Zoom out suave medido en las referencias de Ger (v12 de Pablo R1): 120 → 100 en 1,17 s, arranca despacio, pasa rápido por el medio y frena largo. Aproxima u²/(u²+0,4(1−u)²) con error menor al 1,5 %. Si enseguida viene un corte, rampa 0,75. */
+  alejar: { preset: "", rampa: 1.1667, velSalida: 0, inflSalida: 0.39, velLlegada: 0, inflLlegada: 0.7 },
   /** "Zoom centro smooth" (y derecha / izquierda): 100 → 130 en 1,17 s, arranca fuerte y frena largo. */
   smooth: { preset: "Zoom centro smooth", rampa: 1.1667, velSalida: 0, inflSalida: 0.2839, velLlegada: 0.0341, inflLlegada: 1 },
   /** "Camera Zoom In": 100 → 115 en 2,87 s. */
