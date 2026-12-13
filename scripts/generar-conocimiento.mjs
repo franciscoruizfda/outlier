@@ -19,9 +19,22 @@ function seccion(desde, hasta) {
     .trim();
 }
 
+/** Quita de la sección de Audiencia lo que es idear (escena, aperturas, entrega por idea): eso es de Dirección creativa. */
+function sinIdeacion(texto) {
+  return texto
+    .split("\n")
+    .filter((l) => !/^5\. \*\*Elegí una escena|^6\. \*\*Escribí dos aperturas/.test(l))
+    .join("\n")
+    .replace(/\*\*Entrega mínima por idea\*\*[\s\S]*?```\n\n/, "")
+    .replace(/^7\. \*\*Proponé cómo refutar/m, "5. **Proponé cómo refutar");
+}
+
 const S = {
-  comun: seccion("## Instrucciones para trabajar con clientes", ["<a id=\"audiencia\">"]),
-  audiencia: seccion("## Agente 1", ["<a id=\"competencia\">"]),
+  comun: seccion("## Instrucciones para trabajar con clientes", ["<a id=\"audiencia\">"]).replace(
+    "Audiencia integra los hallazgos en ideas y Estadísticas define cómo evaluarlas.",
+    "Con todo eso, el Estratega arma la ficha y Dirección creativa idea; Estadísticas define cómo evaluar lo que se publique.",
+  ),
+  audiencia: sinIdeacion(seccion("## Agente 1", ["<a id=\"competencia\">"])),
   competencia: seccion("## Agente 2", ["<a id=\"estadisticas\">"]),
   estadisticas: seccion("## Agente 3", ["<a id=\"tendencias\">"]),
   tendencias: seccion("## Agente 4", ["## Cuaderno"]),
