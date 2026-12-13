@@ -117,3 +117,4 @@ Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negr
 ## Altura de los subtítulos (captura de Ger, 13/12)
 
 Con la persona en cámara, los subtítulos van con el **centro del texto a un 72 % de la altura del cuadro** (y ≈ 1385 de 1920), centrados a lo ancho; en su captura caen sobre el pecho, por debajo de una guía al 64 %. Los patrones se centran en esa misma altura. Sobre B-roll y pantallas sigue valiendo centrar el texto en la toma o repartirlo según el diseño. Se comprueba midiendo la tinta en un cuadro exportado.
+- **Excepción aprobada por Ger (13/12):** los patrones de cuatro líneas se suben lo necesario para que la última línea no pase de la zona segura (a la altura del 72 % bajaban unos 100 px de más y la interfaz de Instagram podía taparlos).
