@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.outlier.edicion" ExtensionBundleVersion="0.1.0" ExtensionBundleName="Outlier Edicion" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.outlier.edicion" ExtensionBundleVersion="0.2.0" ExtensionBundleName="Outlier Edicion" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.outlier.edicion.panel" Version="0.1.0" />
+    <Extension Id="com.outlier.edicion.panel" Version="0.2.0" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -32,7 +32,7 @@
           <Type>Panel</Type>
           <Menu>Outlier Edición</Menu>
           <Geometry>
-            <Size><Height>420</Height><Width>360</Width></Size>
+            <Size><Height>560</Height><Width>360</Width></Size>
           </Geometry>
         </UI>
       </DispatchInfo>

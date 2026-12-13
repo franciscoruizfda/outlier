@@ -6,6 +6,7 @@
  * Outlier, analiza el material, guarda el plan, renderiza el borrador, arma el XML para
  * Premiere y entrega. También maneja la memoria de edición.
  */
+import { ORDENES_DE_PREMIERE, ordenarAPremiere } from "./premiere.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -614,6 +615,22 @@ servidor.registerTool(
   async ({ formato, cliente }) => {
     try {
       return texto((await memoria.contextoAprobado(formato, cliente)) || "La memoria está vacía. Corré memoria_preparar.");
+    } catch (e) {
+      return error(e);
+    }
+  },
+);
+
+servidor.registerTool(
+  "premiere",
+  {
+    description:
+      "Le manda una orden al panel Outlier Edición abierto en el Premiere de Ger y devuelve lo que contesta. Órdenes: estado (versión, proyecto, secuencia, pistas); leerSecuencia (clips, efectos y marcadores de la secuencia abierta, para leer lo que hizo o corrigió Ger); importar {archivos[], carpeta}; colocar {archivo, segundo, pista, tipo: video|audio, entrada, salida, pisar}; importarSecuencia {archivo: XML, abrir}; abrirSecuencia {nombre}; marcar {marcadores: [{segundo, nombre, nota, duracion}]}; irA {segundo}; exportarCuadro {segundo, archivo: PNG}; insertarMogrt {mogrt, segundo, pistaVideo, texto, parametroTexto, pisar}. Ninguna guarda, cierra ni borra nada. Trabajar siempre sobre una copia del proyecto o una secuencia nueva, nunca sobre la secuencia original de Ger. Si dice que el panel no está conectado, pedirle a Ger que lo abra y apriete Conectar.",
+    inputSchema: { orden: z.enum(ORDENES_DE_PREMIERE), datos: z.record(z.string(), z.unknown()).default({}), espera: z.number().min(2).max(300).default(30) },
+  },
+  async ({ orden, datos, espera }) => {
+    try {
+      return json(await ordenarAPremiere(orden, datos, espera));
     } catch (e) {
       return error(e);
     }

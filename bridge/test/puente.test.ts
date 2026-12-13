@@ -644,3 +644,40 @@ test("los subtítulos comunes quedan centrados en el cuadro", () => {
     assert.equal(c[19], c[20], linea);
   }
 });
+
+test("órdenes al panel de Premiere por archivos", async () => {
+  const { ordenarAPremiere } = await import("../src/premiere.js");
+  const fsp = await import("node:fs/promises");
+  const os = await import("node:os");
+  const pth = await import("node:path");
+  const carpeta = await fsp.mkdtemp(pth.join(os.tmpdir(), "panel-"));
+  // Sin panel conectado no se deja ninguna orden colgada.
+  const sinPanel = await ordenarAPremiere("estado", {}, 2, carpeta);
+  assert.equal(sinPanel.ok, false);
+  assert.match(String(sinPanel.error), /no está conectado/);
+  // Panel de mentira: da señal de vida, toma la orden y contesta.
+  await fsp.mkdir(pth.join(carpeta, "ordenes"), { recursive: true });
+  await fsp.mkdir(pth.join(carpeta, "respuestas"), { recursive: true });
+  let vivo = true;
+  const panel = (async () => {
+    while (vivo) {
+      await fsp.writeFile(pth.join(carpeta, "latido.json"), JSON.stringify({ cuando: Date.now() }));
+      for (const n of (await fsp.readdir(pth.join(carpeta, "ordenes"))).filter((x) => x.endsWith(".json"))) {
+        const pedido = JSON.parse(await fsp.readFile(pth.join(carpeta, "ordenes", n), "utf8"));
+        await fsp.unlink(pth.join(carpeta, "ordenes", n));
+        if (pedido.orden === "irA") continue; // esta no la contesta, para probar la espera
+        await fsp.writeFile(pth.join(carpeta, "respuestas", n), JSON.stringify({ ok: true, eco: pedido }));
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  })();
+  await new Promise((r) => setTimeout(r, 120));
+  const bien = await ordenarAPremiere("colocar", { archivo: "D:/a.mp4", segundo: 1 }, 5, carpeta);
+  assert.equal(bien.ok, true);
+  assert.deepEqual((bien.eco as { datos: unknown }).datos, { archivo: "D:/a.mp4", segundo: 1 });
+  const tarde = await ordenarAPremiere("irA", { segundo: 1 }, 2, carpeta);
+  assert.equal(tarde.ok, false);
+  assert.equal(tarde.ordenRetirada, false);
+  vivo = false;
+  await panel;
+});
