@@ -3,7 +3,7 @@
 // Correr con: node scripts/generar-conocimiento.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 
-const md = readFileSync(new URL("../docs/conocimiento/victor-heras.md", import.meta.url), "utf8");
+const md = readFileSync(new URL("../docs/conocimiento/victor-heras.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const lineas = md.split("\n");
 
 /** Texto entre la línea que empieza con `desde` y la siguiente que empieza con alguno de `hasta`. */
