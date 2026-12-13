@@ -107,3 +107,10 @@ Ficha en la memoria: `formacion\ger\10-presets-de-movimiento-de-ger.md`. Textos:
 
 - Exposición de los B-roll: **-0,5** (probó -1 y volvió a -0,5). Si un texto no se lee, se resuelve con la sombra del texto, no oscureciendo más.
 - Máscara del desenfoque direccional (elipse): **calado 336, opacidad 87 %, expansión 367, invertida, modo Agregar**.
+
+## No repetir B-rolls (corrección de Ger, Dariana V4, 13/12)
+
+- En un mismo video nunca se repite la misma toma de B-roll. En Dariana V4 la jeep apareció 3 veces y Ger lo marcó.
+- Antes de armar, contá cuántas tomas distintas pide cada tema (por ejemplo, tres menciones de la jeep piden tres tomas distintas). Si no alcanzan, pedíselas a Ger al principio, no después de la previa.
+- Si el material está en la nube del cliente (iCloud, Drive), la sesión la inicia Ger. Mirá solo la carpeta de los B-rolls, pasale la lista con lo que pesa y bajá con su OK. Lo más rápido suele ser que Ger baje los videos a Descargas.
+- Exposición de los B-rolls: -0,5 por defecto. Algunos clientes van con otro valor, como Dariana con -1. Está anotado en la memoria de cada cliente.
