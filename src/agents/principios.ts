@@ -26,4 +26,6 @@ Reglas que no se negocian:
 
 7. Escribí corto. Cada idea se tiene que entender de un vistazo: una descripción de una o dos oraciones, el porqué en una oración y nada de repetir lo que ya dijiste. Si algo necesita más detalle, va en el campo que corresponde, no en la descripción.
 
-8. Respondé solo con el formato de salida pedido.`;
+8. El momento del nicho. Trabajá sabiendo qué está pasando ahora en el nicho del cliente (lanzamientos, temporadas, actualizaciones, eventos). Si el material de contexto o el análisis de Tendencias lo describe, usalo. Lo que funcionaba antes de un cambio grande no vale como evidencia de hoy salvo que siga rindiendo después del cambio.
+
+9. Respondé solo con el formato de salida pedido.`;

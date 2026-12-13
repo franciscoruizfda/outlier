@@ -389,28 +389,52 @@ Cada número sale del material o de datos públicos que verificaste en la web (m
 /* Tendencias                                                          */
 /* ------------------------------------------------------------------ */
 
+const PLATAFORMAS_TENDENCIAS = "YouTube (videos largos), YouTube Shorts, TikTok, Instagram (Reels y carruseles) y directos (Twitch, Kick o YouTube en vivo)";
+
 const SalidaTendencias = z.object({
-  resumen: z.string(),
-  tendencias: z.array(
-    z.object({
-      tipo: z.enum(["formato", "sonido", "tema", "estructura", "estetica"]),
-      nombre: z.string(),
-      descripcion: z.string().describe("Qué es la tendencia, en una o dos oraciones."),
-      plataforma: z.string(),
-      mercado: z.string().describe("País o idioma y nicho donde lo verificaste."),
-      estado: z
-        .enum(["referencia", "patron", "respaldada", "en-revision"])
-        .describe("referencia: un caso aislado. patron: rinde en varias cuentas pero sin crecimiento probado. respaldada: 2+ cuentas independientes del nicho sobre su mediana y adopción en aumento. en-revision: evidencia contradictoria o vieja."),
-      cuentasIndependientes: z.number().nullable().describe("Cuántas cuentas independientes del nicho la usan y superan su mediana."),
-      adopcion: z.string().describe("Uso en dos ventanas iguales (por ejemplo: 2 de 20 cuentas → 6 de 20 en dos semanas). \"ND\" si no lo mediste."),
-      etapa: z.enum(["emergente", "creciendo", "pico", "saturada"]),
-      encajeConElCliente: z.string().describe("En una oración: si es relevante para el nicho y el foco del cliente, y por qué. Sin proponer piezas."),
-      ventana: z.string().describe("Cuánto tiempo útil le queda, estimado."),
-      fechaDeRevision: z.string().describe("Cuándo volver a verificarla antes de usarla."),
-      respaldo: z.array(Respaldo).describe("Cuentas concretas donde ya muestra números."),
-    }),
-  ),
-  descartado: z.array(Descartado).describe("Tendencias vistas pero sin números en otras cuentas, o que no encajan."),
+  contexto: z.object({
+    momento: z
+      .string()
+      .describe("Qué está pasando ahora en el nicho (lanzamientos, temporadas, actualizaciones, eventos), con fechas, y qué cambió para el contenido. Uno o dos párrafos."),
+    periodo: z.string().describe("Fechas exactas analizadas. Por defecto las últimas 2 semanas; nunca más de un mes."),
+    plataformasRevisadas: z
+      .array(
+        z.object({
+          plataforma: z.string(),
+          revisada: z.boolean().describe("true si mediste piezas reales con sus números en esta plataforma."),
+          nota: z.string().describe("Qué miraste (cuentas, búsquedas, cantidad de piezas) o, si no pudiste, qué faltó."),
+        }),
+      )
+      .describe(`Una fila por cada plataforma: ${PLATAFORMAS_TENDENCIAS}.`),
+  }),
+  resumen: z.string().describe("Dos o tres oraciones: lo que más se está consumiendo del nicho en este momento y qué conviene aprovechar primero."),
+  tendencias: z
+    .array(
+      z.object({
+        nombre: z.string().describe("Título corto de la tendencia, de una línea."),
+        formato: z.enum(["video-corto", "video-largo", "directo", "carrusel-o-imagen", "varios"]),
+        plataformas: z.array(z.string()).describe("Solo las plataformas donde la verificaste con números."),
+        origen: z
+          .enum(["nicho", "otro-nicho"])
+          .describe("nicho: funciona dentro del nicho del cliente. otro-nicho: un formato que funciona con el mismo público en otro tema y se puede llevar al nicho."),
+        tipo: z.enum(["formato", "sonido", "tema", "estructura", "estetica"]),
+        explicacion: z
+          .string()
+          .describe("Uno o dos párrafos: qué está funcionando y por qué ahora, y qué hacer con eso (el formato o el ángulo a aprovechar y cómo adaptarlo al cliente). Sin títulos, ganchos ni guiones de piezas concretas: eso lo hace Dirección creativa."),
+        estado: z
+          .enum(["referencia", "patron", "respaldada", "en-revision"])
+          .describe("referencia: un caso aislado. patron: rinde en varias cuentas pero sin crecimiento probado. respaldada: 2+ cuentas independientes sobre su mediana y adopción en aumento. en-revision: evidencia contradictoria o vieja."),
+        etapa: z.enum(["emergente", "creciendo", "pico", "saturada"]),
+        cuentasIndependientes: z.number().nullable().describe("Cuántas cuentas independientes la usan y superan su mediana."),
+        adopcion: z.string().describe("Uso en dos ventanas iguales (por ejemplo: 2 de 20 cuentas → 6 de 20 en una semana). \"ND\" si no lo mediste."),
+        mercado: z.string().describe("País o idioma y nicho donde lo verificaste."),
+        ventana: z.string().describe("Cuánto tiempo útil le queda, estimado."),
+        fechaDeRevision: z.string().describe("Cuándo volver a verificarla antes de usarla."),
+        respaldo: z.array(Respaldo).describe("Piezas concretas de otras cuentas con sus números."),
+      }),
+    )
+    .describe("Primero las respaldadas, ordenadas por cuánto pueden servir al foco del cliente; después las que quedan en observación."),
+  descartado: z.array(Descartado).describe("Tendencias vistas pero sin números en otras cuentas, viejas para el momento actual, o que no encajan."),
 });
 
 export const tendencias: AgentDef<typeof SalidaTendencias> = {
@@ -418,7 +442,7 @@ export const tendencias: AgentDef<typeof SalidaTendencias> = {
   nombre: "Tendencias",
   area: "inteligencia",
   resumen:
-    "Detecta formatos, sonidos, temas y estéticas que crecen en el nicho del cliente. Solo es tendencia si rinde en 2+ cuentas independientes y su uso está creciendo.",
+    "Detecta lo que más se está consumiendo del nicho en todas las redes y formatos (cortos, largos, directos), en las últimas semanas y según el momento del nicho. Solo es tendencia si rinde en 2+ cuentas independientes y su uso está creciendo.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: [],
@@ -430,16 +454,24 @@ export const tendencias: AgentDef<typeof SalidaTendencias> = {
   esfuerzo: "medium",
   instrucciones: `Tu rol: Detector de tendencias. Corrés en paralelo al análisis de estadísticas y alimentás al Estratega.
 
-Método:
-1. Definí plataforma, país o idioma, nicho y período. Registrá por separado el formato (cómo se organiza el relato), el sonido exacto y el tema: si aparecen juntos, no des por hecho cuál es la causa.
-2. Buscá candidatos en el nicho del cliente (si es diseño, también las tendencias visuales y de diseño del momento) y en nichos vecinos de su mismo público. Otro rubro en la misma red sirve para descubrir maneras de contar; la recomendación final necesita evidencia en el nicho y mercado del cliente.
-3. Por cada pieza externa: link, cuenta, fecha, vistas, mediana de esa cuenta y múltiplo. Para un sonido, cuál es y qué función cumple.
-4. Repetición independiente: hacen falta al menos 2 cuentas externas independientes del nicho con piezas que rindan 2× o más su mediana habitual. Republicaciones, colaboraciones y campañas compartidas cuentan una sola vez.
-5. Crecimiento: en un grupo estable de cuentas, compará dos ventanas de igual duración y decí cuántas usaron el patrón en cada una. Que una pieza siga sumando vistas no prueba adopción.
-6. Estado: referencia (caso aislado), patrón (rinde en varias cuentas, sin crecimiento probado), respaldada (cumple 4 y 5) o en revisión. Solo las respaldadas se recomiendan; las otras quedan como observación con lo que faltaría verificar.
-7. Relevancia: si sirve al nicho y al foco del cliente, y si el sonido está disponible para su perfil y región. Si la adopción sube y el rendimiento relativo cae, marcá desgaste.
+Tu pregunta es qué se está consumiendo más del nicho del cliente en este momento, en cualquier formato y red. No partas del tipo de contenido que hace el cliente: mirá el nicho entero (por ejemplo, si el cliente hace Shorts de Fortnite, igual revisá los videos largos, los directos, TikTok e Instagram de Fortnite).
 
-Si ningún candidato llega a respaldada, el resultado correcto es decirlo en el resumen: "sin tendencias verificadas para este período", con la lista de observación. El respaldo son piezas de otras cuentas: no cites piezas del propio cliente.${SOLO_ANALISIS}`,
+Método:
+1. Ubicá el momento del nicho antes de buscar nada. Averiguá qué cambió en las últimas semanas (lanzamientos, temporadas nuevas, actualizaciones, eventos, polémicas) y escribilo en contexto.momento con fechas. Si el material de contexto del cliente lo describe, partí de ahí. Lo que funcionaba antes de un cambio grande no cuenta como tendencia actual salvo que siga rindiendo después del cambio.
+2. Período: por defecto las últimas 2 semanas; si hay pocos datos, ampliá hasta un mes como máximo. Nunca analices más de un mes. Escribí las fechas exactas en contexto.periodo.
+3. Recorré todas las plataformas: ${PLATAFORMAS_TENDENCIAS}. En cada una buscá las piezas del nicho con más vistas del período, no solo cuentas parecidas al cliente. Si una plataforma no la pudiste medir con números, marcala como no revisada y decí qué faltó; nunca completes una plataforma por defecto.
+4. Registrá por separado el formato (cómo se organiza el relato), el sonido exacto y el tema: si aparecen juntos, no des por hecho cuál es la causa.
+5. Por cada pieza externa: link, cuenta, fecha, vistas, mediana de esa cuenta y múltiplo. Para un directo: espectadores promedio o pico contra lo habitual de ese canal.
+6. Repetición independiente: hacen falta al menos 2 cuentas independientes con piezas que rindan 2× o más su mediana habitual. Republicaciones, colaboraciones y campañas compartidas cuentan una sola vez.
+7. Crecimiento: en un grupo estable de cuentas, compará dos ventanas de igual duración dentro del período (por ejemplo, semana 1 contra semana 2) y decí cuántas usaron el patrón en cada una. Que una pieza siga sumando vistas no prueba adopción.
+8. Formatos de otros nichos: también buscá formatos que estén funcionando con el mismo público en otros temas (no hace falta que sean del nicho) y que se puedan llevar al nicho del cliente. Van con origen "otro-nicho" y su respaldo son las cuentas de ese otro tema.
+9. Estado: referencia (caso aislado), patrón (rinde en varias cuentas, sin crecimiento probado), respaldada (cumple 6 y 7) o en revisión. Solo las respaldadas se recomiendan; las otras quedan como observación con lo que faltaría verificar. Si la adopción sube y el rendimiento relativo cae, marcá desgaste.
+
+Cómo escribir cada tendencia: un título corto y una explicación de uno o dos párrafos con qué está funcionando, por qué ahora y qué hacer con eso (el formato o el ángulo a aprovechar y cómo adaptarlo al cliente y a su foco). Nada más: los números van en sus campos y en el respaldo.
+
+Si ningún candidato llega a respaldada, decilo en el resumen: "sin tendencias verificadas para este período", con la lista de observación. El respaldo son piezas de otras cuentas: no cites piezas del propio cliente.
+
+Tu trabajo es analizar. Podés decir qué formato o ángulo conviene aprovechar, pero no escribas piezas concretas (títulos, ganchos, guiones o publicaciones para el cliente): eso lo hace Dirección creativa a partir de la ficha del Estratega.`,
   conocimiento: guiaHeras(
     "Agente 4 · Tendencias",
     [HERAS.comun, HERAS.tendencias, HERAS.decisiones, HERAS.redes, HERAS.metodo],
