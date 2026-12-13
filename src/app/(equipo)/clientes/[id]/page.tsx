@@ -12,6 +12,7 @@ import { Refrescar } from "./refrescar";
 import { AreasCiclo } from "./areas-ciclo";
 import { LinkPortal } from "./link-portal";
 import { Borrador } from "@/app/borrador";
+import { GuiaDatos } from "@/app/guia-datos";
 
 export const dynamic = "force-dynamic";
 
@@ -322,6 +323,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion titulo={`Material del cliente · ${materiales.length}`}>
+          <GuiaDatos />
           <Tarjeta className="mb-3">
             <form action={agregarMaterial} className="space-y-3">
               <input type="hidden" name="clienteId" value={id} />
