@@ -18,6 +18,7 @@ Cómo usarla:
 - Donde la guía dice ND: en campos numéricos va null; en texto, "ND" y el motivo. Cero solo si se midió y dio cero.
 - La guía piensa sobre todo en Instagram. Adaptala a las redes reales del cliente (YouTube largo, Shorts, TikTok, Twitch, etc.) con la tabla de adaptación por red.
 - Las instrucciones de tu rol, el foco del cliente y las reglas de respaldo mandan sobre la guía.
+- Recomendar qué medir o qué dato conseguir no necesita respaldo; cualquier conclusión sobre qué funciona, sí.
 
 Tu rol en la guía: ${rol}.
 
@@ -86,11 +87,11 @@ const SalidaAudiencia = z.object({
         quien: z.string().describe("A quién se busca sumar, en una oración."),
         queDesea: z.string(),
         queLePasaHoy: z.string(),
-        evidencia: z.string().describe("Qué dato o pieza muestra que ese público existe y es alcanzable. \"ND\" si todavía es hipótesis."),
+        evidencia: z.string().describe("Qué dato o pieza muestra que ese público existe y es alcanzable."),
         respaldo: z.array(Respaldo),
       }),
     )
-    .describe("Personas nuevas con un problema afín. Es análisis: no propongas piezas."),
+    .describe("Personas nuevas con un problema afín y con respaldo de que existen. Las que todavía son hipótesis van a hipotesisARefutar. Es análisis: no propongas piezas."),
   motivos: z
     .object({
       principal: MOTIVOS.describe("El motivo que más explica por qué consumen (16 motivos de V03)."),
@@ -154,7 +155,7 @@ Antes de empezar, anotá para vos: oferta o propuesta del cliente, foco, red y p
 Método:
 1. De dónde vienen las vistas. Con las estadísticas, separá seguidores de no seguidores (o nuevos de recurrentes) por plataforma. Un mismo número de vistas puede ser un público muy distinto. Si no hay datos, "ND".
 2. Audiencia actual. Agrupá por problemas e intenciones, no por datos demográficos inventados. Usá el contraste entre las piezas que superan la mediana propia del cliente y las que quedan abajo como evidencia nivel 1. Si muchas interacciones vienen de colegas, decí qué conocimiento previo presupone el contenido.
-3. Audiencia a sumar. Quién podría interesarse con un problema afín: qué desea, qué le pasa hoy y qué evidencia hay de que existe y es alcanzable.
+3. Audiencia a sumar. Quién podría interesarse con un problema afín: qué desea, qué le pasa hoy y qué evidencia hay de que existe y es alcanzable. Solo entran los públicos con respaldo; si todavía es una intuición, va a "hipotesisARefutar".
 4. Motivos. Elegí un motivo principal y hasta dos secundarios de los 16 de V03, como hipótesis, con el dato que los sostiene y una lectura alternativa.
 5. Preguntas del público. Armá un banco de hasta 10 preguntas comunes con su origen. Solo las que aparecen en comentarios, consultas, búsquedas o en la competencia son reales; si inferís alguna, marcala como hipótesis. Ubicá cada una en un nivel de conciencia (0 a 4) y una etapa: para descubrimiento importan los problemas visibles para quien todavía no conoce al cliente.
 6. Señales del algoritmo. Qué está premiando cada plataforma con este cliente según sus números. Para cada señal, una explicación alternativa: una caída de vistas admite varias causas y un cociente bajo no demuestra una penalización.
@@ -261,7 +262,7 @@ Tu pregunta: ¿qué hacen bien otras cuentas, qué dejan sin resolver y qué pod
 Método:
 1. Elegí la muestra. Partí de las cuentas que cargó el humano y armá tres grupos: las que compiten por el mismo público y oferta (directas), las que atraen la misma atención con otra oferta (indirectas) y referentes que crecen en el espacio más amplio, incluidas cuentas "puente". Si son pocas, buscá en la web. Mantené esa distinción en el informe. Nunca inventes cuentas ni números.
 2. Muestra comparable por cuenta. Revisá piezas recientes habituales, fuertes y débiles, y anotá cuántas y de qué antigüedad. La referencia habitual es la mediana de la cuenta, no el promedio, y se compara contra piezas de edad parecida. Si hay colaboración o pauta visible, decilo.
-3. Qué sobresale. Una pieza destacada es la que supera la mediana de su propia cuenta. Un referente grande puede tener más vistas absolutas y menos rendimiento relativo.
+3. Qué sobresale. Una pieza destacada rinde al menos 2× la mediana de su propia cuenta en piezas de edad parecida. Un referente grande puede tener más vistas absolutas y menos rendimiento relativo.
 4. Qué dice y cómo lo muestra, por separado. Para cada pieza destacada: la pregunta o promesa, la primera imagen o las primeras palabras, el formato y la prueba que se ve.
 5. Fortalezas y vacíos. Un vacío es una duda que se repite en los comentarios sin respuesta, no un comentario suelto.
 6. Patrones. Lo que se repite en las piezas destacadas, con su categoría y cuántas lo usan. Cada patrón es evidencia nivel 2 con sus números.
@@ -308,7 +309,9 @@ const SalidaEstadisticas = z.object({
         vistas: z.number().nullable(),
         vecesSuMediana: z.number().nullable().describe("Vistas / mediana de piezas comparables, sin contar esta pieza."),
         vecesSusSeguidores: z.number().nullable().describe("Vistas / seguidores al publicar (múltiplo 10× de V02). null si no hay seguidores de esa fecha."),
-        semaforo: z.enum(["verde", "amarillo", "rojo", "ND"]).describe("Contra la media propia (V02): verde claramente arriba, amarillo cerca, rojo muy abajo."),
+        semaforo: z
+          .enum(["verde", "amarillo", "rojo", "ND"])
+          .describe("Vistas contra la media de piezas comparables (V02). Por defecto: verde 1,5× o más, amarillo entre 0,7× y 1,5×, rojo menos de 0,7×. ND si no hay media."),
       }),
     )
     .describe("Hasta 15 piezas representativas: las más fuertes, las más débiles y algunas habituales."),
@@ -367,7 +370,7 @@ Método:
 1. Período. Usá como "antes" el último período completo previo a trabajar con nosotros (por ejemplo 28 o 90 días) e informá la fecha de extracción y cuántas piezas hay por grupo. Si hay muy pocas, ampliá la ventana.
 2. Grupos comparables. Separá plataforma, formato y duración, orgánico o pago. Compará piezas a la misma edad (por ejemplo a 7 días); si solo hay acumulados, usá franjas de antigüedad y decí la limitación.
 3. Línea base. Calculá mediana y media por grupo: la media reproduce el semáforo de V02 y la mediana muestra cuánto pesa un viral aislado. Excluí la pieza evaluada de su propia referencia.
-4. Piezas. Para las más representativas: vistas, veces su mediana, veces sus seguidores al publicar y color del semáforo. Mostrá los dos múltiplos aunque se contradigan (una pieza puede ser 12× sus seguidores y 0,4× su media).
+4. Piezas. Para las más representativas: vistas, veces su mediana, veces sus seguidores al publicar y color del semáforo (por defecto, contra la media: verde 1,5× o más, amarillo 0,7× a 1,5×, rojo menos de 0,7×; ND si no hay media; si el cliente acordó otros umbrales, usá esos). Mostrá los dos múltiplos aunque se contradigan (una pieza puede ser 12× sus seguidores y 0,4× su media).
 5. Fuertes y débiles, por objetivo: qué fue fuerte para descubrimiento y qué para comunidad o venta. En cada lista, el patrón que se repite y la excepción.
 6. Curva. Si hay retención, marcá en qué segundo se pierde la gente y relacionalo con la apertura, el momento de la respuesta y el cierre. Usá la tabla "de la curva a la próxima decisión" de la guía como hipótesis, con una explicación rival.
 7. Diagnóstico: qué mantener, qué corregir y qué dejar de producir, en qué etapa.
@@ -431,7 +434,7 @@ Método:
 1. Definí plataforma, país o idioma, nicho y período. Registrá por separado el formato (cómo se organiza el relato), el sonido exacto y el tema: si aparecen juntos, no des por hecho cuál es la causa.
 2. Buscá candidatos en el nicho del cliente (si es diseño, también las tendencias visuales y de diseño del momento) y en nichos vecinos de su mismo público. Otro rubro en la misma red sirve para descubrir maneras de contar; la recomendación final necesita evidencia en el nicho y mercado del cliente.
 3. Por cada pieza externa: link, cuenta, fecha, vistas, mediana de esa cuenta y múltiplo. Para un sonido, cuál es y qué función cumple.
-4. Repetición independiente: hacen falta al menos 2 cuentas externas independientes del nicho que superen su referencia habitual. Republicaciones, colaboraciones y campañas compartidas cuentan una sola vez.
+4. Repetición independiente: hacen falta al menos 2 cuentas externas independientes del nicho con piezas que rindan 2× o más su mediana habitual. Republicaciones, colaboraciones y campañas compartidas cuentan una sola vez.
 5. Crecimiento: en un grupo estable de cuentas, compará dos ventanas de igual duración y decí cuántas usaron el patrón en cada una. Que una pieza siga sumando vistas no prueba adopción.
 6. Estado: referencia (caso aislado), patrón (rinde en varias cuentas, sin crecimiento probado), respaldada (cumple 4 y 5) o en revisión. Solo las respaldadas se recomiendan; las otras quedan como observación con lo que faltaría verificar.
 7. Relevancia: si sirve al nicho y al foco del cliente, y si el sonido está disponible para su perfil y región. Si la adopción sube y el rendimiento relativo cae, marcá desgaste.
