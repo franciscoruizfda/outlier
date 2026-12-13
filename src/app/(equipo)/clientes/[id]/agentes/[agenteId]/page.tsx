@@ -68,6 +68,12 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
     a.estado !== "pendiente" && nodo.faltan.length === 0 && !["corriendo", "en-cola", "pendiente"].includes(nodo.estado);
   const entregasDelCiclo = historial.filter((e) => e.tipo === "entrega").reverse();
   const respuestasGuardadas = historial.filter((e) => e.tipo === "consulta" && e.estado === "aprobada").reverse();
+  // La biblioteca del agente: sus informes del ciclo y las respuestas del chat que se guardaron, lo más nuevo primero.
+  const informes = [...entregasDelCiclo, ...respuestasGuardadas].sort(
+    (x, y) => (y.creadaEn?.getTime() ?? 0) - (x.creadaEn?.getTime() ?? 0),
+  );
+  // El chat queda solo para preguntas y respuestas: los informes viven en su biblioteca.
+  const conversacion = historial.filter((e) => e.tipo === "consulta");
 
   const firma = (
     <>
@@ -124,6 +130,41 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
         </div>
       </header>
 
+      {/* -------------------------- Informes -------------------------- */}
+      <section className="mb-8">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-semibold text-texto">
+              <Library className={`size-5 ${E.texto}`} /> Sus informes
+            </h2>
+            <p className="mt-1 text-sm text-suave">Todo lo que armó para este cliente. Tocá uno para verlo completo.</p>
+          </div>
+          <span className="text-sm tabular-nums text-tenue">
+            {entregasDelCiclo.length} {entregasDelCiclo.length === 1 ? "informe" : "informes"} · {respuestasGuardadas.length}{" "}
+            {respuestasGuardadas.length === 1 ? "respuesta guardada" : "respuestas guardadas"}
+          </span>
+        </div>
+        {informes.length ? (
+          <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            {informes.map((e) => (
+              <TarjetaInforme
+                key={e.id}
+                e={e}
+                clienteId={id}
+                ultimo={e.id === entregasDelCiclo[0]?.id}
+                colorArea={E.texto}
+                bordeArea={E.borde}
+                fondoArea={E.fondo}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-borde p-8 text-center text-base text-suave">
+            Todavía no armó ningún informe para este cliente.
+          </p>
+        )}
+      </section>
+
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
         {/* ---------------------------- Chat ---------------------------- */}
         <section className="rounded-3xl border border-borde bg-panel/70">
@@ -131,20 +172,20 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
             <h2 className="flex items-center gap-2 text-lg font-semibold text-texto">
               <Bot className={`size-5 ${E.texto}`} /> Chat con {a.nombre}
             </h2>
-            <span className="text-xs text-tenue">{historial.length} mensajes</span>
+            <span className="text-xs text-tenue">{conversacion.length} mensajes</span>
           </div>
 
           <ol className="space-y-6 px-4 py-6 sm:px-6">
-            {historial.length === 0 && (
+            {conversacion.length === 0 && (
               <li className="rounded-2xl border border-dashed border-borde p-8 text-center text-base text-suave">
-                Todavía no trabajó para este cliente. Pedile su entrega o hacele una pregunta abajo.
+                Hacele una pregunta o pedile algo abajo. Sus informes quedan arriba, en su biblioteca.
               </li>
             )}
-            {historial.map((e, i) => (
+            {conversacion.map((e, i) => (
               <Turno
                 key={e.id}
                 e={e}
-                ultimo={i === historial.length - 1}
+                ultimo={i === conversacion.length - 1}
                 clienteId={id}
                 aqui={aqui}
                 colorArea={E.texto}
@@ -206,51 +247,16 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
           <div className="rounded-3xl border border-borde bg-panel/70 p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-semibold text-texto">
-                <Library className={`size-5 ${E.texto}`} /> Su biblioteca
+                <FileText className={`size-5 ${E.texto}`} /> Sus recursos
               </h2>
               <Link href={`/clientes/${id}/biblioteca`} className="text-xs text-tenue transition hover:text-texto">
                 Biblioteca general →
               </Link>
             </div>
 
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-tenue">Entregas</h3>
-            {entregasDelCiclo.length ? (
-              <ul className="mb-5 space-y-1.5">
-                {entregasDelCiclo.map((e) => (
-                  <li key={e.id}>
-                    <Link
-                      href={`/clientes/${id}/entregas/${e.id}`}
-                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm transition hover:bg-panel-2"
-                    >
-                      <span className="text-texto">
-                        Versión {e.version} <span className="text-tenue">· {fecha(e.creadaEn)}</span>
-                      </span>
-                      <Estado estado={e.estado === "corriendo" ? "en-cola" : e.estado} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mb-5 text-sm text-tenue">Todavía no hizo su entrega.</p>
+            {recursos.length === 0 && (
+              <p className="mb-3 text-sm text-tenue">Material que cargues solo para este agente: referencias, ejemplos, transcripciones.</p>
             )}
-
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-tenue">Respuestas guardadas</h3>
-            {respuestasGuardadas.length ? (
-              <ul className="mb-5 space-y-1.5">
-                {respuestasGuardadas.map((e) => (
-                  <li key={e.id}>
-                    <a href={`#m-${e.id}`} className="block rounded-xl px-3 py-2 text-sm text-texto transition hover:bg-panel-2">
-                      {(e.salida as { titulo?: string } | null)?.titulo ?? "Respuesta"}
-                      <span className="block text-xs text-tenue">{fecha(e.decididaEn)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mb-5 text-sm text-tenue">Las respuestas del chat que aprueben quedan acá y en la biblioteca general.</p>
-            )}
-
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-tenue">Recursos cargados</h3>
             {recursos.length > 0 && (
               <ul className="mb-3 space-y-2">
                 {recursos.map((m) => (
@@ -311,6 +317,66 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
         </aside>
       </div>
     </div>
+  );
+}
+
+function TarjetaInforme({
+  e,
+  clienteId,
+  ultimo,
+  colorArea,
+  bordeArea,
+  fondoArea,
+}: {
+  e: Entrega;
+  clienteId: string;
+  ultimo: boolean;
+  colorArea: string;
+  bordeArea: string;
+  fondoArea: string;
+}) {
+  const respuesta = e.tipo === "consulta";
+  const s = e.salida as { titulo?: string } | null;
+  const titulo = respuesta ? (s?.titulo ?? "Respuesta del chat") : `Informe v${e.version}`;
+  const resumen = e.salida ? resumenDe(e.salida, 260) : "";
+  return (
+    <li>
+      <Link
+        href={`/clientes/${clienteId}/entregas/${e.id}`}
+        className={`group flex h-full flex-col rounded-2xl border p-5 transition hover:border-borde-fuerte ${
+          ultimo ? `${bordeArea} ${fondoArea} ring-1 ring-inset ${bordeArea}` : "border-borde bg-panel/70 hover:bg-panel"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className={`text-[11px] font-semibold uppercase tracking-wider ${ultimo ? colorArea : "text-tenue"}`}>
+              {respuesta ? "Respuesta guardada" : ultimo ? "Último informe" : "Informe anterior"}
+            </div>
+            <h3 className="mt-1 text-lg font-semibold leading-snug text-texto">{titulo}</h3>
+            <p className="mt-0.5 text-xs text-tenue">{fecha(e.creadaEn)}</p>
+          </div>
+          <Estado estado={e.estado === "corriendo" ? (e.ejecutor === "cola" ? "en-cola" : "corriendo") : e.estado} />
+        </div>
+        {e.estado === "corriendo" ? (
+          <p className="mt-4 flex items-center gap-2 text-sm text-amber-200">
+            <Loader2 className="size-4 animate-spin" /> Lo está armando.
+          </p>
+        ) : e.estado === "error" ? (
+          <p className="mt-4 line-clamp-3 text-sm text-red-300">{e.error}</p>
+        ) : (
+          resumen && <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-suave">{resumen}</p>
+        )}
+        {e.indicaciones && (
+          <p className="mt-3 line-clamp-2 text-xs text-tenue">
+            {respuesta ? "Pedido" : "Indicaciones"}: {e.indicaciones}
+          </p>
+        )}
+        <span className={`mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-medium ${e.estado === "pendiente" ? "text-orange-300" : colorArea}`}>
+          {e.estado === "pendiente" ? "Revisar y aprobar" : "Ver completo"}
+          <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+        </span>
+      </Link>
+    </li>
   );
 }
 
