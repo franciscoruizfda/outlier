@@ -76,7 +76,7 @@ Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de
 - **Efecto de bordes** (`broll[].bordes: true`): desenfoque direccional y separación de colores solo a los costados, con el centro limpio, más ruido. Sale de su preset MotionPulse - Stutter Impact_2 (elipse invertida con calado 336, expansión 120 y opacidad 67 %; ángulo 90°, cantidad 35, aberración cromática 80; ruido 20 %). En el borrador es una aproximación; el efecto exacto se pone en Premiere.
 - No se usa el efecto de bordes cuando hay que leer lo que se ve: chats, capturas, prueba social.
 
-## Transiciones de Ger leídas en Pablo R22 (propuesta, Ger todavía no pidió aplicarlas)
+## Transiciones de Ger leídas en Pablo R22 (Ger aprobó la lectura y pidió aplicarlas: "ponele las transiciones como lo hago yo")
 
 Ficha completa en la memoria: `formacion\ger\10-transiciones-de-ger-pablo-r22.md`. Ger no usa transiciones nativas de Premiere: son capas de ajuste sobre el corte, y cada una lleva su sonido con el pico en el corte.
 
@@ -87,4 +87,8 @@ Ficha completa en la memoria: `formacion\ger\10-transiciones-de-ger-pablo-r22.md
 - **Entrada de B-roll o pantalla:** escala 131 a 106 en 2,17 s con obturación 360, lente -45 a 0 en 1,48 s, desenfoque 2 a 0 en 0,46 s, error cromático, ruido 10 y temblor suave de posición.
 - **Persona en R22:** zoom in 100 a 110 en 1,17 s y zoom out 110 a 100 en 0,92 s.
 
-El borrador con FFmpeg todavía no hace estas transiciones; se aplican cuando Ger lo pida, mostrándole antes en qué cortes iría cada una.
+**Cuándo van:** siempre para entrar a un B-roll o a una pantalla; quemado al abrir un bloque nuevo y destello entre imágenes seguidas. Las vueltas a Pablo van en corte seco con zoom y whoosh. Tinta y parpadeos son puntuales.
+
+**Vuelta a Pablo con transición (prueba, falta que Ger la apruebe):** de vez en cuando, y distinta a los flashes. En la v15 de Pablo R1 se probó un empuje de zoom sin blanco en dos vueltas: la imagen que sale se acerca de 100 a 131 en 12 cuadros con desenfoque de movimiento y los colores apenas separados, Pablo entra con ese arrastre y el whoosh tiene el pico en el corte.
+
+**Cuidados:** el efecto va encima de todo, texto incluido. El zoom de entrada termina en el tamaño aprobado para que los textos no se muevan; no se suma zoom donde ya hay uno; sin curva de lente donde hay que leer (chats). El puente todavía no hace estas transiciones: en la v15 se aplicaron sobre el cuadro terminado con un guion aparte, y la secuencia de Premiere no las lleva.
