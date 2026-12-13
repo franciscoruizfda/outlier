@@ -54,3 +54,7 @@ En cada zoom, el primer keyframe va en **suavizar salida** y el último en **sua
 ## Zooms encadenados, sin saltos (corrección de Ger, 13/12)
 
 Ger vio saltos entre zooms en Pablo R1: eran 11 zooms armados cada uno con su propia escala inicial, y en el corte la imagen pasaba de golpe (por ejemplo de 104 a 111). Regla: con la persona en cámara, **cada zoom arranca en la escala donde terminó el anterior**, con la curva de sus presets ("Zoom In Ger smooth", "Zoom out Ger smooth"), aunque haya que cambiar inicio, final o duración. La escala solo se reinicia cuando un B-roll o una pantalla tapa a la persona. Control antes de entregar: listar la escala al final de cada zoom y al inicio del siguiente y confirmar que no hay diferencias en ningún corte.
+
+## Rango de los zooms sobre la persona (corrección de Ger, 13/12)
+
+Con la persona en cámara: **zoom in de 100 a 130 y zoom out de 130 a 100**, con sus presets smooth y encadenados. El centro del zoom va en la cara, para que a 130 no se corte la cabeza. Si quedan dos zoom in (o dos zoom out) seguidos sin pantalla ni B-roll en el medio, se unen en uno solo y largo.

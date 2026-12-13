@@ -102,3 +102,8 @@ Ficha completa en la memoria: `formacion\ger\10-transiciones-de-ger-pablo-r22.md
 ## Presets de movimiento y transiciones de Ger (13/12)
 
 Ficha en la memoria: `formacion\ger\10-presets-de-movimiento-de-ger.md`. Textos: "Slide up CLEAN" (claves y líneas centradas), "SLIDE RIGHT" (chicas de la izquierda), "SLIDE LEFT" (chicas de la derecha), salida con "nuevo fade". Entradas a pantalla o B-roll: "Ger flash Transition 1"; entre dos pantallas o B-rolls seguidos: "Ger flash Transition 2"; cambios de toma de la persona: "wipe flash transition" cada tanto. "MotionPulse - Stutter Impact" queda como variante para algunas entradas, nunca junto con la flash 1. La flash 1 agranda también las letras: revisar que los textos no se salgan del borde al entrar. Este reparto es una propuesta hasta que Ger lo apruebe viendo el video.
+
+## Ajuste de Ger a los B-roll (13/12, reemplaza el -1 anterior)
+
+- Exposición de los B-roll: **-0,5** (probó -1 y volvió a -0,5). Si un texto no se lee, se resuelve con la sombra del texto, no oscureciendo más.
+- Máscara del desenfoque direccional (elipse): **calado 336, opacidad 87 %, expansión 367, invertida, modo Agregar**.

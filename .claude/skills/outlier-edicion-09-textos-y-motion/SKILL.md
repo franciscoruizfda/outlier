@@ -145,3 +145,8 @@ Las pantallas de Ger son un **banco de opciones, no una receta**: para cada fras
 - **Video en tarjeta:** el B-roll dentro de un celular o un marco.
 
 Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande con la chica pegada. Recursos sueltos: líneas finas que se dibujan, cuadrícula, luz de ventana, palabra gigante en gris de fondo. De los videos de terceros se toma la idea y la composición, nunca sus personajes ni sus fotos. Antes de cambiar una pantalla se le propone a Ger cuál número se usaría.
+
+## Variar las entradas (corrección de Ger, 13/12)
+
+- **Pantallas encadenadas** (como hamburguesa, helado y chocolate en Pablo R1): cada una entra distinto, una de arriba hacia abajo, otra de izquierda a derecha, otra de abajo hacia arriba, para que no se vea copiado. Los patrones de esas pantallas también alternan entre "Slide up CLEAN", "SLIDE LEFT" y "SLIDE RIGHT".
+- **Íconos detrás de la persona:** centrados a lo ancho y derechos, asomando parejo por arriba de la cabeza, no corridos a un costado.
