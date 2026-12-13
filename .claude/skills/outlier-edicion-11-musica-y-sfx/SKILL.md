@@ -138,3 +138,18 @@ La primera versión no le sirvió: pidió rehacerlo usando lo que ya enseñó. L
 - Con cada borrador va una tabla de sonido: segundo, qué suena, por qué y a qué volumen. El agente no puede escuchar: decirlo y pedirle a Ger los segundos que molesten.
 
 **Ger escuchó esa mezcla y dijo que el diseño sonoro "está flojo" (13/12). No usarla como modelo.** Va a pasar un video suyo de Pablo solo con sonido y voz: el modelo sale de medir ese video (qué suena, cuándo entra respecto de la palabra o el corte, cuánto dura, volumen contra la voz, silencios).
+
+## Modelo de sonido de Ger: Pablo R22 (propuesta, falta que Ger confirme)
+
+Medido en su video de voz y efectos, el mismo corte con música y su proyecto de Premiere. La ficha completa está en la memoria: `formacion\ger\13-modelo-de-sonido-pablo-r22.md`. Hasta que Ger diga que está bien leído, se usa como guía y no como regla.
+
+- **Click en cada línea de texto animada** (89 de 91), en el cuadro exacto en que entra el texto. Los subtítulos comunes no llevan sonido (0 de 43). Click a velocidad 0,8, 0,125 s, -2 dB, con un poco de reverb.
+- **Pocos archivos, muy repetidos:** 153 efectos en 98 s con 17 archivos. Click, whoosh y Apple Lock son el 80 %. No buscar un sonido distinto para cada momento.
+- **Whoosh en zooms y cambios de plano:** empieza en el corte, -4 dB, pico a 0,36 s.
+- **El pico cae en el corte:** risers, brillos, flashes y golpes graves se adelantan lo que tarda su pico (shine 0,33 a 0,41 s; flash 0,17; riser 0,55; boom 1,0; flashback riser 1,8). En los cambios fuertes van en capas: riser, flash y golpe.
+- **Densidad:** de 13 a 24 efectos cada 10 s, más cargado en el gancho, y baja al final.
+- **Niveles:** voz cerca de -16 LUFS, efectos unos 5 dB debajo de la voz, música unos 18 dB debajo de la voz y sin automatizar.
+- **Sin silencios** y casi sin sonidos literales (en R22 solo un perro y un shopping).
+- En R22 Ger cambia de tema entre gancho, desarrollo y cierre. Los temas los elige él, uno por uno.
+
+Lo que estuvo flojo en la v12 de Pablo R1, para no repetirlo: 65 efectos con 38 archivos distintos, efectos 9 dB debajo de la voz, música demasiado alta (13,5 dB debajo), silencios y muchos sonidos literales.
