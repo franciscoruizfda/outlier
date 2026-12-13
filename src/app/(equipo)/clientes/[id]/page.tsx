@@ -137,12 +137,6 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
             >
               <Clapperboard className="size-3.5 text-produccion" /> Guiones y videos
             </Link>
-            {cliente.nicho && <Pildora>{cliente.nicho}</Pildora>}
-            {cliente.canales.map((c, i) => (
-              <Pildora key={i}>
-                {c.plataforma}: {c.cuenta}
-              </Pildora>
-            ))}
           </span>
         }
         accion={

@@ -55,7 +55,7 @@ export default async function Biblioteca({ params, searchParams }: PageProps<"/c
           extracto: resumenDe(e.salida, 220),
           estado: e.estado as Item["estado"],
           fecha: e.decididaEn ?? e.creadaEn,
-          href: e.tipo === "consulta" ? `/clientes/${id}/agentes/${e.agenteId}#m-${e.id}` : `/clientes/${id}/entregas/${e.id}`,
+          href: `/clientes/${id}/entregas/${e.id}`,
         };
       }),
     ...materiales
