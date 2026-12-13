@@ -116,3 +116,17 @@ En una pantalla con un dibujo o gráfico no va el subtítulo común: va un **pat
 - **Ícono suelto detrás de la persona (prueba, falta que Ger la apruebe):** más grande, entra desde arriba rotando y queda detrás de la cabeza con un recorte de la persona. Se prueba primero en uno y se mira el borde del pelo en varios cuadros; si no queda limpio, no se entrega.
 - **Pantallas en blanco y negro (prueba según su R21, falta que Ger la apruebe como regla):** blanco con viñeta gris y grano, un dibujo negro y el texto negro sin sombra.
 - Las pantallas también llevan el efecto de los B-roll (Stutter Impact), con el ruido sutil y el barrido solo en el fondo para que se lean los textos.
+
+## Estética de las pantallas en blanco y negro (4 capturas de Ger, 13/12)
+
+Ger pasó cuatro pantallas como modelo (P1, P2, P14, P15). Ficha completa en la memoria: `formacion\ger\14-pantallas-blanco-y-negro.md`. Lo que tienen en común:
+
+- **Monocromo:** fondo blanco roto o gris claro (nunca blanco puro y plano), o negro. Siempre con **viñeta** en las esquinas y **grano**.
+- **Un solo objeto central** (cerebro 3D, ilustración) y el texto repartido **arriba y abajo** del objeto, o debajo de la figura. Conjunto centrado.
+- **Elementos que enmarcan en diagonal**, en esquinas opuestas (arriba a la derecha y abajo a la izquierda): manos de grabado con trama, arcos finos con esferas. Entran al cuadro cortados por el borde.
+- **Partículas de polvo** flotando, algunas desenfocadas, para dar profundidad. El texto puede quedar apenas detrás de un elemento.
+- **Texto en pantalla clara:** gris muy oscuro o negro, sin sombra, con un borde cromático mínimo. Patrón normal: línea chica regular + clave en bold; la palabra de remate en serif itálica (Garamond), acoplada a la chica.
+- **Pantalla negra:** ilustración en blanco y negro con trama, figura a contraluz con un halo blanco detrás, y la clave en serif itálica blanca con brillo cálido. Patrón de 3 con su forma de siempre.
+- El objeto puede llevar un tinte frío leve (azulado), nada de color pleno.
+
+Se arma con recursos propios o del inventario de Ger, nunca copiando material de terceros.
