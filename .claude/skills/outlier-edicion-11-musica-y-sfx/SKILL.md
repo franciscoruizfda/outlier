@@ -137,4 +137,4 @@ La primera versión no le sirvió: pidió rehacerlo usando lo que ya enseñó. L
 - Voz siempre arriba (en esa mezcla: voz -16,7 LUFS, efectos -25,7, música -30,3; final -14 LUFS).
 - Con cada borrador va una tabla de sonido: segundo, qué suena, por qué y a qué volumen. El agente no puede escuchar: decirlo y pedirle a Ger los segundos que molesten.
 
-Falta la opinión de Ger sobre esa mezcla; hasta entonces esto es una propuesta.
+**Ger escuchó esa mezcla y dijo que el diseño sonoro "está flojo" (13/12). No usarla como modelo.** Va a pasar un video suyo de Pablo solo con sonido y voz: el modelo sale de medir ese video (qué suena, cuándo entra respecto de la palabra o el corte, cuánto dura, volumen contra la voz, silencios).
