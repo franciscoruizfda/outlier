@@ -75,3 +75,16 @@ Repertorio para decidir, no receta. Si choca con un tutorial de Ger, manda el de
 - **Exposición en -0,5** en todos los B-roll (`broll[].exposicion: -0.5`), no en -1.
 - **Efecto de bordes** (`broll[].bordes: true`): desenfoque direccional y separación de colores solo a los costados, con el centro limpio, más ruido. Sale de su preset MotionPulse - Stutter Impact_2 (elipse invertida con calado 336, expansión 120 y opacidad 67 %; ángulo 90°, cantidad 35, aberración cromática 80; ruido 20 %). En el borrador es una aproximación; el efecto exacto se pone en Premiere.
 - No se usa el efecto de bordes cuando hay que leer lo que se ve: chats, capturas, prueba social.
+
+## Transiciones de Ger leídas en Pablo R22 (propuesta, Ger todavía no pidió aplicarlas)
+
+Ficha completa en la memoria: `formacion\ger\10-transiciones-de-ger-pablo-r22.md`. Ger no usa transiciones nativas de Premiere: son capas de ajuste sobre el corte, y cada una lleva su sonido con el pico en el corte.
+
+- **Quemado a blanco:** Niveles, la imagen se quema en los 4 cuadros antes del corte y vuelve en 0,63 s. Con whoosh o golpe (Grand Hit), a veces con flash.
+- **Destello con desenfoque:** capa centrada en el corte, 0,33 s por lado: exposición 0 / +3 / 0, desenfoque direccional 0 / 67 / 0, opacidad 0 / 100 / 0, con error cromático. Casi siempre con Shine.
+- **Parpadeos de luz:** dos seguidos, Niveles 255 / 170 / 255 en 0,33 s con error digital. Con sonidos de interferencia y riser.
+- **Mancha de tinta:** video de tinta a escala 150 con modo de fusión, para pasar de pantalla blanca a oscura o al revés. Con Grand Hit.
+- **Entrada de B-roll o pantalla:** escala 131 a 106 en 2,17 s con obturación 360, lente -45 a 0 en 1,48 s, desenfoque 2 a 0 en 0,46 s, error cromático, ruido 10 y temblor suave de posición.
+- **Persona en R22:** zoom in 100 a 110 en 1,17 s y zoom out 110 a 100 en 0,92 s.
+
+El borrador con FFmpeg todavía no hace estas transiciones; se aplican cuando Ger lo pida, mostrándole antes en qué cortes iría cada una.
