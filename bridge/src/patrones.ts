@@ -105,6 +105,22 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     if (!baja(g)) break;
     derBajo = lc.x + g[0] - 6 * k;
   }
+  // Lo mismo hacia arriba (corrección de Ger en "vienen / las ganas de la"): una línea chica que va arriba de
+  // una clave que empieza o termina con una letra alta (l, d, b, h, t) no va encima de esa letra sino al lado,
+  // acoplada sobre las letras bajas.
+  const topes = lc.c.map((g) => g[1]).sort((p, q) => p - q);
+  const altoDeX = topes[Math.floor(topes.length / 2)] ?? 0;
+  const sube = (g: Caja) => g[1] < altoDeX - lc.tamano * 0.08;
+  let izqAlto = izq;
+  for (const g of lc.c) {
+    if (!sube(g)) break;
+    izqAlto = lc.x + g[2] + 6 * k;
+  }
+  let derAlto = der;
+  for (const g of [...lc.c].reverse()) {
+    if (!sube(g)) break;
+    derAlto = lc.x + g[0] - 6 * k;
+  }
   const centrada = (l: (typeof lineas)[number]) => cx - (l.b[0] + l.b[2]) / 2;
   const fija: boolean[] = [];
   lineas.forEach((l, i) => {
@@ -114,9 +130,15 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     const a = pt.tipo !== 2 ? (i < iClave ? "izquierda" : "derecha")
       : pt.alinea === "auto" && debajo && izqBajo > izq ? "izquierda"
       : pt.alinea === "auto" && debajo && derBajo < der ? "derecha"
+      : pt.alinea === "auto" && !debajo && izqAlto > izq ? "izquierda"
+      : pt.alinea === "auto" && !debajo && derAlto < der ? "derecha"
       : pt.alinea;
     fija[i] = a !== "auto" && a !== "centro";
-    l.x = (a === "izquierda" ? (debajo ? izqBajo : izq) - l.b[0] : a === "derecha" ? (debajo ? derBajo : der) - l.b[2] : centrada(l)) + l.dx * k;
+    const anchoL = l.b[2] - l.b[0];
+    // Solo se corre al lado de la letra alta o baja si la línea sigue entrando dentro del ancho de la clave.
+    const bordeIzq = debajo ? izqBajo : izqAlto + anchoL <= der ? izqAlto : izq;
+    const bordeDer = debajo ? derBajo : derAlto - anchoL >= izq ? derAlto : der;
+    l.x = (a === "izquierda" ? bordeIzq - l.b[0] : a === "derecha" ? bordeDer - l.b[2] : centrada(l)) + l.dx * k;
   });
   // Vertical: cada línea baja hasta quedar a un aire fijo de lo que tiene encima. Con la silueta real de las
   // letras (columna por columna) las líneas se acoplan: una línea chica entra en el hueco entre dos letras altas

@@ -555,8 +555,13 @@ test("medidas de texto con fuentes reales", async (t) => {
   // Patrón de 3 con las dos chicas arriba y la clave última: las dos al borde izquierdo de la clave, sin tocarse.
   const p3 = Patron.parse({ tipo: 3, desde: 0, hasta: 2, lineas: [{ texto: "vienen", rol: "sub", animacion: "slide-up-clean" }, { texto: "las ganas de la", rol: "sub", animacion: "slide-up-clean" }, { texto: "hamburguesa", rol: "clave" }] });
   const u3 = ubicarPatronFino(p3, 1080, 1920, "organico", tipo);
-  assert.ok(Math.abs(u3[0].tinta[0] - u3[2].tinta[0]) < 1 && Math.abs(u3[1].tinta[0] - u3[2].tinta[0]) < 1);
   assert.ok(u3[0].tinta[3] < u3[1].tinta[1] && u3[1].tinta[3] < u3[2].tinta[3]);
+  // Patrón de 3 de Ger: la chica de arriba no va encima de la "l" de la clave sino a su derecha, acoplada sobre "as".
+  const pl = Patron.parse({ tipo: 3, desde: 0, hasta: 2, lineas: [{ texto: "vienen", rol: "sub" }, { texto: "las ganas de la", rol: "clave" }, { texto: "hamburguesa", rol: "sub" }] });
+  const ul = ubicarPatronFino(pl, 1080, 1920, "organico", tipo);
+  assert.ok(ul[0].tinta[0] > ul[1].tinta[0] + 10, "vienen arranca después del palo de la l");
+  assert.ok(ul[0].tinta[3] > ul[1].tinta[1], "vienen baja por debajo de la punta de la l");
+  assert.ok(Math.abs(ul[2].tinta[2] - ul[1].tinta[2]) > 10 || ul[2].tinta[2] <= ul[1].tinta[2] + 1);
   // Con slide-up-clean por línea, las chicas no se mueven de costado en ningún cuadro.
   const e3 = eventosDePatronFino(p3, [0, 0.3, 0.8], 1080, 1920, 23.976, "organico", tipo).filter((e) => /vienen/.test(e));
   const xs = e3.map((e) => Number(/\\pos\(([\d.-]+),/.exec(e)?.[1]));
