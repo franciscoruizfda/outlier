@@ -130,3 +130,18 @@ Ger pasó cuatro pantallas como modelo (P1, P2, P14, P15). Ficha completa en la 
 - El objeto puede llevar un tinte frío leve (azulado), nada de color pleno.
 
 Se arma con recursos propios o del inventario de Ger, nunca copiando material de terceros.
+
+## Banco de pantallas (30 opciones de Ger, 13/12)
+
+Las pantallas de Ger son un **banco de opciones, no una receta**: para cada frase se elige la que mejor va y se va variando. La hoja numerada está en la memoria: `formacion\ger\ejemplos\pantallas-banco-de-opciones.png`. Tipos:
+
+- **Objeto en esquinas opuestas:** para una idea sola (dinero, tiempo).
+- **Protagonista que sube desde abajo** y tapa parte del título: para quién es o cómo se siente.
+- **Objeto al centro y texto arriba:** para explicar un concepto.
+- **Negra con texto solo:** remate o pausa.
+- **Negra con protagonista:** noche o tensión.
+- **Póster con un solo color** (círculo o cuadro rojo sobre blanco y negro): idea fuerte.
+- **Mucho aire** con una silueta chica.
+- **Video en tarjeta:** el B-roll dentro de un celular o un marco.
+
+Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande con la chica pegada. Recursos sueltos: líneas finas que se dibujan, cuadrícula, luz de ventana, palabra gigante en gris de fondo. De los videos de terceros se toma la idea y la composición, nunca sus personajes ni sus fotos. Antes de cambiar una pantalla se le propone a Ger cuál número se usaría.
