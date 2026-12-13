@@ -57,7 +57,9 @@ deja **pendiente de aprobación** para que lo revise una persona (Ger, Fran o el
    dos oraciones. Si algo no tiene
    respaldo, sacalo y ponelo en `descartado` (si el esquema lo tiene). En Competencia y Tendencias
    el respaldo es de otras cuentas (nivel 2 o 3): la app rechaza respaldos nivel 1. Los agentes de
-   Inteligencia solo analizan: no proponen ideas de contenido, eso lo hace Dirección creativa.
+   Inteligencia solo analizan: no proponen ideas de contenido, eso lo hace Dirección creativa. Si el
+   `sistema` trae una GUÍA DE REFERENCIA (por ejemplo la de Víctor Heras), seguila como criterio de
+   método, pero nunca la cites como respaldo: el respaldo sigue siendo una pieza real con números.
 
 4. Enviá la salida:
    ```bash

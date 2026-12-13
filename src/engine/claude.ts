@@ -64,7 +64,12 @@ export async function correrConClaude(def: AgentDef, entrada: unknown): Promise<
       },
       system: [
         { type: "text", text: PRINCIPIOS },
-        { type: "text", text: def.instrucciones, cache_control: { type: "ephemeral" } },
+        ...(def.conocimiento
+          ? [
+              { type: "text" as const, text: def.instrucciones },
+              { type: "text" as const, text: def.conocimiento, cache_control: { type: "ephemeral" as const } },
+            ]
+          : [{ type: "text" as const, text: def.instrucciones, cache_control: { type: "ephemeral" as const } }]),
       ],
       tools: def.web ? [{ type: "web_search_20260318", name: "web_search", max_uses: 15 }] : undefined,
       messages,

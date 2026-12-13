@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clapperboard,
   ExternalLink,
+  Fingerprint,
   Eye,
   Globe,
   Image as ImagenIcono,
@@ -35,6 +36,9 @@ type Pieza = {
   vistas?: number | null;
   vecesSuPromedio?: number | null;
   numeros?: string;
+  antiguedad?: string;
+  queDice?: string;
+  comoLoMuestra?: string;
   porQueFunciona?: string;
 };
 type Competidor = {
@@ -49,6 +53,8 @@ type Competidor = {
   tamano?: string;
   fuertes?: string[];
   debiles?: string[];
+  vacios?: string[];
+  muestra?: string;
   piezasDestacadas?: Pieza[];
 };
 type Decision = { decision: string; porQue?: string; respaldo?: RespaldoVista[] };
@@ -58,6 +64,7 @@ type Salida = {
   patronesDelNicho?: { categoria?: string; patron: string; piezasQueLoUsan?: number | null; respaldo?: RespaldoVista[] }[];
   tomar?: Decision[];
   diferenciarnos?: Decision[];
+  pruebaDeReemplazo?: { piezasRevisadas?: string[]; resultado?: string; lectura?: string };
   comparacionConElCliente?: { metrica: string; cliente?: string; competencia?: string; lectura?: string }[];
   faltaDeDatos?: string[];
   descartado?: { idea: string; motivo?: string }[];
@@ -177,14 +184,20 @@ function TarjetaPieza({ p, maxVeces, icono: PI }: { p: Pieza; maxVeces: number; 
         )}
       </div>
       {veces !== null && (
-        <div className="mt-2" title={`${veces.toLocaleString("es-AR")} veces el promedio de la cuenta`}>
+        <div className="mt-2" title={`${veces.toLocaleString("es-AR")} veces la mediana de la cuenta`}>
           <div className="h-1.5 overflow-hidden rounded-full bg-panel-2">
             <div className="h-full rounded-full bg-marca" style={{ width: `${Math.max(6, (veces / maxVeces) * 100)}%` }} />
           </div>
-          <div className="mt-1 text-[11px] text-tenue">{veces.toLocaleString("es-AR", { maximumFractionDigits: 1 })} veces su promedio</div>
+          <div className="mt-1 text-[11px] text-tenue">{veces.toLocaleString("es-AR", { maximumFractionDigits: 1 })} veces lo habitual de la cuenta</div>
         </div>
       )}
       {vistas === null && p.numeros && <div className="mt-2 text-xs text-tenue">{p.numeros}</div>}
+      {p.comoLoMuestra && (
+        <p className="mt-2 text-xs leading-relaxed text-texto/80">
+          <span className="font-semibold text-tenue">Cómo lo muestra: </span>
+          {p.comoLoMuestra}
+        </p>
+      )}
       {p.porQueFunciona && <p className="mt-2 text-xs leading-relaxed text-suave">{p.porQueFunciona}</p>}
     </li>
   );
@@ -276,6 +289,7 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
                         {tipo && <span className={`rounded-full border px-2 py-0.5 text-xs ${tipo.clase}`}>{tipo.nombre}</span>}
                       </div>
                       {seguidores === null && promedio === null && c.tamano && <div className="mt-1 text-sm text-suave">{c.tamano}</div>}
+                      {c.muestra && <div className="mt-1 text-xs text-tenue">Muestra: {c.muestra}</div>}
                     </div>
                     {(seguidores !== null || promedio !== null) && (
                       <div className="flex gap-3">
@@ -288,7 +302,7 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
                         {promedio !== null && (
                           <div className="text-right">
                             <div className="text-xl font-semibold tabular-nums text-texto">{compacto(promedio)}</div>
-                            <div className="text-[11px] uppercase tracking-wider text-tenue">vistas promedio</div>
+                            <div className="text-[11px] uppercase tracking-wider text-tenue">vistas habituales</div>
                           </div>
                         )}
                         {c.frecuencia && (
@@ -323,6 +337,16 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
                           <li key={j} className="flex gap-2 text-sm text-suave">
                             <XCircle className="mt-0.5 size-4 shrink-0 text-rose-400" aria-label="Débil" /> {f}
                           </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {(c.vacios?.length ?? 0) > 0 && (
+                    <div className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3">
+                      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-200">Lo que deja sin resolver</div>
+                      <ul className="space-y-1 text-sm text-suave">
+                        {c.vacios!.map((v, j) => (
+                          <li key={j}>· {v}</li>
                         ))}
                       </ul>
                     </div>
@@ -363,6 +387,33 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
               );
             })}
           </div>
+        </section>
+      )}
+
+      {s.pruebaDeReemplazo?.lectura && (
+        <section
+          className={`rounded-2xl border p-5 ${
+            s.pruebaDeReemplazo.resultado === "intercambiable"
+              ? "border-rose-500/30 bg-rose-500/[0.06]"
+              : s.pruebaDeReemplazo.resultado === "aporte-propio"
+                ? "border-emerald-500/30 bg-emerald-500/[0.06]"
+                : "border-borde bg-panel/60"
+          }`}
+        >
+          <h3 className="flex items-center gap-2 text-base font-semibold text-texto">
+            <Fingerprint className="size-5 text-violet-300" /> Prueba de reemplazo
+            <span className="ml-1 rounded-full border border-white/10 bg-fondo/50 px-2 py-0.5 text-xs font-normal text-suave">
+              {s.pruebaDeReemplazo.resultado === "intercambiable"
+                ? "Cualquier rival podría haberlas publicado"
+                : s.pruebaDeReemplazo.resultado === "aporte-propio"
+                  ? "Tienen aporte propio"
+                  : "Sin datos suficientes"}
+            </span>
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-suave">{s.pruebaDeReemplazo.lectura}</p>
+          {(s.pruebaDeReemplazo.piezasRevisadas?.length ?? 0) > 0 && (
+            <p className="mt-2 text-xs text-tenue">Revisadas: {s.pruebaDeReemplazo.piezasRevisadas!.join(" · ")}</p>
+          )}
         </section>
       )}
 

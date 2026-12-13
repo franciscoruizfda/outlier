@@ -18,7 +18,7 @@ export function esquemaDeSalida(def: AgentDef) {
 export function armarPrompt(def: AgentDef, entrada: unknown) {
   if (!def.instrucciones) throw new Error(`El agente ${def.id} todavía no tiene razonamiento escrito.`);
   return {
-    sistema: `${PRINCIPIOS}\n\n${def.instrucciones}`,
+    sistema: [PRINCIPIOS, def.instrucciones, def.conocimiento].filter(Boolean).join("\n\n"),
     mensaje: `${INTRO_ENTRADA}\n\n${JSON.stringify(entrada, null, 2)}`,
     esquema: esquemaDeSalida(def),
     usaWeb: Boolean(def.web),
