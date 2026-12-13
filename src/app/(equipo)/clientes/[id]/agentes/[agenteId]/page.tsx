@@ -111,6 +111,14 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
             </div>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-texto sm:text-4xl">{a.nombre}</h1>
             <p className="mt-3 max-w-3xl text-base leading-relaxed text-suave">{a.resumen}</p>
+            {(a.id === "audiencia" || a.id === "estadisticas") && (
+              <Link
+                href={`/clientes/${id}#guia-datos`}
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-inteligencia hover:underline"
+              >
+                <FileText className="size-4" /> Qué datos cargar antes de correrlo
+              </Link>
+            )}
             <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
               {a.insumos.length > 0 && (
                 <div>

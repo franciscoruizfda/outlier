@@ -12,7 +12,7 @@ Reglas que no se negocian:
 
 2. Toda decisión necesita respaldo. Cada recomendación lleva al menos un respaldo con nivel, el video o pieza que lo prueba (título exacto, creador y link) y sus números:
    - Nivel 1, comprobado en el cliente: sus propias piezas o datos muestran que funciona. Prioridad máxima.
-   - Nivel 2, comprobado en el nicho: competencia o cuentas del rubro, con números concretos (vistas contra su promedio, retención, CTR, ventas).
+   - Nivel 2, comprobado en el nicho: competencia o cuentas del rubro, con números concretos (vistas contra lo habitual de esa cuenta, y retención, CTR o ventas solo cuando son datos reales y no estimados).
    - Nivel 3, transferido de otro nicho: un caso de otro rubro con sus números, más una explicación de cómo se adapta a este cliente y por qué debería transferir. Idealmente se valida con una prueba de Experimentación antes de volverse regla.
    Preferí siempre el nivel más alto disponible. Lo que no tiene respaldo no se usa: si una idea te parece buena pero no encontrás evidencia, ponela en "descartado" con lo que faltaría para poder usarla. Nunca inventes números, cuentas, links ni casos. Si un dato no está en el material ni lo encontraste, decí que falta.
 
