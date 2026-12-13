@@ -66,7 +66,7 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
   const fileXml = (fuente: string): string => {
     // Una imagen fija no necesita análisis: no tiene duración propia ni audio.
     const fija = /\.(png|jpe?g|webp)$/i.test(fuente);
-    const s = sondeos[fuente] ?? (fija ? ({ archivo: fuente, duracion: 0, ancho: 0, alto: 0, fps, tieneAudio: false } as Sondeo) : undefined);
+    const s = sondeos[fuente] ?? (fija ? ({ archivo: fuente, duracion: 0, ancho, alto, fps, tieneAudio: false } as Sondeo) : undefined);
     if (!s) throw new Error(`Falta el análisis de ${fuente}`);
     if (archivos.has(fuente)) return `<file id="${archivos.get(fuente)}"/>`;
     const id = `file-${archivos.size + 1}`;
@@ -78,7 +78,9 @@ export function generarXmlPremiere(plan: PlanEdicion, sondeos: Record<string, So
       R,
       `<duration>${fija ? 3000 : f(s.duracion)}</duration>`,
       "<media>",
-      s.ancho ? `<video><samplecharacteristics><width>${s.ancho}</width><height>${s.alto}</height></samplecharacteristics></video>` : "",
+      // Premiere 26 rechaza la secuencia entera ("Error al importar archivo", sin mensaje) si un archivo de imagen
+      // no declara su tamaño: siempre va, y si no se conoce se usa el de la secuencia.
+      s.ancho || fija ? `<video><samplecharacteristics><width>${s.ancho || ancho}</width><height>${s.alto || alto}</height></samplecharacteristics></video>` : "",
       s.tieneAudio ? `<audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>2</channelcount></audio>` : "",
       "</media>",
       "</file>",
