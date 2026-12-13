@@ -99,3 +99,9 @@ En Premiere se importa `subtitulos.srt`.
 ## Sombra de los textos normales (corrección de Ger, Pablo R1 v12)
 
 Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negra difusa, sin corrimiento, más expandida y sutil, como en las referencias. El puente ya la pone sola (copia negra detrás: borde 5, blur 15, 55 % de opacidad). Si un texto blanco queda sobre un fondo claro y se pierde, se le agranda esa sombra en vez de oscurecer la toma.
+
+## Tamaños de texto en Premiere (dicho por Ger, 13/12)
+
+- Texto normal: 60.
+- Palabras destacadas de los patrones: tamaño entre 70 y 80, agrandadas hasta llegar justo al borde, sin exagerar y manteniendo la estética de los patrones aprobados.
+- Las chicas de los patrones siguen en 50.
