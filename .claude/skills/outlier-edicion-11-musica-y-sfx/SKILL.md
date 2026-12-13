@@ -139,7 +139,7 @@ La primera versión no le sirvió: pidió rehacerlo usando lo que ya enseñó. L
 
 **Ger escuchó esa mezcla y dijo que el diseño sonoro "está flojo" (13/12). No usarla como modelo.** Va a pasar un video suyo de Pablo solo con sonido y voz: el modelo sale de medir ese video (qué suena, cuándo entra respecto de la palabra o el corte, cuánto dura, volumen contra la voz, silencios).
 
-## Modelo de sonido de Ger: Pablo R22 (propuesta, falta que Ger confirme)
+## Modelo de sonido de Ger: Pablo R22 (Ger escuchó la v13 hecha con este modelo y dijo "está bien", con los niveles de abajo)
 
 Medido en su video de voz y efectos, el mismo corte con música y su proyecto de Premiere. La ficha completa está en la memoria: `formacion\ger\13-modelo-de-sonido-pablo-r22.md`. Hasta que Ger diga que está bien leído, se usa como guía y no como regla.
 
@@ -153,3 +153,11 @@ Medido en su video de voz y efectos, el mismo corte con música y su proyecto de
 - En R22 Ger cambia de tema entre gancho, desarrollo y cierre. Los temas los elige él, uno por uno.
 
 Lo que estuvo flojo en la v12 de Pablo R1, para no repetirlo: 65 efectos con 38 archivos distintos, efectos 9 dB debajo de la voz, música demasiado alta (13,5 dB debajo), silencios y muchos sonidos literales.
+
+### Niveles que Ger usa siempre (regla, 13/12)
+
+Son ganancias de clip, como las pone en Premiere:
+- **Clicks:** al 80 % de velocidad y unos 3 dB más abajo que en la v13 de Pablo R1.
+- **Risers:** -8 dB.
+- **Flashes:** -5 dB.
+- **Ambientes y sonidos literales** (alguien escribiendo, reloj, papeles): -7 dB.
