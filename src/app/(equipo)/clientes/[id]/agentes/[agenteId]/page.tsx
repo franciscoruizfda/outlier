@@ -336,9 +336,19 @@ function TarjetaInforme({
   fondoArea: string;
 }) {
   const respuesta = e.tipo === "consulta";
-  const s = e.salida as { titulo?: string } | null;
+  const s = e.salida as { titulo?: string; respuesta?: string } | null;
   const titulo = respuesta ? (s?.titulo ?? "Respuesta del chat") : `Informe v${e.version}`;
-  const resumen = e.salida ? resumenDe(e.salida, 260) : "";
+  // En las respuestas del chat, el texto sin marcas de formato (el título ya va arriba).
+  const resumen = respuesta
+    ? (s?.respuesta ?? "")
+        .replace(/^#+\s*/gm, "")
+        .replace(/\*\*|__|`/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 260)
+    : e.salida
+      ? resumenDe(e.salida, 260)
+      : "";
   return (
     <li>
       <Link
