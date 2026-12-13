@@ -172,3 +172,7 @@ En la prueba anterior se repitieron siempre los mismos sonidos. Regla: **no repe
 - **Jugar con la velocidad** del sonido (más lento o más rápido), además del 80 % fijo de los clicks.
 
 Los niveles fijos de Ger no cambian (clicks 3 dB abajo, risers -8, flashes -5, ambientes -7) y el pico sigue cayendo en el corte. Control antes de entregar: listar qué sonido y qué tratamiento lleva cada transición y confirmar que no hay dos seguidas iguales.
+
+## Clicks de texto: de vez en cuando (corrección de Ger, 13/12)
+
+Corrige la lectura anterior de "un click en cada línea animada". Ger: los clicks que resaltan textos están bien, pero **no van en todos, solo de vez en cuando**, porque si no molestan. Van en las claves más fuertes y en los remates, sin dos pegados y sin un patrón mecánico (orientativo: uno cada tres o cuatro textos). Los subtítulos comunes siguen sin click.

@@ -150,3 +150,4 @@ Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande
 
 - **Pantallas encadenadas** (como hamburguesa, helado y chocolate en Pablo R1): cada una entra distinto, una de arriba hacia abajo, otra de izquierda a derecha, otra de abajo hacia arriba, para que no se vea copiado. Los patrones de esas pantallas también alternan entre "Slide up CLEAN", "SLIDE LEFT" y "SLIDE RIGHT".
 - **Íconos detrás de la persona:** centrados a lo ancho y derechos, asomando parejo por arriba de la cabeza, no corridos a un costado.
+- **Figura de una pantalla negra (corrección de Ger, 13/12):** tiene que tener presencia, como su P1: de perfil o tres cuartos, seria, casi en silueta a contraluz, con trama o grano. No sirve una foto de stock sonriendo de frente. Si no hay en sus packs, para una prueba se puede buscar una imagen de licencia libre y anotar la fuente; antes de montarla se le muestran dos opciones.
