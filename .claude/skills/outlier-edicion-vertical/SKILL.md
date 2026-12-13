@@ -92,3 +92,9 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
   esas tablas junto al borrador.
 - Si Ger pide un solo paso ("solo subtitulá este video"), cargá solo esa skill, con su plan mínimo.
 - Si un paso queda flojo por falta de material (por ejemplo, no hay B-roll), seguí y anotalo en `notas`.
+
+## Zona de trabajo ordenada (pedido de Ger, 13/12)
+
+- Toda prueba del agente va a `D:\Outlier\Trabajos\_zona de trabajo\<Cliente - Video>\`, separada en capturas, previas, audio, scripts, recursos, notas y respaldos. Los scripts que sirven para todos los videos van en `D:\Outlier\Trabajos\_herramientas`. Cada carpeta lleva un LEEME.txt.
+- Antes de mover un archivo, revisá que ningún proyecto de Premiere lo use. Lo que un proyecto usa se queda donde está. No se borra nada sin el OK de Ger.
+- No se tocan las carpetas de clientes en E: ni los originales de Ger.
