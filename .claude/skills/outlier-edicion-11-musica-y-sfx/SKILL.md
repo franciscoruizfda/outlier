@@ -161,3 +161,14 @@ Son ganancias de clip, como las pone en Premiere:
 - **Risers:** -8 dB.
 - **Flashes:** -5 dB.
 - **Ambientes y sonidos literales** (alguien escribiendo, reloj, papeles): -7 dB.
+
+## Variar el sonido de las transiciones (corrección de Ger, 13/12)
+
+En la prueba anterior se repitieron siempre los mismos sonidos. Regla: **no repetir la misma mezcla en cada transición**. Se varía el archivo y también el tratamiento:
+
+- Combinar distinto (riser + golpe, whoosh + flash, shine solo), sin usar la misma pareja dos veces seguidas.
+- **Desfasador de tono en -5** sobre algún riser o flash.
+- **Reverberación de estudio, ajuste "Gran salón"**, en alguno.
+- **Jugar con la velocidad** del sonido (más lento o más rápido), además del 80 % fijo de los clicks.
+
+Los niveles fijos de Ger no cambian (clicks 3 dB abajo, risers -8, flashes -5, ambientes -7) y el pico sigue cayendo en el corte. Control antes de entregar: listar qué sonido y qué tratamiento lleva cada transición y confirmar que no hay dos seguidas iguales.
