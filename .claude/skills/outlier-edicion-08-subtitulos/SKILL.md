@@ -113,3 +113,7 @@ Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negr
 - Todos los textos llevan el preset **nuevo fade** de Ger.
 - Las líneas chicas de un patrón nunca quedan centradas ni flotando: van pegadas a la palabra grande, como en sus capturas. Antes de entregar se revisan los patrones uno por uno con captura.
 - Pendiente de que Ger confirme: si las chicas de los patrones van en 50 (lo que dictó) o en 60 (como quedaron en Pablo R1 dentro de Premiere).
+
+## Altura de los subtítulos (captura de Ger, 13/12)
+
+Con la persona en cámara, los subtítulos van con el **centro del texto a un 72 % de la altura del cuadro** (y ≈ 1385 de 1920), centrados a lo ancho; en su captura caen sobre el pecho, por debajo de una guía al 64 %. Los patrones se centran en esa misma altura. Sobre B-roll y pantallas sigue valiendo centrar el texto en la toma o repartirlo según el diseño. Se comprueba midiendo la tinta en un cuadro exportado.
