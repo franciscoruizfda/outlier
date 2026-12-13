@@ -41,3 +41,7 @@ Antes de mostrar un borrador, abrí en la memoria `lecciones/vertical/` (y la fi
 - Ningún zoom aplicado dos veces (`reencuadre.zoom` y `zooms[]` sobre el mismo segmento) y ninguno de golpe.
 - Ningún texto, zoom o B-roll que se quede un cuadro de más sobre la toma siguiente: mirá el último cuadro de cada uno y el primero de la toma que sigue.
 - La hoja de capturas va en cada entrega.
+
+## Ritmo: nada de tramos largos sin algo en pantalla (pedido de Ger, 13/12)
+
+Ger: "revisá el tema del ritmo y el dinamismo, no dejes mucho sin algo en pantalla". Antes de mostrar un borrador se arma el mapa de la línea de tiempo con los tramos donde no entra nada nuevo (cambio de plano, B-roll, pantalla, zoom, patrón o ícono). En el desarrollo de su R22 casi siempre entra algo antes de los 2,25 s: ese es el techo de trabajo (propuesta, medido en un solo video suyo; falta su confirmación). Los tramos más largos se llenan con lo que corresponda a lo que se dice: cambio de escala entre cortes, zoom, patrón en la palabra clave, ícono chico o B-roll corto, sin tapar la voz ni el CTA. En Pablo R1 había 7 huecos, el peor de 4,7 s, y quedaron en 2,1 s como máximo. La tabla de huecos, antes y después, va con las capturas.
