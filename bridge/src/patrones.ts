@@ -130,14 +130,14 @@ export function ubicarPatronFino(pt: Patron, ancho: number, alto: number, destin
     const a = pt.tipo !== 2 ? (i < iClave ? "izquierda" : "derecha")
       : pt.alinea === "auto" && debajo && izqBajo > izq ? "izquierda"
       : pt.alinea === "auto" && debajo && derBajo < der ? "derecha"
-      : pt.alinea === "auto" && !debajo && izqAlto > izq ? "izquierda"
-      : pt.alinea === "auto" && !debajo && derAlto < der ? "derecha"
       : pt.alinea;
     fija[i] = a !== "auto" && a !== "centro";
     const anchoL = l.b[2] - l.b[0];
     // Solo se corre al lado de la letra alta o baja si la línea sigue entrando dentro del ancho de la clave.
-    const bordeIzq = debajo ? izqBajo : izqAlto + anchoL <= der ? izqAlto : izq;
-    const bordeDer = debajo ? derBajo : derAlto - anchoL >= izq ? derAlto : der;
+    // La regla de la letra alta vale en patrones de 3 y 4 (lo que corrigió Ger); los de 2 ya aprobados no se mueven.
+    const alta = pt.tipo !== 2;
+    const bordeIzq = debajo ? izqBajo : alta && izqAlto + anchoL <= der ? izqAlto : izq;
+    const bordeDer = debajo ? derBajo : alta && derAlto - anchoL >= izq ? derAlto : der;
     l.x = (a === "izquierda" ? bordeIzq - l.b[0] : a === "derecha" ? bordeDer - l.b[2] : centrada(l)) + l.dx * k;
   });
   // Vertical: cada línea baja hasta quedar a un aire fijo de lo que tiene encima. Con la silueta real de las
