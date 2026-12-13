@@ -50,3 +50,7 @@ Los zoom out no van en 0,5 s. Van con `curva: "alejar"`: 120 a 100 en 1,17 s, ar
 ## Curva de los zooms en Premiere (corrección de Ger, 13/12)
 
 En cada zoom, el primer keyframe va en **suavizar salida** y el último en **suavizar entrada**, con la manija del último corrida de derecha a izquierda (más influencia de llegada) para que frene largo y suave, sin cambiar los valores de inicio y fin. Si queda brusco, se alarga la distancia entre keyframes. Lo mismo vale para las animaciones de íconos y fichas. En Pablo R1 quedó con influencia de llegada 0,5 en zooms y 0,7 en fichas. "Escala uniforme" siempre tildada.
+
+## Zooms encadenados, sin saltos (corrección de Ger, 13/12)
+
+Ger vio saltos entre zooms en Pablo R1: eran 11 zooms armados cada uno con su propia escala inicial, y en el corte la imagen pasaba de golpe (por ejemplo de 104 a 111). Regla: con la persona en cámara, **cada zoom arranca en la escala donde terminó el anterior**, con la curva de sus presets ("Zoom In Ger smooth", "Zoom out Ger smooth"), aunque haya que cambiar inicio, final o duración. La escala solo se reinicia cuando un B-roll o una pantalla tapa a la persona. Control antes de entregar: listar la escala al final de cada zoom y al inicio del siguiente y confirmar que no hay diferencias en ningún corte.

@@ -98,3 +98,7 @@ Ficha completa en la memoria: `formacion\ger\10-transiciones-de-ger-pablo-r22.md
 - Cada B-roll lleva una **capa de ajuste con `MotionPulse - Stutter Impact` en una pista por encima de los textos**, para que afecte todo.
 - Ger pidió bajarlo porque era exagerado: en Pablo R1 quedó con desenfoque 18 (antes 35) y ruido 15 (antes 50). Falta que confirme esos valores.
 - Exposición del B-roll en **-1** (antes -0,5). Si un texto no se lee sobre una captura, se consulta a Ger antes de oscurecer más.
+
+## Presets de movimiento y transiciones de Ger (13/12)
+
+Ficha en la memoria: `formacion\ger\10-presets-de-movimiento-de-ger.md`. Textos: "Slide up CLEAN" (claves y líneas centradas), "SLIDE RIGHT" (chicas de la izquierda), "SLIDE LEFT" (chicas de la derecha), salida con "nuevo fade". Entradas a pantalla o B-roll: "Ger flash Transition 1"; entre dos pantallas o B-rolls seguidos: "Ger flash Transition 2"; cambios de toma de la persona: "wipe flash transition" cada tanto. "MotionPulse - Stutter Impact" queda como variante para algunas entradas, nunca junto con la flash 1. La flash 1 agranda también las letras: revisar que los textos no se salgan del borde al entrar. Este reparto es una propuesta hasta que Ger lo apruebe viendo el video.
