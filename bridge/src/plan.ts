@@ -99,6 +99,8 @@ export const LineaPatron = z.object({
   dx: z.number().min(-600).max(600).default(0),
   /** Segundo del video en que entra esta línea. Sin dato, entra con su primera palabra según la transcripción (que a veces agrupa palabras y la adelanta). */
   entra: z.number().min(0).optional(),
+  /** Animación de esta línea, si no sigue la del patrón. Dos líneas chicas apiladas van las dos con slide-up-clean: con slides de costado alternados quedan corridas entre sí hasta que frenan. */
+  animacion: z.enum(["slide-left", "slide-right", "slide-up-clean", "ninguna"]).optional(),
 });
 export const Patron = z.object({
   tipo: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),

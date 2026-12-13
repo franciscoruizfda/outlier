@@ -552,6 +552,15 @@ test("medidas de texto con fuentes reales", async (t) => {
   const qy = ubicarPatronFino({ ...pq, dy: 200 }, 1080, 1920, "organico", tipo);
   assert.ok(Math.abs(qy[0].tinta[1] - cq[0].tinta[1] - 200) < 1 && Math.abs(qy[1].tinta[1] - cq[1].tinta[1] - 200) < 1);
   assert.deepEqual(entradasDeLineas({ ...pq, lineas: [pq.lineas[0], { ...pq.lineas[1], entra: 0.8 }] }, []), [0, 0.8]);
+  // Patrón de 3 con las dos chicas arriba y la clave última: las dos al borde izquierdo de la clave, sin tocarse.
+  const p3 = Patron.parse({ tipo: 3, desde: 0, hasta: 2, lineas: [{ texto: "vienen", rol: "sub", animacion: "slide-up-clean" }, { texto: "las ganas de la", rol: "sub", animacion: "slide-up-clean" }, { texto: "hamburguesa", rol: "clave" }] });
+  const u3 = ubicarPatronFino(p3, 1080, 1920, "organico", tipo);
+  assert.ok(Math.abs(u3[0].tinta[0] - u3[2].tinta[0]) < 1 && Math.abs(u3[1].tinta[0] - u3[2].tinta[0]) < 1);
+  assert.ok(u3[0].tinta[3] < u3[1].tinta[1] && u3[1].tinta[3] < u3[2].tinta[3]);
+  // Con slide-up-clean por línea, las chicas no se mueven de costado en ningún cuadro.
+  const e3 = eventosDePatronFino(p3, [0, 0.3, 0.8], 1080, 1920, 23.976, "organico", tipo).filter((e) => /vienen/.test(e));
+  const xs = e3.map((e) => Number(/\\pos\(([\d.-]+),/.exec(e)?.[1]));
+  assert.ok(Math.max(...xs) - Math.min(...xs) <= 4, "solo el corrimiento del RGB");
   // Una clave sin letras que bajen al principio sigue alineando con su borde.
   const pm = ubicarPatronFino({ ...pq, lineas: [{ ...pq.lineas[0], texto: "mirate" }, pq.lineas[1]] }, 1080, 1920, "organico", tipo);
   assert.ok(Math.abs(pm[1].tinta[0] - pm[0].tinta[0]) < 1);

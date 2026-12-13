@@ -228,7 +228,9 @@ export function eventosDePatronFino(
     const f = NOMBRE_ASS[l.fuente];
     const fs = Number((l.tamano * m.celda).toFixed(2));
     const texto = escapar(l.texto);
-    const cual = pt.animacion === "slide-up-clean" ? "up" : pt.animacion === "alternada" ? (i % 2 ? "right" : "left") : "quieta";
+    const propia = pt.lineas[i]?.animacion;
+    const cual = propia === "slide-left" ? "left" : propia === "slide-right" ? "right" : propia === "slide-up-clean" ? "up" : propia === "ninguna" ? "quieta"
+      : pt.animacion === "slide-up-clean" ? "up" : pt.animacion === "alternada" ? (i % 2 ? "right" : "left") : "quieta";
     const [dx, dy, dm, df] = ANIMACIONES[cual];
     const n0 = N(entradas[i] ?? pt.desde);
     const d = Math.max(1.5 * k, l.tamano * 0.02);
