@@ -114,7 +114,8 @@ Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negr
 - Las líneas chicas de un patrón nunca quedan centradas ni flotando: van pegadas a la palabra grande, como en sus capturas. Antes de entregar se revisan los patrones uno por uno con captura.
 - Pendiente de que Ger confirme: si las chicas de los patrones van en 50 (lo que dictó) o en 60 (como quedaron en Pablo R1 dentro de Premiere).
 
-## Altura de los subtítulos (captura de Ger, 13/12)
+## Altura de los subtítulos (marca de Ger, 13/12)
 
-Con la persona en cámara, los subtítulos van con el **centro del texto a un 72 % de la altura del cuadro** (y ≈ 1385 de 1920), centrados a lo ancho; en su captura caen sobre el pecho, por debajo de una guía al 64 %. Los patrones se centran en esa misma altura. Sobre B-roll y pantallas sigue valiendo centrar el texto en la toma o repartirlo según el diseño. Se comprueba midiendo la tinta en un cuadro exportado.
-- **Excepción aprobada por Ger (13/12):** los patrones de cuatro líneas se suben lo necesario para que la última línea no pase de la zona segura (a la altura del 72 % bajaban unos 100 px de más y la interfaz de Instagram podía taparlos).
+Con la persona en cámara, los subtítulos y los patrones van con el **centro del bloque a un 64 % de la altura del cuadro** (y ≈ 1232 de 1920), centrados a lo ancho. Es la línea guía que Ger marcó en su captura; más abajo (72 %) le resulta incómodo de leer y además pasa la zona segura de Instagram. Si un bloque alto llega a tapar la boca, se alinea para que su borde superior no pase de la barbilla. Sobre B-roll y pantallas sigue valiendo centrar el texto en la toma o repartirlo según el diseño. Se comprueba midiendo la tinta en un cuadro exportado.
+
+Lección: cuando Ger manda una captura con una guía marcada, la referencia es la guía, no donde está el texto en ese momento. Ante la duda, preguntar qué marca antes de mover todo.
