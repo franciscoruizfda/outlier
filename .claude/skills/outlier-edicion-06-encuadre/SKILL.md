@@ -46,3 +46,7 @@ La persona bien ubicada en el 9:16 en todo momento, sin cortes que salten.
 ## Zoom out suaves (corrección de Ger, Pablo R1 v12)
 
 Los zoom out no van en 0,5 s. Van con `curva: "alejar"`: 120 a 100 en 1,17 s, arrancan despacio y frenan de a poco (medido en cuatro referencias de Ger, que van de 0,3 a 1,8 s). Si enseguida viene un corte, `rampa: 0.75` para que el zoom termine antes del corte. Los zoom in siguen con `suavizado` en 0,5 s.
+
+## Curva de los zooms en Premiere (corrección de Ger, 13/12)
+
+En cada zoom, el primer keyframe va en **suavizar salida** y el último en **suavizar entrada**, con la manija del último corrida de derecha a izquierda (más influencia de llegada) para que frene largo y suave, sin cambiar los valores de inicio y fin. Si queda brusco, se alarga la distancia entre keyframes. Lo mismo vale para las animaciones de íconos y fichas. En Pablo R1 quedó con influencia de llegada 0,5 en zooms y 0,7 en fichas. "Escala uniforme" siempre tildada.

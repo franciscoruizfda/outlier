@@ -92,3 +92,9 @@ Ficha completa en la memoria: `formacion\ger\10-transiciones-de-ger-pablo-r22.md
 **Vuelta a Pablo con transición (prueba, falta que Ger la apruebe):** de vez en cuando, y distinta a los flashes. En la v15 de Pablo R1 se probó un empuje de zoom sin blanco en dos vueltas: la imagen que sale se acerca de 100 a 131 en 12 cuadros con desenfoque de movimiento y los colores apenas separados, Pablo entra con ese arrastre y el whoosh tiene el pico en el corte.
 
 **Cuidados:** el efecto va encima de todo, texto incluido. El zoom de entrada termina en el tamaño aprobado para que los textos no se muevan; no se suma zoom donde ya hay uno; sin curva de lente donde hay que leer (chats). El puente todavía no hace estas transiciones: en la v15 se aplicaron sobre el cuadro terminado con un guion aparte, y la secuencia de Premiere no las lleva.
+
+## Efecto de los B-roll en Premiere (correcciones de Ger, 13/12)
+
+- Cada B-roll lleva una **capa de ajuste con `MotionPulse - Stutter Impact` en una pista por encima de los textos**, para que afecte todo.
+- Ger pidió bajarlo porque era exagerado: en Pablo R1 quedó con desenfoque 18 (antes 35) y ruido 15 (antes 50). Falta que confirme esos valores.
+- Exposición del B-roll en **-1** (antes -0,5). Si un texto no se lee sobre una captura, se consulta a Ger antes de oscurecer más.

@@ -105,3 +105,11 @@ Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negr
 - Texto normal: 60.
 - Palabras destacadas de los patrones: tamaño entre 70 y 80, agrandadas hasta llegar justo al borde, sin exagerar y manteniendo la estética de los patrones aprobados.
 - Las chicas de los patrones siguen en 50.
+
+## Sombra y fade de los textos en Premiere (corrección de Ger, 13/12)
+
+- Todos los textos llevan el preset **`TR - Drop Shadow` dos veces** (el que Ger usa en su R22). No es `TR - Drop Shadow For Text`: ese es más ancho y oscurece la palabra de al lado y las pantallas.
+- **Texto negro sobre pantalla blanca no lleva sombra.** En los textos con brillo, la sombra va solo en el texto principal.
+- Todos los textos llevan el preset **nuevo fade** de Ger.
+- Las líneas chicas de un patrón nunca quedan centradas ni flotando: van pegadas a la palabra grande, como en sus capturas. Antes de entregar se revisan los patrones uno por uno con captura.
+- Pendiente de que Ger confirme: si las chicas de los patrones van en 50 (lo que dictó) o en 60 (como quedaron en Pablo R1 dentro de Premiere).
