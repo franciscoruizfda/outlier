@@ -107,3 +107,4 @@ archivoMov, archivoWebm, enLinea, duracion).
 ## Pantalla con gráfico (regla de Ger, Pablo R1)
 
 En una pantalla con un dibujo o gráfico no va el subtítulo común: va un **patrón con la palabra clave destacada** (por ejemplo "vienen las ganas de la / **hamburguesa**"), con todas las reglas de patrones (clave grande, línea chica en 50, acople, glow). El dibujo no ocupa todo el ancho (la hamburguesa de Pablo quedó en unos 640 px de 1080) y el conjunto dibujo + patrón va centrado en el cuadro a lo ancho y a lo alto, medido en la tinta. Para bajarlo o subirlo usá `patrones[].dy` (px), y para que la clave entre justo cuando se dice, `lineas[].entra` con el segundo exacto: la transcripción a veces agrupa palabras y la adelanta, así que verificá el momento de la palabra antes de fijarlo.
+- Si el fondo o el gráfico cortan seco, el patrón lleva `salida: "seca"` para irse en el mismo cuadro que la pantalla y no antes.

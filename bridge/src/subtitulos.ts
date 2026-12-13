@@ -422,7 +422,7 @@ export function generarAss(plan: PlanEdicion, palabras: Palabra[], tipo: Tipogra
   const fps = plan.resolucion.fps;
   plan.patrones.forEach((pt) => {
     if (!sePuedeMedir(pt, tipo)) return void eventos.push(...eventosDePatron(pt, palabras, ancho, alto, plan.destino, tipo));
-    const pegado = plan.patrones.some((o) => o !== pt && Math.abs(o.desde - pt.hasta) < 0.03);
+    const pegado = pt.salida === "seca" || plan.patrones.some((o) => o !== pt && Math.abs(o.desde - pt.hasta) < 0.03);
     eventos.push(...eventosDePatronFino(pt, entradasDeLineas(pt, palabras), ancho, alto, fps, plan.destino, tipo, pegado));
   });
   for (const t of plan.textos) {

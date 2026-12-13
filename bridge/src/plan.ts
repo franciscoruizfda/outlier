@@ -120,6 +120,8 @@ export const Patron = z.object({
   alinea: z.enum(["auto", "izquierda", "centro", "derecha"]).default("auto"),
   /** Corrimiento vertical del bloque en px sobre 1920 de alto (negativo = sube). Para componerlo con un gráfico en una pantalla: el dibujo arriba y el patrón debajo, con el conjunto centrado. */
   dy: z.number().min(-900).max(900).default(0),
+  /** Cómo se va el patrón. fundido: 3 cuadros de fundido (salvo que otro patrón arranque pegado). seca: se corta en el mismo cuadro que la pantalla, para fondos y gráficos que cortan seco (pantallas de Pablo R1). */
+  salida: z.enum(["fundido", "seca"]).default("fundido"),
   /** Color del texto: blanca sobre la persona o fondos oscuros; negra sobre fondos claros (pantallas blancas). */
   tinta: z.enum(["blanca", "negra"]).default("blanca"),
   /**
