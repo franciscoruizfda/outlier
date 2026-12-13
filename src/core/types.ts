@@ -57,6 +57,8 @@ export interface AgentDef<Out extends z.ZodType = z.ZodType> {
   esfuerzo?: "low" | "medium" | "high" | "xhigh" | "max";
   /** Instrucciones propias del agente: su rol, su método de razonamiento y criterios. */
   instrucciones?: string;
+  /** Conocimiento de referencia (guías, clases) que va al final del prompt de sistema. Es criterio, no evidencia. */
+  conocimiento?: string;
   /** Forma exacta de lo que entrega. */
   salida?: Out;
 }

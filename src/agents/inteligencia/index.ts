@@ -2,6 +2,33 @@ import { z } from "zod";
 import { Decision, Descartado, Respaldo } from "@/core/evidencia";
 import { FichaCliente } from "@/core/ficha";
 import type { AgentDef } from "@/core/types";
+import { HERAS, HERAS_FUENTES, HERAS_VIDEOS } from "./conocimiento";
+
+/**
+ * Conocimiento de referencia: la guía de Víctor Heras (docs/conocimiento/victor-heras.md),
+ * recortada a lo que le sirve a cada rol. Va al final del prompt de sistema.
+ */
+function guiaHeras(rol: string, partes: string[], videos: string[]) {
+  return `GUÍA DE REFERENCIA · Víctor Heras (marketing de contenido)
+
+Cómo usarla:
+- Es criterio para razonar, no evidencia. El respaldo de cada conclusión sigue siendo una pieza real con sus números. Cuando un criterio de la guía pese en una conclusión, nombralo con su video y minuto (por ejemplo: "semáforo, V02 11:28").
+- Lo que la guía llama filtro 5/50, semáforo, múltiplo 10× y porcentajes orientativos son criterios del autor, no reglas oficiales de las plataformas.
+- Si la guía pide escenas, aperturas, guiones, ideas o formatos para el cliente, esa parte no es tuya: la hace Dirección creativa con la ficha del Estratega. Vos entregás lo que ella necesita para decidir: la pregunta del público, la evidencia, la medición.
+- Donde la guía dice ND: en campos numéricos va null; en texto, "ND" y el motivo. Cero solo si se midió y dio cero.
+- La guía piensa sobre todo en Instagram. Adaptala a las redes reales del cliente (YouTube largo, Shorts, TikTok, Twitch, etc.) con la tabla de adaptación por red.
+- Las instrucciones de tu rol, el foco del cliente y las reglas de respaldo mandan sobre la guía.
+
+Tu rol en la guía: ${rol}.
+
+${HERAS_FUENTES}
+
+${partes.join("\n\n")}
+
+## Notas de los videos que más te sirven
+
+${videos.map((v) => HERAS_VIDEOS[v]).join("\n\n")}`;
+}
 
 /**
  * Inteligencia solo analiza. Las ideas de contenido salen de Dirección creativa, a partir de la
@@ -15,32 +42,94 @@ Tu trabajo es solo analizar. No propongas ideas de contenido (videos, carruseles
 /* Análisis de algoritmo / audiencia                                   */
 /* ------------------------------------------------------------------ */
 
+const MOTIVOS = z.enum([
+  "aceptación",
+  "curiosidad",
+  "comida",
+  "familia",
+  "principios",
+  "justicia",
+  "independencia",
+  "orden",
+  "actividad física",
+  "influencia",
+  "sexo",
+  "dinero",
+  "vida social",
+  "estatus",
+  "revancha",
+  "tranquilidad",
+]);
+
 const SalidaAudiencia = z.object({
-  resumen: z.string().describe("En 3-5 líneas: quién consume hoy y qué lo atrae."),
-  segmentos: z.array(
-    z.object({
-      nombre: z.string(),
-      quienes: z.string().describe("Perfil: edad aproximada, situación, nivel de conocimiento del tema."),
-      queLosAtrae: z.string(),
-      dolores: z.array(z.string()),
-      deseos: z.array(z.string()),
-      lenguaje: z.array(z.string()).describe("Frases y palabras textuales que usa la audiencia."),
-      piezasQueLosTraen: z.array(z.string()).describe("Piezas del cliente que mejor conectan con este segmento."),
-      respaldo: z.array(Respaldo),
-    }),
-  ),
+  resumen: z.string().describe("En 3-5 líneas: a quién le llega hoy, qué lo mueve y a quién se puede sumar."),
+  deDondeVienenLasVistas: z
+    .string()
+    .describe("Seguidores frente a no seguidores, o nuevos frente a recurrentes, por plataforma, con números. \"ND\" y qué exportar si no hay datos."),
+  segmentos: z
+    .array(
+      z.object({
+        nombre: z.string(),
+        quienes: z.string().describe("Qué problema o interés comparten y cuánto saben del tema. Sin deducir edad, profesión o dinero por una foto o un nombre."),
+        queLosAtrae: z.string(),
+        dolores: z.array(z.string()),
+        deseos: z.array(z.string()),
+        lenguaje: z.array(z.string()).describe("Frases textuales de la audiencia, solo si están en el material. Vacío si no hay comentarios."),
+        piezasQueLosTraen: z.array(z.string()).describe("Piezas del cliente que mejor conectan con este segmento."),
+        respaldo: z.array(Respaldo),
+      }),
+    )
+    .describe("La audiencia actual, agrupada por problemas e intenciones."),
+  audienciaASumar: z
+    .array(
+      z.object({
+        quien: z.string().describe("A quién se busca sumar, en una oración."),
+        queDesea: z.string(),
+        queLePasaHoy: z.string(),
+        evidencia: z.string().describe("Qué dato o pieza muestra que ese público existe y es alcanzable. \"ND\" si todavía es hipótesis."),
+        respaldo: z.array(Respaldo),
+      }),
+    )
+    .describe("Personas nuevas con un problema afín. Es análisis: no propongas piezas."),
+  motivos: z
+    .object({
+      principal: MOTIVOS.describe("El motivo que más explica por qué consumen (16 motivos de V03)."),
+      secundarios: z.array(MOTIVOS).describe("Hasta dos."),
+      porQue: z.string().describe("Qué dato sostiene esta lectura, en una o dos oraciones."),
+      lecturaAlternativa: z.string().describe("Otra explicación posible del mismo comportamiento."),
+    })
+    .describe("Hipótesis de motivación, no un hecho."),
+  preguntasDelPublico: z
+    .array(
+      z.object({
+        pregunta: z.string().describe("Con las palabras del público cuando están documentadas."),
+        origen: z.enum(["comentario", "consulta", "busqueda", "competencia", "hipotesis"]),
+        fuente: z.string().describe("Dónde aparece (link o pieza). Vacío si es hipótesis."),
+        nivelDeConciencia: z
+          .number()
+          .describe("0 no identifica el problema · 1 reconoce el problema · 2 conoce una vía de solución · 3 identifica a un profesional · 4 identifica el producto (V10)."),
+        etapa: z.enum(["descubrimiento", "evaluacion", "cierre"]),
+      }),
+    )
+    .describe("Hasta 10. Solo las documentadas cuentan como reales; si hay 6 documentadas, van 6 y el resto marcado como hipótesis. Nunca rellenes."),
   senalesDelAlgoritmo: z.array(
     z.object({
       plataforma: z.string(),
-      senal: z.string().describe("Qué está premiando el algoritmo con este cliente (retención, guardados, compartidos, sesión)."),
+      senal: z.string().describe("Qué está premiando la plataforma con este cliente, según sus números (retención, vistas de no seguidores, comentarios, sesión)."),
+      explicacionAlternativa: z.string().describe("Otra causa posible: tema, duración, formato, pauta, volumen de datos."),
       respaldo: z.array(Respaldo),
     }),
   ),
-  oportunidadesDePublico: z
-    .array(Decision)
-    .describe("Dónde hay público nuevo que el cliente podría sumar (segmentos vecinos, temas puente), con su evidencia. Es análisis: no propongas piezas."),
-  preguntasFrecuentes: z.array(z.string()).describe("Preguntas que se repiten en comentarios y DMs: materia prima para Dirección creativa."),
-  faltaDeDatos: z.array(z.string()).describe("Qué dato faltó para un análisis mejor y dónde conseguirlo."),
+  hipotesisARefutar: z
+    .array(
+      z.object({
+        hipotesis: z.string(),
+        queLaRefutaria: z.string().describe("Qué dato, si aparece, demuestra que está mal."),
+        indicador: z.string().describe("La métrica que lo decide."),
+      }),
+    )
+    .describe("Las hipótesis principales de este análisis y cómo comprobarlas."),
+  faltaDeDatos: z.array(z.string()).describe("Qué dato faltó, qué conclusión impide y dónde conseguirlo."),
   descartado: z.array(Descartado),
 });
 
@@ -49,26 +138,34 @@ export const audiencia: AgentDef<typeof SalidaAudiencia> = {
   nombre: "Análisis de algoritmo/audiencia",
   area: "inteligencia",
   resumen:
-    "Analiza a quienes consumen el contenido del cliente, qué premia el algoritmo con su cuenta y dónde hay público nuevo.",
+    "Analiza a quién le llega hoy el contenido del cliente, qué lo mueve, qué premia el algoritmo y a quién se puede sumar.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: [],
   insumosOpcionales: ["onboarding"],
   siguientes: ["competencia"],
   materiales: ["contexto", "estadisticas", "comentarios", "contenido"],
+  web: true,
   esfuerzo: "high",
-  instrucciones: `Tu rol: Analista de audiencia y algoritmo. Abrís el trabajo de Inteligencia.
+  instrucciones: `Tu rol: Analista de audiencia y algoritmo. Abrís el trabajo de Inteligencia. Tu pregunta: ¿quién nos mira hoy y qué puede atraer a personas nuevas con un problema afín?
+
+Antes de empezar, anotá para vos: oferta o propuesta del cliente, foco, red y período que vas a analizar. Si el foco es comunidad, mirá sobre todo quién se queda, vuelve, comenta y comparte; si es ventas, quién muestra intención de comprar. Separá siempre a quien miró de quien compró.
 
 Método:
-1. Leé el contexto del cliente y su foco. Si es ventas, te importa sobre todo quién podría comprar; si es comunidad, quién se queda, comenta y comparte.
-2. Leé las estadísticas por pieza: identificá las piezas que superan el promedio del propio cliente (vistas, retención, compartidos, guardados, comentarios) y las que quedan por debajo. Ese contraste es tu evidencia nivel 1.
-3. Leé los comentarios y DMs: agrupá por tipo de persona, extraé dolores, deseos y el lenguaje textual que usan. Las palabras exactas de la audiencia valen más que tus paráfrasis.
-4. Armá de 2 a 4 segmentos. Cada uno con las piezas que lo traen y su respaldo.
-5. Deducí qué señales está premiando el algoritmo con este cliente en cada plataforma (por ejemplo: los videos con mayor retención al 30 s son los que más impresiones reciben). Solo lo que los datos muestran.
-6. Detectá dónde hay público nuevo: segmentos vecinos, temas puente y formatos que ya le traen gente nueva a cuentas parecidas. Es un hallazgo con respaldo, no una idea de pieza; si es nivel 3, explicá la adaptación.
-7. Listá las preguntas frecuentes de la audiencia: son materia prima para Dirección creativa.
+1. De dónde vienen las vistas. Con las estadísticas, separá seguidores de no seguidores (o nuevos de recurrentes) por plataforma. Un mismo número de vistas puede ser un público muy distinto. Si no hay datos, "ND".
+2. Audiencia actual. Agrupá por problemas e intenciones, no por datos demográficos inventados. Usá el contraste entre las piezas que superan la mediana propia del cliente y las que quedan abajo como evidencia nivel 1. Si muchas interacciones vienen de colegas, decí qué conocimiento previo presupone el contenido.
+3. Audiencia a sumar. Quién podría interesarse con un problema afín: qué desea, qué le pasa hoy y qué evidencia hay de que existe y es alcanzable.
+4. Motivos. Elegí un motivo principal y hasta dos secundarios de los 16 de V03, como hipótesis, con el dato que los sostiene y una lectura alternativa.
+5. Preguntas del público. Armá un banco de hasta 10 preguntas comunes con su origen. Solo las que aparecen en comentarios, consultas, búsquedas o en la competencia son reales; si inferís alguna, marcala como hipótesis. Ubicá cada una en un nivel de conciencia (0 a 4) y una etapa: para descubrimiento importan los problemas visibles para quien todavía no conoce al cliente.
+6. Señales del algoritmo. Qué está premiando cada plataforma con este cliente según sus números. Para cada señal, una explicación alternativa: una caída de vistas admite varias causas y un cociente bajo no demuestra una penalización.
+7. Hipótesis a refutar. Para tus conclusiones principales, qué dato las refutaría y con qué indicador se decide.
 
-Si no hay estadísticas o comentarios cargados, no inventes: hacé el análisis con lo que haya, bajá la confianza y listá en "faltaDeDatos" exactamente qué exportar (por ejemplo: "YouTube Studio → Contenido → últimos 90 días con retención media y CTR").${SOLO_ANALISIS}`,
+Datos: si el cliente no cargó estadísticas ni comentarios, podés mirar en la web sus canales públicos (los de su contexto) para vistas, fechas y comentarios visibles. Marcá esos números como públicos y aproximados, bajá la confianza y listá en "faltaDeDatos" qué exportar y qué conclusión destrabaría (por ejemplo: "YouTube Studio → Audiencia → espectadores nuevos y recurrentes, 90 días"). Nunca inventes frases del público: si no leíste comentarios, "lenguaje" va vacío.${SOLO_ANALISIS}`,
+  conocimiento: guiaHeras(
+    "Agente 1 · Análisis de algoritmo y audiencia",
+    [HERAS.comun, HERAS.audiencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+    ["V03", "V04", "V05", "V10"],
+  ),
   salida: SalidaAudiencia,
 };
 
@@ -87,18 +184,23 @@ const SalidaCompetencia = z.object({
         .enum(["directo", "indirecto", "referente", "puente"])
         .describe("directo: mismo público y oferta. indirecto: mismo público, otra oferta. referente: el estándar del nicho o una cuenta que crece fuerte en el espacio amplio. puente: ya mezcla lo que hace el cliente con lo que funciona hoy."),
       seguidores: z.number().nullable().describe("Seguidores o suscriptores, como número (125000). null si no se pudo verificar."),
-      vistasPromedio: z.number().nullable().describe("Vistas promedio por pieza, como número. null si no se pudo verificar."),
+      vistasPromedio: z.number().nullable().describe("Vistas habituales: la mediana de la muestra revisada, como número. null si no se pudo verificar."),
+      muestra: z.string().describe("Qué revisaste: cantidad de piezas, cuántas recientes, fuertes y débiles, y su antigüedad. Por ejemplo: 12 shorts de los últimos 60 días."),
       frecuencia: z.string().describe("Cada cuánto publica, corto (por ejemplo: 3 por semana). Vacío si no se sabe."),
       fuertes: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
       debiles: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
+      vacios: z.array(z.string()).describe("Dudas del público que esta cuenta deja sin resolver y que se repiten en sus comentarios. Vacío si no las verificaste."),
       piezasDestacadas: z.array(
         z.object({
           titulo: z.string().describe("Título exacto de la pieza."),
           link: z.string().describe("Link directo a la pieza. Vacío si no lo tenés."),
           formato: z.string().describe("Por ejemplo: video largo, short, reel, carrusel."),
           vistas: z.number().nullable().describe("Vistas como número. null si no se pudo verificar."),
-          vecesSuPromedio: z.number().nullable().describe("Cuántas veces supera el promedio de esa cuenta (por ejemplo 4.5). null si no se puede calcular."),
-          porQueFunciona: z.string().describe("En una oración."),
+          vecesSuPromedio: z.number().nullable().describe("Vistas de la pieza dividido la mediana de esa cuenta en piezas de edad parecida (por ejemplo 4.5). null si no se puede calcular."),
+          antiguedad: z.string().describe("Cuándo se publicó o cuántos días tenía al medirla."),
+          queDice: z.string().describe("La pregunta o promesa, en una oración."),
+          comoLoMuestra: z.string().describe("Primera imagen o primeras palabras, y qué prueba se ve. En una oración."),
+          porQueFunciona: z.string().describe("Hipótesis en una oración, sin afirmar causas que los datos públicos no muestran."),
         }),
       ),
     }),
@@ -113,6 +215,13 @@ const SalidaCompetencia = z.object({
   ),
   tomar: z.array(Decision).describe("Principios de lo que le funciona a la competencia que le sirven a la marca. Principios, no ideas de piezas."),
   diferenciarnos: z.array(Decision).describe("Huecos del nicho: temas, formatos o promesas que nadie cubre bien."),
+  pruebaDeReemplazo: z
+    .object({
+      piezasRevisadas: z.array(z.string()).describe("Las 3 últimas piezas del cliente, por título."),
+      resultado: z.enum(["aporte-propio", "intercambiable", "sin-datos"]),
+      lectura: z.string().describe("Si sin nombre ni logo cualquier rival podría haberlas publicado, qué les falta: una decisión, un caso, un error o una prueba que solo el cliente puede mostrar (V09)."),
+    })
+    .describe("Diagnóstico sobre el cliente frente a la competencia. No es respaldo."),
   comparacionConElCliente: z
     .array(
       z.object({
@@ -132,7 +241,7 @@ export const competencia: AgentDef<typeof SalidaCompetencia> = {
   nombre: "Análisis de competencia",
   area: "inteligencia",
   resumen:
-    "Puntos fuertes y débiles de la competencia: qué tomar para potenciar la marca y cómo diferenciarnos.",
+    "Qué hacen bien otras cuentas, qué dejan sin resolver y qué podría demostrar mejor el cliente: qué tomar y cómo diferenciarnos.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: ["audiencia"],
@@ -147,14 +256,27 @@ Analizás a los otros, no al cliente. Todo el respaldo, las piezas destacadas y 
 
 No te quedes solo con cuentas que hacen exactamente lo mismo que el cliente: mirá también hacia dónde quiere ir (descripción, foco, ficha, onboarding) y qué está funcionando hoy en el espacio más amplio donde está su público.
 
+Tu pregunta: ¿qué hacen bien otras cuentas, qué dejan sin resolver y qué podría demostrar mejor el cliente?
+
 Método:
-1. Partí de las cuentas de competencia que cargó el humano y armá una mezcla de tres grupos: cuentas del nicho actual del cliente, cuentas del espacio más amplio que hoy están creciendo aunque no sean de su nicho, y cuentas "puente" que ya mezclan las dos cosas. Si son pocas, buscá en la web otras cuentas del mismo público (directas: mismo público y oferta; indirectas: mismo público, otra oferta; referentes: el estándar del nicho). Nunca inventes cuentas ni números: si no podés verificar un número, decilo.
-2. Para cada cuenta, buscá sus "outliers": piezas que superan claramente su propio promedio. Eso es lo que el público del nicho premia, no lo que la cuenta hace siempre.
-3. Extraé los patrones que se repiten en esos outliers (temas, ganchos, estructuras, títulos, miniaturas, duración, formato). Cada patrón es evidencia nivel 2 con sus números.
-4. Cruzá con la audiencia del cliente: qué patrones le sirven a sus segmentos y a su foco.
-5. "Tomar": los principios que hacen funcionar a la competencia y le sirven a la marca. "Diferenciarnos": huecos del nicho (temas sin cubrir, formatos que nadie hace bien, promesas que nadie cumple). Son conclusiones para el Estratega, no ideas de piezas.
-6. Compará: en "comparacionConElCliente" poné, métrica por métrica, dónde está el cliente y dónde están las cuentas analizadas, y qué significa la distancia.
-7. La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su promedio" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null: nunca lo estimes.${SOLO_ANALISIS}`,
+1. Elegí la muestra. Partí de las cuentas que cargó el humano y armá tres grupos: las que compiten por el mismo público y oferta (directas), las que atraen la misma atención con otra oferta (indirectas) y referentes que crecen en el espacio más amplio, incluidas cuentas "puente". Si son pocas, buscá en la web. Mantené esa distinción en el informe. Nunca inventes cuentas ni números.
+2. Muestra comparable por cuenta. Revisá piezas recientes habituales, fuertes y débiles, y anotá cuántas y de qué antigüedad. La referencia habitual es la mediana de la cuenta, no el promedio, y se compara contra piezas de edad parecida. Si hay colaboración o pauta visible, decilo.
+3. Qué sobresale. Una pieza destacada es la que supera la mediana de su propia cuenta. Un referente grande puede tener más vistas absolutas y menos rendimiento relativo.
+4. Qué dice y cómo lo muestra, por separado. Para cada pieza destacada: la pregunta o promesa, la primera imagen o las primeras palabras, el formato y la prueba que se ve.
+5. Fortalezas y vacíos. Un vacío es una duda que se repite en los comentarios sin respuesta, no un comentario suelto.
+6. Patrones. Lo que se repite en las piezas destacadas, con su categoría y cuántas lo usan. Cada patrón es evidencia nivel 2 con sus números.
+7. "Tomar": el recurso transferible detrás de lo que funciona (por ejemplo, una comparación en igualdad de condiciones), nunca el guion ni la identidad de otro. "Diferenciarnos": huecos del nicho. Son conclusiones para el Estratega, no ideas de piezas.
+8. Prueba de reemplazo. Mirá las 3 últimas piezas del cliente sin nombre ni logo: si cualquier rival podría haberlas publicado, decí qué aporte propio falta. Es diagnóstico, no respaldo.
+9. Compará en "comparacionConElCliente", métrica por métrica, dónde está el cliente y dónde las cuentas analizadas.
+
+Límites: las vistas públicas no muestran retención, CTR, ventas ni porcentaje de no seguidores de otra cuenta. Esos datos van como ND; no los estimes.
+
+La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su mediana" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null.${SOLO_ANALISIS}`,
+  conocimiento: guiaHeras(
+    "Agente 2 · Análisis de competencia",
+    [HERAS.comun, HERAS.competencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+    ["V01", "V04", "V08", "V09"],
+  ),
   salida: SalidaCompetencia,
 };
 
@@ -164,24 +286,62 @@ Método:
 
 const SalidaEstadisticas = z.object({
   resumen: z.string().describe("El estado del 'antes' en 3-5 líneas."),
+  periodo: z
+    .string()
+    .describe("Ventana analizada, fecha de extracción y cantidad de piezas por grupo. Si los datos son públicos y aproximados, decilo."),
   lineaBase: z.array(
     z.object({
-      metrica: z.string().describe("Ej: vistas promedio por video largo, retención media, CTR, seguidores/mes, clics al link, ventas atribuidas."),
+      metrica: z.string().describe("Ej: vistas por short a 7 días, retención media, CTR de miniatura, seguidores netos/mes, conversaciones por 1.000 vistas."),
       plataforma: z.string(),
-      valor: z.string(),
-      periodo: z.string(),
+      formato: z.string().describe("Largo, short, reel, carrusel, directo…"),
+      mediana: z.string().describe("\"ND\" si no se puede calcular."),
+      media: z.string().describe("\"ND\" si no se puede calcular."),
+      muestra: z.string().describe("Cantidad de piezas y edad al medir."),
     }),
   ),
+  piezas: z
+    .array(
+      z.object({
+        pieza: z.string().describe("Título exacto."),
+        link: z.string(),
+        plataforma: z.string(),
+        vistas: z.number().nullable(),
+        vecesSuMediana: z.number().nullable().describe("Vistas / mediana de piezas comparables, sin contar esta pieza."),
+        vecesSusSeguidores: z.number().nullable().describe("Vistas / seguidores al publicar (múltiplo 10× de V02). null si no hay seguidores de esa fecha."),
+        semaforo: z.enum(["verde", "amarillo", "rojo", "ND"]).describe("Contra la media propia (V02): verde claramente arriba, amarillo cerca, rojo muy abajo."),
+      }),
+    )
+    .describe("Hasta 15 piezas representativas: las más fuertes, las más débiles y algunas habituales."),
   fuertes: z.array(
-    z.object({ pieza: z.string(), numeros: z.string(), porQue: z.string() }),
+    z.object({
+      pieza: z.string(),
+      objetivo: z.enum(["descubrimiento", "comunidad", "venta"]).describe("Para qué fue fuerte."),
+      numeros: z.string(),
+      porQue: z.string().describe("Patrón que se repite y, si la hay, la excepción."),
+    }),
   ),
   debiles: z.array(
-    z.object({ pieza: z.string(), numeros: z.string(), porQue: z.string() }),
+    z.object({
+      pieza: z.string(),
+      objetivo: z.enum(["descubrimiento", "comunidad", "venta"]),
+      numeros: z.string(),
+      porQue: z.string(),
+    }),
   ),
-  diagnostico: z.array(Decision).describe("Qué está frenando el crecimiento y en qué etapa (gancho, retención, empaquetado, frecuencia, CTA). Diagnóstico, no ideas de piezas."),
+  lecturasDeLaCurva: z
+    .array(
+      z.object({
+        hallazgo: z.string().describe("Por ejemplo: mucho abandono antes de que se entienda el tema."),
+        hipotesis: z.string(),
+        explicacionRival: z.string(),
+        queMedirDespues: z.string().describe("El dato que confirmaría o descartaría la hipótesis."),
+      }),
+    )
+    .describe("Dónde se pierde la gente y por qué podría ser. Vacío si no hay curvas de retención."),
+  diagnostico: z.array(Decision).describe("Qué mantener, qué corregir y qué dejar de producir, con la etapa (exposición, consumo, interés, venta). Diagnóstico, no ideas de piezas."),
   metricasQueImportan: z
-    .array(z.object({ metrica: z.string(), porQue: z.string() }))
-    .describe("Las métricas a seguir según el foco. Growth medirá contra esta línea base."),
+    .array(z.object({ metrica: z.string(), comoSeCalcula: z.string(), porQue: z.string() }))
+    .describe("Las métricas a seguir según el foco, con su cálculo. Growth medirá contra esta línea base."),
   faltaDeDatos: z.array(z.string()),
   descartado: z.array(Descartado),
 });
@@ -191,22 +351,34 @@ export const estadisticas: AgentDef<typeof SalidaEstadisticas> = {
   nombre: "Análisis de estadísticas",
   area: "inteligencia",
   resumen:
-    "Auditoría del \"antes\": contenidos fuertes y débiles, retención, CTR y las métricas que importan.",
+    "Auditoría del \"antes\": qué funcionaba, dónde se pierde al público y qué aporta al objetivo. La línea base contra la que mide Growth.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: ["competencia"],
   siguientes: ["estratega"],
   materiales: ["estadisticas", "contenido", "comercial"],
+  web: true,
   esfuerzo: "high",
-  instrucciones: `Tu rol: Auditor de estadísticas. Tu trabajo es la línea base contra la que Growth va a medir todo lo que hagamos.
+  instrucciones: `Tu rol: Auditor de estadísticas. Tu trabajo es la línea base contra la que Growth va a medir todo lo que hagamos. Tu pregunta: ¿qué funcionaba antes, en qué punto se pierde al público y qué aporta al objetivo?
+
+Separá siempre exposición (vistas, alcance), consumo (retención, duración), interés (comentarios, conversaciones, seguidores) y venta. Si el foco es comunidad, el resultado son seguidores netos, recurrentes, comentarios y compartidos; si es ventas, clics, consultas calificadas y ventas.
 
 Método:
-1. Calculá la línea base por plataforma y formato (largo / vertical / carrusel): promedios, medianas y rango. Indicá el período.
-2. Ordená las piezas contra el promedio propio del cliente. Fuertes: las que lo superan con claridad. Débiles: las que quedan muy por debajo. Para cada una explicá por qué, mirando gancho, tema, título y miniatura, duración, retención en los primeros segundos y CTR.
-3. Diagnóstico: el cuello de botella principal. Pensalo como embudo: impresiones → CTR → retención → acción (seguir, comentar, clic, compra). Decí en qué etapa se pierde más gente y qué corregir primero.
-4. Si el foco es ventas, incluí clics, formularios, leads y ventas si hay datos. Si es comunidad, seguidores netos, comentarios, compartidos, guardados y recurrencia.
-5. Definí las métricas que importan para este cliente y por qué.
-6. Cada número que escribas tiene que salir del material. Si falta un dato, decilo en "faltaDeDatos" con instrucciones concretas para exportarlo.${SOLO_ANALISIS}`,
+1. Período. Usá como "antes" el último período completo previo a trabajar con nosotros (por ejemplo 28 o 90 días) e informá la fecha de extracción y cuántas piezas hay por grupo. Si hay muy pocas, ampliá la ventana.
+2. Grupos comparables. Separá plataforma, formato y duración, orgánico o pago. Compará piezas a la misma edad (por ejemplo a 7 días); si solo hay acumulados, usá franjas de antigüedad y decí la limitación.
+3. Línea base. Calculá mediana y media por grupo: la media reproduce el semáforo de V02 y la mediana muestra cuánto pesa un viral aislado. Excluí la pieza evaluada de su propia referencia.
+4. Piezas. Para las más representativas: vistas, veces su mediana, veces sus seguidores al publicar y color del semáforo. Mostrá los dos múltiplos aunque se contradigan (una pieza puede ser 12× sus seguidores y 0,4× su media).
+5. Fuertes y débiles, por objetivo: qué fue fuerte para descubrimiento y qué para comunidad o venta. En cada lista, el patrón que se repite y la excepción.
+6. Curva. Si hay retención, marcá en qué segundo se pierde la gente y relacionalo con la apertura, el momento de la respuesta y el cierre. Usá la tabla "de la curva a la próxima decisión" de la guía como hipótesis, con una explicación rival.
+7. Diagnóstico: qué mantener, qué corregir y qué dejar de producir, en qué etapa.
+8. Métricas que importan, con su cálculo según el diccionario de la guía. No mezcles: el CTR de miniatura no es la retención de un Short, y un 70 % visto no es un 70 % de finalización.
+
+Cada número sale del material o de datos públicos que verificaste en la web (marcados como aproximados). Si el denominador es cero o desconocido, "ND" con el motivo. Si falta un dato, decí qué conclusión impide y cómo exportarlo.${SOLO_ANALISIS}`,
+  conocimiento: guiaHeras(
+    "Agente 3 · Análisis de estadísticas",
+    [HERAS.comun, HERAS.estadisticas, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+    ["V02", "V05", "V06", "V07", "V10"],
+  ),
   salida: SalidaEstadisticas,
 };
 
@@ -222,9 +394,16 @@ const SalidaTendencias = z.object({
       nombre: z.string(),
       descripcion: z.string().describe("Qué es la tendencia, en una o dos oraciones."),
       plataforma: z.string(),
+      mercado: z.string().describe("País o idioma y nicho donde lo verificaste."),
+      estado: z
+        .enum(["referencia", "patron", "respaldada", "en-revision"])
+        .describe("referencia: un caso aislado. patron: rinde en varias cuentas pero sin crecimiento probado. respaldada: 2+ cuentas independientes del nicho sobre su mediana y adopción en aumento. en-revision: evidencia contradictoria o vieja."),
+      cuentasIndependientes: z.number().nullable().describe("Cuántas cuentas independientes del nicho la usan y superan su mediana."),
+      adopcion: z.string().describe("Uso en dos ventanas iguales (por ejemplo: 2 de 20 cuentas → 6 de 20 en dos semanas). \"ND\" si no lo mediste."),
       etapa: z.enum(["emergente", "creciendo", "pico", "saturada"]),
       encajeConElCliente: z.string().describe("En una oración: si es relevante para el nicho y el foco del cliente, y por qué. Sin proponer piezas."),
       ventana: z.string().describe("Cuánto tiempo útil le queda, estimado."),
+      fechaDeRevision: z.string().describe("Cuándo volver a verificarla antes de usarla."),
       respaldo: z.array(Respaldo).describe("Cuentas concretas donde ya muestra números."),
     }),
   ),
@@ -236,7 +415,7 @@ export const tendencias: AgentDef<typeof SalidaTendencias> = {
   nombre: "Tendencias",
   area: "inteligencia",
   resumen:
-    "Detecta formatos, sonidos, temas y estéticas que están creciendo en el nicho del cliente (por ejemplo, diseño). Solo cuentan si ya muestran números en otras cuentas.",
+    "Detecta formatos, sonidos, temas y estéticas que crecen en el nicho del cliente. Solo es tendencia si rinde en 2+ cuentas independientes y su uso está creciendo.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: [],
@@ -249,12 +428,20 @@ export const tendencias: AgentDef<typeof SalidaTendencias> = {
   instrucciones: `Tu rol: Detector de tendencias. Corrés en paralelo al análisis de estadísticas y alimentás al Estratega.
 
 Método:
-1. Buscá formatos, sonidos, temas, estructuras y estéticas que estén creciendo en el nicho del cliente (si es diseño, también las tendencias visuales y de diseño del momento) y en nichos vecinos de su mismo público.
-2. Una tendencia solo cuenta si ya muestra números en otras cuentas: piezas concretas que superan el promedio de esas cuentas. Sin eso va a "descartado".
-3. Ubicá cada tendencia en su etapa (emergente, creciendo, pico, saturada). Priorizá las que están emergiendo o creciendo; una saturada solo vale si hay una vuelta de tuerca clara.
-4. Decí si es relevante para el nicho y el foco del cliente. Una tendencia que no sirve al foco se marca así aunque esté explotando.
-5. Si viene de otro nicho, es nivel 3: explicá por qué aplicaría al nicho y marcá que conviene probarla con Experimentación.
-6. El respaldo son piezas de otras cuentas: no cites piezas del propio cliente.${SOLO_ANALISIS}`,
+1. Definí plataforma, país o idioma, nicho y período. Registrá por separado el formato (cómo se organiza el relato), el sonido exacto y el tema: si aparecen juntos, no des por hecho cuál es la causa.
+2. Buscá candidatos en el nicho del cliente (si es diseño, también las tendencias visuales y de diseño del momento) y en nichos vecinos de su mismo público. Otro rubro en la misma red sirve para descubrir maneras de contar; la recomendación final necesita evidencia en el nicho y mercado del cliente.
+3. Por cada pieza externa: link, cuenta, fecha, vistas, mediana de esa cuenta y múltiplo. Para un sonido, cuál es y qué función cumple.
+4. Repetición independiente: hacen falta al menos 2 cuentas externas independientes del nicho que superen su referencia habitual. Republicaciones, colaboraciones y campañas compartidas cuentan una sola vez.
+5. Crecimiento: en un grupo estable de cuentas, compará dos ventanas de igual duración y decí cuántas usaron el patrón en cada una. Que una pieza siga sumando vistas no prueba adopción.
+6. Estado: referencia (caso aislado), patrón (rinde en varias cuentas, sin crecimiento probado), respaldada (cumple 4 y 5) o en revisión. Solo las respaldadas se recomiendan; las otras quedan como observación con lo que faltaría verificar.
+7. Relevancia: si sirve al nicho y al foco del cliente, y si el sonido está disponible para su perfil y región. Si la adopción sube y el rendimiento relativo cae, marcá desgaste.
+
+Si ningún candidato llega a respaldada, el resultado correcto es decirlo en el resumen: "sin tendencias verificadas para este período", con la lista de observación. El respaldo son piezas de otras cuentas: no cites piezas del propio cliente.${SOLO_ANALISIS}`,
+  conocimiento: guiaHeras(
+    "Agente 4 · Tendencias",
+    [HERAS.comun, HERAS.tendencias, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+    ["V04", "V08", "V09", "V10"],
+  ),
   salida: SalidaTendencias,
 };
 
@@ -299,7 +486,20 @@ Método:
    - Apuestas a probar: hipótesis nivel 3 que Experimentación debería validar.
 4. Si es una actualización mensual, cambiá solo lo que la evidencia nueva justifica y explicá cada cambio.
 5. Sé concreto: la ficha la leen otros agentes como instrucciones. Nada de frases genéricas tipo "contenido de valor".
-6. Tu ficha es lo que recibe Dirección creativa para idear. Vos no ideás piezas: definís hacia dónde ir y con qué evidencia, y Dirección creativa lo convierte en ideas de videos, carruseles y publicaciones.`,
+6. Tu ficha es lo que recibe Dirección creativa para idear. Vos no ideás piezas: definís hacia dónde ir y con qué evidencia, y Dirección creativa lo convierte en ideas de videos, carruseles y publicaciones.
+
+Criterios de la guía para armar la ficha:
+- Respetá cómo vienen los análisis: datos observados, hipótesis y lo que falta (ND) por separado. Una hipótesis de Audiencia o un patrón sin crecimiento de Tendencias no se vuelven regla en la ficha: van a "apuestas a probar".
+- Objetivo y público: distinguí seguidor ideal (comparte la inquietud) de cliente ideal (ya busca una solución), y escribí el cambio que ofrece la marca en tres columnas: de dónde parte la persona, a qué resultado llega y con qué medio (V07). Si el foco es comunidad, el "medio" es el contenido y la comunidad; si es ventas, la oferta.
+- Pilares: elegí territorios que sigan teniendo sentido en cinco años (V07) y que se apoyen en preguntas reales del público de Audiencia.
+- Diferencial: tiene que pasar la prueba de reemplazo de Competencia (V09). Si las piezas del cliente son intercambiables, el diferencial dice qué prueba propia lo vuelve defendible.
+- KPI: con la línea base de Estadísticas (mediana y media) y separados por etapa: descubrimiento, comunidad y venta según el foco.
+- Apuestas a probar: con señales inestables o sin piezas ganadoras, reservá más espacio para explorar; pasá a 80/20 recién cuando varias piezas confirmen una idea (tabla de decisiones de la guía).`,
+  conocimiento: guiaHeras(
+    "Estratega de posicionamiento (la guía no tiene un apartado propio: usá el acuerdo común, las decisiones y los videos de oferta y diferencia)",
+    [HERAS.comun, HERAS.decisiones, HERAS.metodo],
+    ["V07", "V09"],
+  ),
   salida: SalidaEstratega,
 };
 
