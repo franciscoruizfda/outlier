@@ -119,7 +119,7 @@ En una pantalla con un dibujo o gráfico no va el subtítulo común: va un **pat
 
 ## Estética de las pantallas en blanco y negro (4 capturas de Ger, 13/12)
 
-Ger pasó cuatro pantallas como modelo (P1, P2, P14, P15). Ficha completa en la memoria: `formacion\ger\14-pantallas-blanco-y-negro.md`. Lo que tienen en común:
+Ger pasó cuatro pantallas como modelo (P1, P2, P14, P15). Ficha completa en la memoria: `formacion\ger\11-pantallas-blanco-y-negro.md`. Lo que tienen en común:
 
 - **Monocromo:** fondo blanco roto o gris claro (nunca blanco puro y plano), o negro. Siempre con **viñeta** en las esquinas y **grano**.
 - **Un solo objeto central** (cerebro 3D, ilustración) y el texto repartido **arriba y abajo** del objeto, o debajo de la figura. Conjunto centrado.
