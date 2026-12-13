@@ -114,8 +114,8 @@ Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negr
 - Las líneas chicas de un patrón nunca quedan centradas ni flotando: van pegadas a la palabra grande, como en sus capturas. Antes de entregar se revisan los patrones uno por uno con captura.
 - Pendiente de que Ger confirme: si las chicas de los patrones van en 50 (lo que dictó) o en 60 (como quedaron en Pablo R1 dentro de Premiere).
 
-## Altura de los subtítulos (marca de Ger, 13/12)
+## Altura de los subtítulos (regla de Ger, 13/12)
 
-Con la persona en cámara, los subtítulos y los patrones van con el **centro del bloque a un 64 % de la altura del cuadro** (y ≈ 1232 de 1920), centrados a lo ancho. Es la línea guía que Ger marcó en su captura; más abajo (72 %) le resulta incómodo de leer y además pasa la zona segura de Instagram. Si un bloque alto llega a tapar la boca, se alinea para que su borde superior no pase de la barbilla. Sobre B-roll y pantallas sigue valiendo centrar el texto en la toma o repartirlo según el diseño. Se comprueba midiendo la tinta en un cuadro exportado.
+Con la persona en cámara, los subtítulos y los patrones van con el **centro del bloque a la altura del pecho o el escote de la persona**, centrados a lo ancho. No es un porcentaje fijo: cambia con el encuadre. Ger marcó su línea en dos videos y cayó al 64 % del alto en Pablo R1 y al 54 % en VHT V1 (TLPZ), en los dos casos a esa altura del cuerpo. Nunca tapa la boca ni la barbilla; si un bloque alto llega ahí, se alinea para que su borde superior no pase de la barbilla. En cada video nuevo se busca esa altura, se le muestra a Ger una captura con la línea y recién ahí se fija. Sobre B-roll y pantallas sigue valiendo centrar el texto en la toma o repartirlo según el diseño. Se comprueba midiendo la tinta en un cuadro exportado.
 
 Lección: cuando Ger manda una captura con una guía marcada, la referencia es la guía, no donde está el texto en ese momento. Ante la duda, preguntar qué marca antes de mover todo.
