@@ -396,7 +396,7 @@ Cada número sale del material o de datos públicos que verificaste en la web (m
 };
 
 /* ------------------------------------------------------------------ */
-/* Tendencias                                                          */
+/* Formatos ganadores (antes "Tendencias"; el id sigue siendo "tendencias") */
 /* ------------------------------------------------------------------ */
 
 const PLATAFORMAS_TENDENCIAS = "YouTube (videos largos), YouTube Shorts, TikTok, Instagram (Reels y carruseles) y directos (Twitch, Kick o YouTube en vivo)";
@@ -405,54 +405,76 @@ const SalidaTendencias = z.object({
   contexto: z.object({
     momento: z
       .string()
-      .describe("Qué está pasando ahora en el nicho (lanzamientos, temporadas, actualizaciones, eventos), con fechas, y qué cambió para el contenido. Uno o dos párrafos."),
-    periodo: z.string().describe("Fechas exactas analizadas. Por defecto las últimas 2 semanas; nunca más de un mes."),
+      .describe("Qué está pasando ahora en el nicho (lanzamientos, temporadas, actualizaciones, eventos), con fechas, y cómo eso cambia qué formatos rinden. Uno o dos párrafos."),
+    periodo: z.string().describe("Fechas exactas analizadas. Por defecto las últimas 2 semanas; si hay pocos datos, hasta 4 semanas como máximo."),
     plataformasRevisadas: z
       .array(
         z.object({
           plataforma: z.string(),
           revisada: z.boolean().describe("true si mediste piezas reales con sus números en esta plataforma."),
-          nota: z.string().describe("Qué miraste (cuentas, búsquedas, cantidad de piezas) o, si no pudiste, qué faltó."),
+          nota: z.string().describe("Qué miraste (rankings, cuentas, búsquedas, cantidad de piezas) o, si no pudiste, qué faltó."),
         }),
       )
       .describe(`Una fila por cada plataforma: ${PLATAFORMAS_TENDENCIAS}.`),
   }),
-  resumen: z.string().describe("Dos o tres oraciones: lo que más se está consumiendo del nicho en este momento y qué conviene aprovechar primero."),
-  tendencias: z
+  resumen: z
+    .string()
+    .describe("Dos o tres oraciones: qué formatos les dan más vistas a los creadores más vistos del nicho en este momento y cuál conviene probar primero para el cliente."),
+  creadoresTop: z
     .array(
       z.object({
-        nombre: z.string().describe("Título corto de la tendencia, de una línea."),
-        formato: z.enum(["video-corto", "video-largo", "directo", "carrusel-o-imagen", "varios"]),
-        plataformas: z.array(z.string()).describe("Solo las plataformas donde la verificaste con números."),
-        origen: z
-          .enum(["nicho", "otro-nicho"])
-          .describe("nicho: funciona dentro del nicho del cliente. otro-nicho: un formato que funciona con el mismo público en otro tema y se puede llevar al nicho."),
-        tipo: z.enum(["formato", "sonido", "tema", "estructura", "estetica"]),
-        explicacion: z
-          .string()
-          .describe("Uno o dos párrafos: qué está funcionando y por qué ahora, y qué hacer con eso (el formato o el ángulo a aprovechar y cómo adaptarlo al cliente). Sin títulos, ganchos ni guiones de piezas concretas: eso lo hace Dirección creativa."),
-        estado: z
-          .enum(["referencia", "patron", "respaldada", "en-revision"])
-          .describe("referencia: un caso aislado. patron: rinde en varias cuentas pero sin crecimiento probado. respaldada: 2+ cuentas independientes sobre su mediana y adopción en aumento. en-revision: evidencia contradictoria o vieja."),
-        etapa: z.enum(["emergente", "creciendo", "pico", "saturada"]),
-        cuentasIndependientes: z.number().nullable().describe("Cuántas cuentas independientes la usan y superan su mediana."),
-        adopcion: z.string().describe("Uso en dos ventanas iguales (por ejemplo: 2 de 20 cuentas → 6 de 20 en una semana). \"ND\" si no lo mediste."),
-        mercado: z.string().describe("País o idioma y nicho donde lo verificaste."),
-        ventana: z.string().describe("Cuánto tiempo útil le queda, estimado."),
-        fechaDeRevision: z.string().describe("Cuándo volver a verificarla antes de usarla."),
-        respaldo: z.array(Respaldo).describe("Piezas concretas de otras cuentas con sus números."),
+        cuenta: z.string().describe("@cuenta o nombre del canal."),
+        plataforma: z.string(),
+        link: z.string().describe("Link al canal o perfil."),
+        vistasDelPeriodo: z.string().describe("Vistas (o espectadores en directo) que sumó en el período, o la mejor estimación pública marcada como aproximada. \"ND\" si no se pudo medir."),
+        medianaPorPieza: z.string().describe("Vistas medianas por pieza de la cuenta, para calcular múltiplos. \"ND\" si no se pudo medir."),
+        formatosQueMasLeRinden: z.array(z.string()).describe("Nombres de los formatos (los mismos de la lista formatos) de sus piezas con más vistas del período."),
       }),
     )
-    .describe("Primero las respaldadas, ordenadas por cuánto pueden servir al foco del cliente; después las que quedan en observación."),
-  descartado: z.array(Descartado).describe("Tendencias vistas pero sin números en otras cuentas, viejas para el momento actual, o que no encajan."),
+    .describe("Los creadores que más vistas consiguen en el nicho en el período, ordenados de más a menos. Entre 8 y 15, mezclando plataformas. No incluyas al cliente."),
+  formatos: z
+    .array(
+      z.object({
+        nombre: z.string().describe("Nombre corto del formato, descrito por su dinámica y no por el tema (por ejemplo: \"Reto 1 contra 1 con castigo\", \"Desafío con restricción absurda\", \"Ranking de peor a mejor\")."),
+        dinamica: z
+          .string()
+          .describe("Cómo es el formato, independientemente del tema: cuántas personas participan y qué rol cumple cada una, cuál es la premisa o la regla, qué está en juego, cómo avanza y cómo termina. Uno o dos párrafos."),
+        porQueRinde: z.string().describe("Por qué consigue más vistas que el resto del contenido de esas cuentas: qué tensión, curiosidad o promesa genera. Una o dos oraciones."),
+        comoLlevarloAlCliente: z
+          .string()
+          .describe("Cómo adaptar el formato al cliente, a su foco (ventas o comunidad), a sus recursos (por ejemplo, si necesita un segundo jugador) y al momento del nicho. Sin títulos, ganchos ni guiones: eso lo hace Dirección creativa."),
+        duracion: z.enum(["video-corto", "video-largo", "directo", "carrusel-o-imagen", "varios"]),
+        plataformas: z.array(z.string()).describe("Solo las plataformas donde lo verificaste con números."),
+        origen: z
+          .enum(["nicho", "otro-nicho"])
+          .describe("nicho: lo usan los creadores top del nicho. otro-nicho: lo usan los creadores top de otro tema con un público parecido y se puede llevar al nicho."),
+        creadoresQueLoUsan: z.number().nullable().describe("Cuántos de los creadores top (u otros grandes, si es de otro nicho) lo usan en el período."),
+        vistasTipicas: z.string().describe("Rango de vistas típico de las piezas de este formato en el período (por ejemplo: 400k a 2M en Shorts)."),
+        multiploSobreMediana: z.string().describe("Cuánto rinde contra la mediana de cada cuenta que lo usa (por ejemplo: x2,5 promedio en 5 cuentas). \"ND\" si no se pudo medir."),
+        estado: z
+          .enum(["probado", "prometedor", "en-revision"])
+          .describe("probado: 2 o más creadores top independientes lo usan y rinde 2× o más su mediana. prometedor: rinde fuerte pero en una sola cuenta grande o sin medianas medidas. en-revision: datos contradictorios o viejos para el momento actual."),
+        ejemplos: z.array(Respaldo).describe("Piezas concretas de los creadores top con sus números (de 2 a 4)."),
+      }),
+    )
+    .describe("Los formatos ordenados por cuántas vistas les dan a los creadores top (primero los probados). Entre 4 y 8."),
+  temasDelMomento: z
+    .array(
+      z.object({
+        tema: z.string(),
+        explicacion: z.string().describe("Una o dos oraciones: qué tema del nicho está tirando ahora y en qué formatos de la lista funciona mejor."),
+      }),
+    )
+    .describe("Secundario: los temas del momento (una temporada, un evento, una actualización) que convienen para rellenar los formatos. Como mucho 4."),
+  descartado: z.array(Descartado).describe("Formatos que se vieron pero no alcanzan: sin números, viejos para el momento actual o que no encajan con el cliente."),
 });
 
 export const tendencias: AgentDef<typeof SalidaTendencias> = {
   id: "tendencias",
-  nombre: "Tendencias",
+  nombre: "Formatos ganadores",
   area: "inteligencia",
   resumen:
-    "Detecta lo que más se está consumiendo del nicho en todas las redes y formatos (cortos, largos, directos), en las últimas semanas y según el momento del nicho. Solo es tendencia si rinde en 2+ cuentas independientes y su uso está creciendo.",
+    "Busca a los creadores con más vistas del nicho en todas las redes y desarma qué formatos les dan esas vistas (retos entre jugadores, desafíos, rankings, lo que sea), más allá del tema. Un formato cuenta como probado si rinde en 2+ creadores top.",
   modos: ["agencia", "usuario"],
   estado: "listo",
   insumos: [],
@@ -462,28 +484,31 @@ export const tendencias: AgentDef<typeof SalidaTendencias> = {
   materiales: ["contexto", "competencia", "referencias"],
   web: true,
   esfuerzo: "medium",
-  instrucciones: `Tu rol: Detector de tendencias. Corrés en paralelo al análisis de estadísticas y alimentás al Estratega.
+  instrucciones: `Tu rol: Analista de formatos ganadores. Corrés en paralelo al análisis de estadísticas y alimentás al Estratega.
 
-Tu pregunta es qué se está consumiendo más del nicho del cliente en este momento, en cualquier formato y red. No partas del tipo de contenido que hace el cliente: mirá el nicho entero (por ejemplo, si el cliente hace Shorts de Fortnite, igual revisá los videos largos, los directos, TikTok e Instagram de Fortnite).
+Tu pregunta no es "de qué se habla en el nicho" sino "qué formatos les dan más vistas a los creadores que más vistas consiguen en el nicho". Un formato es la dinámica del contenido, no su tema: por ejemplo, en Fortnite, "reto entre 2 jugadores con castigo para el que pierde", "ganar solo con armas grises", "1 contra 100", "ranking de skins de peor a mejor" o "reaccionar a clips de suscriptores" son formatos; "la temporada nueva" o "el arma nueva" son temas. Los temas cambian cada semana, los formatos ganadores duran más y son lo que el cliente puede copiar.
+
+No partas del contenido que hace el cliente ni de cuentas parecidas a él: mirá a los que más vistas sacan en el nicho entero, en cualquier red y duración.
 
 Método:
-1. Ubicá el momento del nicho antes de buscar nada. Averiguá qué cambió en las últimas semanas (lanzamientos, temporadas nuevas, actualizaciones, eventos, polémicas) y escribilo en contexto.momento con fechas. Si el material de contexto del cliente lo describe, partí de ahí. Lo que funcionaba antes de un cambio grande no cuenta como tendencia actual salvo que siga rindiendo después del cambio.
-2. Período: por defecto las últimas 2 semanas; si hay pocos datos, ampliá hasta un mes como máximo. Nunca analices más de un mes. Escribí las fechas exactas en contexto.periodo.
-3. Recorré todas las plataformas: ${PLATAFORMAS_TENDENCIAS}. En cada una buscá las piezas del nicho con más vistas del período, no solo cuentas parecidas al cliente. Si una plataforma no la pudiste medir con números, marcala como no revisada y decí qué faltó; nunca completes una plataforma por defecto.
-4. Registrá por separado el formato (cómo se organiza el relato), el sonido exacto y el tema: si aparecen juntos, no des por hecho cuál es la causa.
-5. Por cada pieza externa: link, cuenta, fecha, vistas, mediana de esa cuenta y múltiplo. Para un directo: espectadores promedio o pico contra lo habitual de ese canal.
-6. Repetición independiente: hacen falta al menos 2 cuentas independientes con piezas que rindan 2× o más su mediana habitual. Republicaciones, colaboraciones y campañas compartidas cuentan una sola vez.
-7. Crecimiento: en un grupo estable de cuentas, compará dos ventanas de igual duración dentro del período (por ejemplo, semana 1 contra semana 2) y decí cuántas usaron el patrón en cada una. Que una pieza siga sumando vistas no prueba adopción.
-8. Formatos de otros nichos: también buscá formatos que estén funcionando con el mismo público en otros temas (no hace falta que sean del nicho) y que se puedan llevar al nicho del cliente. Van con origen "otro-nicho" y su respaldo son las cuentas de ese otro tema.
-9. Estado: referencia (caso aislado), patrón (rinde en varias cuentas, sin crecimiento probado), respaldada (cumple 6 y 7) o en revisión. Solo las respaldadas se recomiendan; las otras quedan como observación con lo que faltaría verificar. Si la adopción sube y el rendimiento relativo cae, marcá desgaste.
+1. Momento del nicho. Antes de buscar, ubicá qué cambió en las últimas semanas (temporadas, actualizaciones, eventos) y escribilo en contexto.momento con fechas. Si el material de contexto del cliente lo describe, partí de ahí. Sirve para entender qué formatos se reactivan o caen con el cambio.
+2. Período: por defecto las últimas 2 semanas; si hay pocos datos, hasta 4 semanas. Escribí las fechas exactas en contexto.periodo.
+3. Creadores top. En cada plataforma (${PLATAFORMAS_TENDENCIAS}) buscá quiénes concentran más vistas del nicho en el período: rankings públicos (por ejemplo Social Blade, TwitchTracker, Streams Charts), las búsquedas del nicho ordenadas por vistas, las piezas más vistas de la semana y los canales que aparecen una y otra vez. Elegí entre 8 y 15 creadores, en el idioma o mercado del cliente primero y los globales más grandes después. Anotá sus vistas del período y su mediana por pieza. Si una plataforma no la pudiste medir, marcala como no revisada y decí qué faltó; nunca la completes por defecto.
+4. Desarmá sus piezas más vistas. De cada creador top tomá sus 3 a 5 piezas con más vistas del período y clasificalas por formato (la dinámica: cuántos participan, cuál es la regla, qué está en juego, cómo termina), separado del tema y del sonido. Si dos piezas comparten tema pero no dinámica, son formatos distintos.
+5. Rankeá los formatos. Por cada formato: cuántos creadores top lo usan, rango de vistas típico y múltiplo contra la mediana de cada cuenta. Un formato que aparece en las piezas más vistas de varios creadores grandes vale más que un tema que se repite. Republicaciones, colaboraciones entre ellos y campañas compartidas cuentan una sola vez.
+6. Estado: probado (2 o más creadores top independientes, 2× o más su mediana), prometedor (rinde fuerte en una sola cuenta grande o sin medianas medidas) o en revisión. Primero van los probados.
+7. Otros nichos: buscá también entre los creadores más vistos de temas vecinos con un público parecido (otros juegos, retos, entretenimiento) formatos que se puedan llevar al nicho del cliente. Van con origen "otro-nicho".
+8. Temas del momento: al final, como mucho 4 temas actuales que convienen para rellenar esos formatos, diciendo en cuál funciona mejor cada uno. Es secundario: el análisis principal son los formatos.
 
-Cómo escribir cada tendencia: un título corto y una explicación de uno o dos párrafos con qué está funcionando, por qué ahora y qué hacer con eso (el formato o el ángulo a aprovechar y cómo adaptarlo al cliente y a su foco). Nada más: los números van en sus campos y en el respaldo.
+Cómo escribir cada formato: un nombre corto que describa la dinámica, la dinámica en uno o dos párrafos, por qué rinde, y cómo llevarlo al cliente según su foco y sus recursos (si el formato pide un segundo jugador o un invitado, decilo). Los números van en sus campos y en los ejemplos.
 
-Si ningún candidato llega a respaldada, decilo en el resumen: "sin tendencias verificadas para este período", con la lista de observación. El respaldo son piezas de otras cuentas: no cites piezas del propio cliente.
+Los ejemplos son piezas de los creadores top: no cites piezas del propio cliente. Si no encontraste ningún formato probado, decilo en el resumen con lo que faltaría medir.
 
-Tu trabajo es analizar. Podés decir qué formato o ángulo conviene aprovechar, pero no escribas piezas concretas (títulos, ganchos, guiones o publicaciones para el cliente): eso lo hace Dirección creativa a partir de la ficha del Estratega.`,
+La guía de abajo habla de "tendencias": usá sus criterios de verificación (medianas, múltiplos, cuentas independientes, separar formato de tema y sonido) para validar formatos.
+
+Tu trabajo es analizar. Podés decir qué formato conviene probar y cómo adaptarlo, pero no escribas piezas concretas (títulos, ganchos, guiones o publicaciones para el cliente): eso lo hace Dirección creativa a partir de la ficha del Estratega.`,
   conocimiento: guiaHeras(
-    "Agente 4 · Tendencias",
+    "Agente 4 · Formatos ganadores",
     [HERAS.comun, HERAS.tendencias, HERAS.decisiones, HERAS.redes, HERAS.metodo],
     ["V04", "V08", "V09", "V10"],
   ),
@@ -534,7 +559,7 @@ Método:
 6. Tu ficha es lo que recibe Dirección creativa para idear. Vos no ideás piezas: definís hacia dónde ir y con qué evidencia, y Dirección creativa lo convierte en ideas de videos, carruseles y publicaciones.
 
 Criterios de la guía para armar la ficha:
-- Respetá cómo vienen los análisis: datos observados, hipótesis y lo que falta (ND) por separado. Una hipótesis de Audiencia o un patrón sin crecimiento de Tendencias no se vuelven regla en la ficha: van a "apuestas a probar".
+- Respetá cómo vienen los análisis: datos observados, hipótesis y lo que falta (ND) por separado. Una hipótesis de Audiencia o un formato que Formatos ganadores marcó como prometedor o en revisión no se vuelven regla en la ficha: van a "apuestas a probar".
 - Objetivo y público: distinguí seguidor ideal (comparte la inquietud) de cliente ideal (ya busca una solución), y escribí el cambio que ofrece la marca en tres columnas: de dónde parte la persona, a qué resultado llega y con qué medio (V07). Si el foco es comunidad, el "medio" es el contenido y la comunidad; si es ventas, la oferta.
 - Pilares: elegí territorios que sigan teniendo sentido en cinco años (V07) y que se apoyen en preguntas reales del público de Audiencia.
 - Diferencial: tiene que pasar la prueba de reemplazo de Competencia (V09). Si las piezas del cliente son intercambiables, el diferencial dice qué prueba propia lo vuelve defendible.

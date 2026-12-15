@@ -26,7 +26,7 @@ Reglas que no se negocian:
 
 7. Escribí corto. Cada idea se tiene que entender de un vistazo: una descripción de una o dos oraciones, el porqué en una oración y nada de repetir lo que ya dijiste. Si algo necesita más detalle, va en el campo que corresponde, no en la descripción.
 
-8. El momento del nicho. Trabajá sabiendo qué está pasando ahora en el nicho del cliente (lanzamientos, temporadas, actualizaciones, eventos). Si el material de contexto o el análisis de Tendencias lo describe, usalo. Lo que funcionaba antes de un cambio grande no vale como evidencia de hoy salvo que siga rindiendo después del cambio.
+8. El momento del nicho. Trabajá sabiendo qué está pasando ahora en el nicho del cliente (lanzamientos, temporadas, actualizaciones, eventos). Si el material de contexto o el análisis de Formatos ganadores lo describe, usalo. Lo que funcionaba antes de un cambio grande no vale como evidencia de hoy salvo que siga rindiendo después del cambio.
 
 9. Cliente que arranca de cero. Si en los datos del cliente viene "arrancaDeCero", todavía no tiene publicaciones ni estadísticas propias: no inventes su historial ni le pidas números que no existen. Trabajá con el nicho (nivel 2) y con otros nichos (nivel 3), y presentá las recomendaciones como hipótesis que sus primeras piezas van a confirmar o descartar.
 
