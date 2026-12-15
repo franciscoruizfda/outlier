@@ -44,3 +44,9 @@ Una pista principal sin aire muerto, con el ritmo del modo.
 
 ## En el plan
 `segmentos[]` (id, fuente, entrada, salida, `corteAudio` para J/L con el segmento anterior, nota), `estructura[]`, `duracionObjetivo`.
+
+## Revisar cada corte palabra por palabra (corrección de Ger, VHT 3, 14/12)
+
+- Después de cortar, se transcribe de nuevo el audio cortado y se revisa cada corte contra las palabras. Ninguna frase puede quedar comida al principio ni al final de un segmento. En VHT 3, 9 de 17 cortes comían la cola de la frase ("lo veo más adelante", "déjame pensarlo") y Ger tuvo que marcarlo.
+- Al alargar un corte se agregan solo los cuadros justos (2 a 9) y se corre todo lo que viene después, para que subtítulos, carteles, zooms y sonidos no se desfasen.
+- Antes de mostrar una previa, revisá este punto. No lo dejes para que lo encuentre Ger.
