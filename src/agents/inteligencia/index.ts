@@ -149,7 +149,7 @@ export const audiencia: AgentDef<typeof SalidaAudiencia> = {
   estado: "listo",
   insumos: [],
   insumosOpcionales: ["onboarding"],
-  siguientes: ["competencia"],
+  siguientes: ["competencia", "estratega"],
   materiales: ["contexto", "estadisticas", "comentarios", "contenido"],
   web: true,
   esfuerzo: "high",
@@ -252,13 +252,14 @@ export const competencia: AgentDef<typeof SalidaCompetencia> = {
     "Qué hacen bien otras cuentas, qué dejan sin resolver y qué podría demostrar mejor el cliente: qué tomar y cómo diferenciarnos.",
   modos: ["agencia", "usuario"],
   estado: "listo",
-  insumos: ["audiencia"],
-  siguientes: ["estadisticas"],
+  insumos: [],
+  insumosOpcionales: ["audiencia"],
+  siguientes: ["estratega"],
   sinNivel1: true,
   materiales: ["contexto", "competencia", "referencias"],
   web: true,
   esfuerzo: "high",
-  instrucciones: `Tu rol: Analista de competencia. Recibís el análisis de audiencia aprobado.
+  instrucciones: `Tu rol: Analista de competencia. Si ya hay un análisis de audiencia aprobado, partí de él; si no, trabajá con los materiales del cliente.
 
 Analizás a los otros, no al cliente. Todo el respaldo, las piezas destacadas y los patrones salen de cuentas de otros creadores: el cliente no es su propia competencia, así que nunca cites sus piezas como evidencia (en este análisis no hay nivel 1; el respaldo es nivel 2 o 3). Sus números aparecen solo en "comparacionConElCliente", para ver la distancia.
 
@@ -367,7 +368,8 @@ export const estadisticas: AgentDef<typeof SalidaEstadisticas> = {
   modos: ["agencia", "usuario"],
   estado: "listo",
   necesitaHistorial: true,
-  insumos: ["competencia"],
+  insumos: [],
+  insumosOpcionales: ["competencia"],
   siguientes: ["estratega"],
   materiales: ["estadisticas", "contenido", "comercial"],
   web: true,

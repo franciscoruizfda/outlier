@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { decidir, ejecutar, encolarDesbloqueados, entregarResultado, iniciarConsulta, iniciarEntrega } from "@/engine/motor";
+import { decidir, ejecutar, encolarDesbloqueados, entregarResultado, estadoDelCiclo, iniciarConsulta, iniciarEntrega } from "@/engine/motor";
 import { linkValido, piezasDesdeEntrega, traerGuionesAprobados, type EstadoPieza } from "@/engine/piezas";
 import { claveCorrecta, claveEquipo, COOKIE_SESION, esMiembro, firmarSesion, leerSesion, type Miembro } from "@/core/sesion";
 
@@ -138,12 +138,35 @@ export async function correrAgente(fd: FormData) {
   redirect(volver.startsWith(`/clientes/${clienteId}/`) ? volver : `/clientes/${clienteId}/entregas/${id}`);
 }
 
+/** Pedidos de chat que en realidad piden rehacer la entrega del ciclo ("rehacé el análisis", "nueva versión"). */
+const PIDE_NUEVA_VERSION =
+  /\b(rehac[eé]|rehacer|rehac[eé]lo|rehaz|volv[eé] a (hacer|correr|armar|generar)|hac[eé]lo de nuevo|corr[eé]lo de nuevo|nueva versi[oó]n|otra versi[oó]n|una v\d)/i;
+
 /** Chat con un agente: una pregunta o pedido libre que responde en su pantalla. */
 export async function preguntarAgente(fd: FormData) {
   await miembroActual();
   const clienteId = texto(fd, "clienteId");
   const agenteId = texto(fd, "agenteId");
   const destino = `/clientes/${clienteId}/agentes/${agenteId}`;
+  // Si el pedido es rehacer la entrega, va como nueva versión del ciclo (cuenta para desbloquear
+  // a los siguientes y aparece en la tarjeta). Si no se puede (por ejemplo, hay una pendiente), queda como consulta.
+  const pregunta = texto(fd, "pregunta");
+  if (PIDE_NUEVA_VERSION.test(pregunta)) {
+    let nueva: Awaited<ReturnType<typeof iniciarEntrega>> | null = null;
+    try {
+      const ciclo = await estadoDelCiclo(clienteId);
+      const nodo = ciclo.find((n) => n.agente.id === agenteId);
+      if (nodo && !["corriendo", "en-cola", "pendiente", "bloqueado", "no-aplica", "sin-razonamiento"].includes(nodo.estado))
+        nueva = await iniciarEntrega(clienteId, agenteId, pregunta);
+    } catch {
+      nueva = null;
+    }
+    if (nueva) {
+      if (nueva.ejecutor === "api") after(() => ejecutar(nueva.id, nueva.def, nueva.entrada));
+      revalidatePath(`/clientes/${clienteId}`);
+      redirect(`/clientes/${clienteId}/entregas/${nueva.id}`);
+    }
+  }
   let r: Awaited<ReturnType<typeof iniciarConsulta>>;
   try {
     r = await iniciarConsulta(clienteId, agenteId, texto(fd, "pregunta"));
