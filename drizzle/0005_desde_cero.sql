@@ -1,0 +1,1 @@
+ALTER TABLE "clientes" ADD COLUMN "desde_cero" boolean DEFAULT false NOT NULL;

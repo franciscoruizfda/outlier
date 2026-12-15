@@ -2,6 +2,11 @@ import { AbrirPorHash } from "./abrir-por-hash";
 import {
   BarChart3,
   ChevronRight,
+  Compass,
+  Eye,
+  Handshake,
+  Swords,
+  Wrench,
   MessageSquareText,
   Radio,
   Timer,
@@ -69,7 +74,51 @@ const PASOS = [
   },
 ];
 
-export function GuiaDatos() {
+/** Para un cliente que arranca de cero: no hay estadísticas, así que lo que más sirve es su punto de partida. */
+const PASOS_DESDE_CERO = [
+  {
+    icono: Compass,
+    titulo: "Punto de partida",
+    periodo: "Una vez",
+    tipo: "Contexto del cliente",
+    detalle:
+      "Quién es, qué sabe o qué ofrece, a quién le quiere hablar y qué quiere lograr en los primeros 90 días. Si ya tiene una comunidad en otro lado (amigos, clientes, otra red), contalo.",
+  },
+  {
+    icono: Wrench,
+    titulo: "Recursos y límites",
+    periodo: "Una vez",
+    tipo: "Contexto del cliente",
+    detalle:
+      "Cuánto tiempo por semana puede dedicarle, con qué graba y edita, si se muestra a cámara, en qué redes quiere estar y qué temas o formatos no quiere hacer.",
+  },
+  {
+    icono: Eye,
+    titulo: "Referentes",
+    periodo: "3 a 5 cuentas",
+    tipo: "Referencias",
+    detalle:
+      "Cuentas que le gustan, del nicho o de afuera, con el link y qué le gusta de cada una. Sirven para ubicar el estilo que busca.",
+  },
+  {
+    icono: Swords,
+    titulo: "Competencia que conoce",
+    periodo: "Las que tenga en mente",
+    tipo: "Competencia",
+    detalle:
+      "Cuentas que le hablan al mismo público. Si no conoce ninguna, Competencia las busca sola.",
+  },
+  {
+    icono: Handshake,
+    titulo: "Oferta",
+    periodo: "Si el foco es ventas",
+    tipo: "Comercial",
+    detalle: "Qué vende o va a vender, a qué precio y cómo se compra hoy.",
+  },
+];
+
+export function GuiaDatos({ desdeCero = false }: { desdeCero?: boolean }) {
+  if (desdeCero) return <GuiaDesdeCero />;
   return (
     <>
       <AbrirPorHash id="guia-datos" />
@@ -117,6 +166,63 @@ export function GuiaDatos() {
                 </div>
               </li>
             ))}
+          </ol>
+        </div>
+      </details>
+    </>
+  );
+}
+
+function GuiaDesdeCero() {
+  return (
+    <>
+      <AbrirPorHash id="guia-datos" />
+      <details
+        id="guia-datos"
+        open
+        className="group mb-3 scroll-mt-6 rounded-2xl border border-inteligencia/30 bg-inteligencia/[0.06]"
+      >
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-texto">
+          <ChevronRight className="size-4 text-inteligencia transition group-open:rotate-90" />
+          Arranca de cero: qué cargar
+        </summary>
+        <div className="space-y-3 px-4 pb-4">
+          <p className="text-xs leading-relaxed text-suave">
+            Todavía no hay estadísticas propias, así que Inteligencia trabaja
+            con el nicho: Audiencia estudia al público al que apunta,
+            Competencia y Tendencias miran qué funciona hoy, y el Estratega arma
+            una <b className="text-texto">ficha de arranque</b> para los
+            primeros 90 días. Análisis de estadísticas se habilita con la
+            primera publicación. Cuanto más claro el punto de partida, mejor la
+            ficha.
+          </p>
+          <ol className="space-y-2">
+            {PASOS_DESDE_CERO.map(
+              ({ icono: I, titulo, periodo, tipo, detalle }, i) => (
+                <li
+                  key={titulo}
+                  className="flex gap-3 rounded-xl border border-borde bg-fondo/40 p-3"
+                >
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-inteligencia/15 text-xs font-bold text-inteligencia">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-texto">
+                      <I className="size-4 text-inteligencia" /> {titulo}
+                      <span className="rounded-full border border-borde bg-panel-2 px-2 py-0.5 text-[11px] font-normal text-suave">
+                        {periodo}
+                      </span>
+                      <span className="text-[11px] font-normal text-tenue">
+                        Cargar como: {tipo}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-suave">
+                      {detalle}
+                    </p>
+                  </div>
+                </li>
+              ),
+            )}
           </ol>
         </div>
       </details>

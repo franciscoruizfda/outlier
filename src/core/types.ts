@@ -44,6 +44,11 @@ export interface AgentDef<Out extends z.ZodType = z.ZodType> {
    * (una pieza marcada "Publicada" o una entrega del Publicador aprobada). Growth y Comercial.
    */
   trasPublicar?: boolean;
+  /**
+   * Necesita el historial propio del cliente (sus estadísticas). Si el cliente arranca de cero, espera a la
+   * primera publicación y los agentes que lo usan de insumo trabajan sin él.
+   */
+  necesitaHistorial?: boolean;
   /** Su evidencia tiene que ser de otras cuentas: no acepta respaldo nivel 1 (piezas del propio cliente). */
   sinNivel1?: boolean;
   /** A quién le pasa el trabajo una vez aprobado. */
