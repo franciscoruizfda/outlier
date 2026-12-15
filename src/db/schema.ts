@@ -13,6 +13,8 @@ export const clientes = pgTable("clientes", {
   /** Link privado de la vista del cliente (/portal/<portal>). Se puede regenerar. */
   portal: uuid("portal").notNull().defaultRandom().unique(),
   canales: jsonb("canales").$type<{ plataforma: string; cuenta: string }[]>().notNull().default([]),
+  /** Arranca de cero: todavía no publicó o no tiene estadísticas propias. Estadísticas espera a la primera publicación. */
+  desdeCero: boolean("desde_cero").notNull().default(false),
   creadoEn: timestamp("creado_en", { withTimezone: true }).notNull().defaultNow(),
 });
 

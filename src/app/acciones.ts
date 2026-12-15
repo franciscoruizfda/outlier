@@ -70,11 +70,25 @@ export async function crearCliente(fd: FormData) {
       const [plataforma, ...resto] = l.split(":");
       return { plataforma: plataforma.trim(), cuenta: resto.join(":").trim() };
     });
+  const desdeCero = texto(fd, "punto") === "cero";
   const d = await db();
   const [c] = await d
     .insert(schema.clientes)
-    .values({ nombre, modo, foco, nicho: texto(fd, "nicho"), descripcion: texto(fd, "descripcion"), canales })
+    .values({ nombre, modo, foco, nicho: texto(fd, "nicho"), descripcion: texto(fd, "descripcion"), canales, desdeCero })
     .returning({ id: schema.clientes.id });
+  // Lo que se cuenta del arranque queda como material de contexto: lo leen todos los agentes.
+  const arranque = [
+    ["Punto de partida", texto(fd, "partida")],
+    ["Recursos y límites", texto(fd, "recursos")],
+    ["Referentes", texto(fd, "referentes")],
+  ].filter(([, v]) => v);
+  if (desdeCero && arranque.length)
+    await d.insert(schema.materiales).values({
+      clienteId: c.id,
+      tipo: "contexto",
+      titulo: "Punto de partida (arranca de cero)",
+      contenido: arranque.map(([t, v]) => `## ${t}\n${v}`).join("\n\n"),
+    });
   redirect(`/clientes/${c.id}`);
 }
 
@@ -212,6 +226,17 @@ export async function cambiarFoco(fd: FormData) {
   const foco = texto(fd, "foco") === "comunidad" ? "comunidad" : "ventas";
   const d = await db();
   await d.update(schema.clientes).set({ foco }).where(eq(schema.clientes.id, clienteId));
+  revalidatePath(`/clientes/${clienteId}`);
+  redirect(`/clientes/${clienteId}`);
+}
+
+/** Marca si el cliente arranca de cero (sin publicaciones ni estadísticas propias) o ya tiene historial. */
+export async function cambiarDesdeCero(fd: FormData) {
+  await miembroActual();
+  const clienteId = texto(fd, "clienteId");
+  const desdeCero = texto(fd, "punto") === "cero";
+  const d = await db();
+  await d.update(schema.clientes).set({ desdeCero }).where(eq(schema.clientes.id, clienteId));
   revalidatePath(`/clientes/${clienteId}`);
   redirect(`/clientes/${clienteId}`);
 }

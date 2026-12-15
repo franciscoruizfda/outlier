@@ -36,6 +36,13 @@
       "when": 1796921885795,
       "tag": "0004_piezas",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797293876229,
+      "tag": "0005_desde_cero",
+      "breakpoints": true
     }
   ]
 }

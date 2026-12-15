@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
-import { AlertTriangle, ArrowLeft, ArrowRight, Clapperboard, Clock3, Eye, FileText, HeartHandshake, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Clapperboard, Clock3, Eye, FileText, HeartHandshake, History, Lock, MessageSquarePlus, MessagesSquare, Library, Play, Plus, RefreshCw, Send, ShoppingBag, Sprout, Trash2 } from "lucide-react";
 import { db, schema } from "@/db";
 import { agente, existeAgente, ORDEN_CICLO } from "@/agents/registry";
 import { AREAS, TIPOS_MATERIAL } from "@/core/types";
 import { avisoFaltan, cicloDesde, entregasDelCliente, FALTA_PUBLICAR, yaPublico, type NodoCiclo } from "@/engine/motor";
-import { agregarMaterial, borrarCliente, borrarMaterial, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
+import { agregarMaterial, borrarCliente, borrarMaterial, cambiarDesdeCero, cambiarFoco, correrAgente, regenerarPortal } from "@/app/acciones";
 import { AREA_ESTILO, AvisoError, Boton, campo, Estado, IconoArea, Pildora, Seccion, Tarjeta, Titulo, Valor } from "@/app/ui";
 import { Refrescar } from "./refrescar";
 import { AreasCiclo } from "./areas-ciclo";
@@ -101,6 +101,32 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
                     name="foco"
                     value={valor}
                     title={`Cambiar el foco a ${texto.toLowerCase()}`}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-tenue transition hover:bg-panel hover:text-texto"
+                  >
+                    <I className="size-3" /> {texto}
+                  </button>
+                ),
+              )}
+            </form>
+            <form action={cambiarDesdeCero} className="inline-flex items-center gap-1 rounded-full border border-borde bg-panel-2 p-0.5 text-xs">
+              <input type="hidden" name="clienteId" value={id} />
+              <span className="px-2 text-tenue">Punto de partida</span>
+              {(
+                [
+                  { valor: "historial", texto: "Con historial", icono: History, activo: "bg-inteligencia/20 text-inteligencia ring-1 ring-inteligencia/40" },
+                  { valor: "cero", texto: "Desde cero", icono: Sprout, activo: "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40" },
+                ] as const
+              ).map(({ valor, texto, icono: I, activo }) =>
+                (valor === "cero") === cliente.desdeCero ? (
+                  <span key={valor} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${activo}`}>
+                    <I className="size-3" /> {texto}
+                  </span>
+                ) : (
+                  <button
+                    key={valor}
+                    name="punto"
+                    value={valor}
+                    title={valor === "cero" ? "Todavía no publicó o no tiene estadísticas propias" : "Ya tiene contenido y estadísticas"}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-tenue transition hover:bg-panel hover:text-texto"
                   >
                     <I className="size-3" /> {texto}
@@ -323,7 +349,7 @@ export default async function Cliente({ params, searchParams }: PageProps<"/clie
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Seccion titulo={`Material del cliente · ${materiales.length}`}>
-          <GuiaDatos />
+          <GuiaDatos desdeCero={cliente.desdeCero && !publico} />
           <Tarjeta className="mb-3">
             <form action={agregarMaterial} className="space-y-3">
               <input type="hidden" name="clienteId" value={id} />

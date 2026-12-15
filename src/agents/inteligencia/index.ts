@@ -39,6 +39,11 @@ const SOLO_ANALISIS = `
 
 Tu trabajo es solo analizar. No propongas ideas de contenido (videos, carruseles, publicaciones, títulos, ganchos o guiones para el cliente): eso lo hace Dirección creativa a partir de la ficha del Estratega. Entregá hallazgos con sus números y su respaldo, y conclusiones que el Estratega pueda usar para armar la ficha.`;
 
+/** Lo que cambia cuando el cliente arranca de cero (sin publicaciones ni estadísticas propias). */
+const desdeCero = (queHacer: string) => `
+
+Si el cliente arranca de cero (en sus datos viene "arrancaDeCero"): todavía no publicó o no tiene estadísticas propias, así que no hay respaldo de nivel 1 ni análisis de estadísticas. ${queHacer}`;
+
 /* ------------------------------------------------------------------ */
 /* Análisis de algoritmo / audiencia                                   */
 /* ------------------------------------------------------------------ */
@@ -161,7 +166,9 @@ Método:
 6. Señales del algoritmo. Qué está premiando cada plataforma con este cliente según sus números. Para cada señal, una explicación alternativa: una caída de vistas admite varias causas y un cociente bajo no demuestra una penalización.
 7. Hipótesis a refutar. Para tus conclusiones principales, qué dato las refutaría y con qué indicador se decide.
 
-Datos: si el cliente no cargó estadísticas ni comentarios, podés mirar en la web sus canales públicos (los de su contexto) para vistas, fechas y comentarios visibles. Marcá esos números como públicos y aproximados, bajá la confianza y listá en "faltaDeDatos" qué exportar y qué conclusión destrabaría (por ejemplo: "YouTube Studio → Audiencia → espectadores nuevos y recurrentes, 90 días"). Nunca inventes frases del público: si no leíste comentarios, "lenguaje" va vacío.${SOLO_ANALISIS}`,
+Datos: si el cliente no cargó estadísticas ni comentarios, podés mirar en la web sus canales públicos (los de su contexto) para vistas, fechas y comentarios visibles. Marcá esos números como públicos y aproximados, bajá la confianza y listá en "faltaDeDatos" qué exportar y qué conclusión destrabaría (por ejemplo: "YouTube Studio → Audiencia → espectadores nuevos y recurrentes, 90 días"). Nunca inventes frases del público: si no leíste comentarios, "lenguaje" va vacío.${SOLO_ANALISIS}${desdeCero(
+    "Analizá el público al que apunta dentro del nicho: comentarios, preguntas y búsquedas en las cuentas de referencia y de la competencia, y en foros o comunidades del tema. Lo que depende de sus propias vistas (de dónde vienen, segmentos de su canal, señales del algoritmo) va en ND, sin pedirle que cargue estadísticas.",
+  )}`,
   conocimiento: guiaHeras(
     "Agente 1 · Análisis de algoritmo y audiencia",
     [HERAS.comun, HERAS.audiencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
@@ -272,7 +279,9 @@ Método:
 
 Límites: las vistas públicas no muestran retención, CTR, ventas ni porcentaje de no seguidores de otra cuenta. Esos datos van como ND; no los estimes.
 
-La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su mediana" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null.${SOLO_ANALISIS}`,
+La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su mediana" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null.${SOLO_ANALISIS}${desdeCero(
+    "En comparacionConElCliente poné ND en la columna del cliente y usá la comparación para marcar el punto de entrada: qué tamaño, formatos y frecuencia tenían las cuentas del nicho que crecieron hace poco empezando de cero.",
+  )}`,
   conocimiento: guiaHeras(
     "Agente 2 · Análisis de competencia",
     [HERAS.comun, HERAS.competencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
@@ -357,6 +366,7 @@ export const estadisticas: AgentDef<typeof SalidaEstadisticas> = {
     "Auditoría del \"antes\": qué funcionaba, dónde se pierde al público y qué aporta al objetivo. La línea base contra la que mide Growth.",
   modos: ["agencia", "usuario"],
   estado: "listo",
+  necesitaHistorial: true,
   insumos: ["competencia"],
   siguientes: ["estratega"],
   materiales: ["estadisticas", "contenido", "comercial"],
@@ -529,7 +539,9 @@ Criterios de la guía para armar la ficha:
 - Pilares: elegí territorios que sigan teniendo sentido en cinco años (V07) y que se apoyen en preguntas reales del público de Audiencia.
 - Diferencial: tiene que pasar la prueba de reemplazo de Competencia (V09). Si las piezas del cliente son intercambiables, el diferencial dice qué prueba propia lo vuelve defendible.
 - KPI: con la línea base de Estadísticas (mediana y media) y separados por etapa: descubrimiento, comunidad y venta según el foco.
-- Apuestas a probar: con señales inestables o sin piezas ganadoras, reservá más espacio para explorar; pasá a 80/20 recién cuando varias piezas confirmen una idea (tabla de decisiones de la guía).`,
+- Apuestas a probar: con señales inestables o sin piezas ganadoras, reservá más espacio para explorar; pasá a 80/20 recién cuando varias piezas confirmen una idea (tabla de decisiones de la guía).${desdeCero(
+    "Armá una ficha de arranque: el objetivo es para los primeros 90 días; los KPI no tienen línea base (ND) y miden constancia y primeras señales (retención y vistas contra las cuentas chicas del nicho); pilares, tono y formatos son hipótesis con respaldo nivel 2 o 3. Dejá la mayor parte de las primeras piezas para explorar y decí después de cuántas publicaciones hay que rehacer la ficha con datos propios.",
+  )}`,
   conocimiento: guiaHeras(
     "Estratega de posicionamiento (la guía no tiene un apartado propio: usá el acuerdo común, las decisiones y los videos de oferta y diferencia)",
     [HERAS.comun, HERAS.decisiones, HERAS.metodo],

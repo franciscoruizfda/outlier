@@ -168,6 +168,22 @@ export async function estadoDelCiclo(clienteId: string): Promise<NodoCiclo[]> {
   return cicloDesde(cliente, entregas, publico);
 }
 
+/** Si el cliente arranca de cero y todavía no publicó: no hay historial propio que analizar. */
+export function sinHistorial(cliente: Pick<Cliente, "desdeCero">, publico: boolean) {
+  return cliente.desdeCero && !publico;
+}
+
+/** Si el agente tiene que esperar a la primera publicación del cliente. */
+export function esperaPublicar(def: AgentDef, cliente: Pick<Cliente, "desdeCero">, publico: boolean) {
+  return (!!def.trasPublicar && !publico) || (!!def.necesitaHistorial && sinHistorial(cliente, publico));
+}
+
+/** Los insumos obligatorios del agente: sin historial, los que lo necesitan no se exigen. */
+export function insumosRequeridos(def: AgentDef, cliente: Pick<Cliente, "desdeCero">, publico: boolean) {
+  if (!sinHistorial(cliente, publico)) return def.insumos;
+  return def.insumos.filter((i) => !agente(i).necesitaHistorial);
+}
+
 /**
  * El estado del ciclo a partir del cliente y sus entregas ya leídas (sin ir a la base).
  * `publico`: si el cliente ya publicó (ver `yaPublico`). Growth y Comercial esperan a eso.
@@ -178,8 +194,8 @@ export function cicloDesde(cliente: Cliente, entregas: Entrega[], publico: boole
 
   return AGENTES.map((a) => {
     const ultima = ultimas.get(a.id) ?? null;
-    const faltan = a.insumos.filter((i) => !aprobadas.has(i));
-    if (a.trasPublicar && !publico) faltan.unshift(FALTA_PUBLICAR);
+    const faltan = insumosRequeridos(a, cliente, publico).filter((i) => !aprobadas.has(i));
+    if (esperaPublicar(a, cliente, publico)) faltan.unshift(FALTA_PUBLICAR);
     let estado: EstadoNodo;
     if (!a.modos.includes(cliente.modo)) estado = "no-aplica";
     else if (a.estado === "pendiente") estado = "sin-razonamiento";
@@ -212,8 +228,9 @@ export async function armarEntrada(
   ]);
   if (!cliente) throw new Error("Cliente no encontrado");
   const aprobadas = ultimaAprobadaPorAgente(entregas);
+  const publico = cliente.desdeCero ? await yaPublico(clienteId) : true;
 
-  const faltan = def.insumos.filter((i) => !aprobadas.has(i));
+  const faltan = insumosRequeridos(def, cliente, publico).filter((i) => !aprobadas.has(i));
   if (faltan.length && !opciones.sinExigirInsumos) throw new Error(`Faltan aprobar: ${faltan.map((f) => agente(f).nombre).join(", ")}`);
 
   const insumos: Record<string, unknown> = {};
@@ -245,6 +262,10 @@ export async function armarEntrada(
       nicho: cliente.nicho,
       descripcion: cliente.descripcion,
       canales: cliente.canales,
+      ...(sinHistorial(cliente, publico) && {
+        arrancaDeCero:
+          "Este cliente arranca de cero: todavía no publicó o no tiene estadísticas propias. No hay respaldo de nivel 1 ni análisis de estadísticas; trabajá con el nicho (nivel 2) y otros nichos (nivel 3).",
+      }),
     },
     fichaDelEstratega: def.id === "estratega" ? undefined : ficha,
     fichaAnterior: def.id === "estratega" ? ficha : undefined,
@@ -275,9 +296,10 @@ export async function iniciarEntrega(clienteId: string, agenteId: string, indica
       .where(and(eq(schema.entregas.clienteId, clienteId), eq(schema.entregas.agenteId, agenteId)))
       .orderBy(desc(schema.entregas.version))
       .limit(1),
-    def.trasPublicar ? yaPublico(clienteId) : true,
+    def.trasPublicar || def.necesitaHistorial ? yaPublico(clienteId) : true,
   ]);
-  if (!publico) throw new Error(`${def.nombre} analiza lo que ya salió: se habilita cuando publiques la primera pieza.`);
+  if (esperaPublicar(def, cliente, publico))
+    throw new Error(`${def.nombre} analiza lo que ya salió: se habilita cuando publiques la primera pieza.`);
   const formato = Object.entries(AGENTE_POR_FORMATO).find(([, id]) => id === def.id)?.[0] as FormatoEdicion | undefined;
   const entrada = formato ? entradaEdicion(formato, base) : base;
   const ejecutor: "api" | "cola" = def.estado === "listo" && cliente.razonamiento === "api" ? "api" : "cola";
