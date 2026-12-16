@@ -124,3 +124,9 @@ Lección: cuando Ger manda una captura con una guía marcada, la referencia es l
 ## Modelo de textos de Ger (VHT V1, 13/12)
 
 Ger armó a mano los 56 textos de VHT V1: subtítulos y patrones, con sus efectos, entradas, salidas, sombras y el brillo de las palabras clave. Quedaron en la memoria de edición como "modelo de textos de Ger - VHT V1", junto con un proyecto plantilla. En los próximos videos se copian sus clips tal cual y se cambian solo el texto, el lugar y la duración. Así se arman sus textos, en vez de inventarlos desde cero. Es el modelo por defecto para todos los clientes: Ger casi siempre usa estos mismos efectos y rara vez los cambia. Lo único que cambia según el cliente son los colores. El modo de fusión del brillo quedó guardado como un número en el archivo. Fijate en la primera previa que se conserve al copiar.
+
+## Sin comas ni puntos y largo de los bloques (regla de Ger, 16/12)
+
+Los subtítulos y cualquier texto en pantalla nunca llevan comas ni puntos. Los signos de pregunta y exclamación se dejan. Cada bloque tiene como máximo 20 caracteres y 2,5 segundos de duración. Se parten desde el principio, cada parte entra cuando arranca su palabra, y se controla con una pasada automática antes de mostrarle nada a Ger. En el panel no se puede editar el texto de un gráfico, así que si hay que corregir texto se hace en el archivo, sobre el último guardado de Ger.
+
+Excepción: una cifra como "$1,000" lleva la coma de miles, porque es parte del número y no puntuación (Ger lo pidió así en VHT 5).
