@@ -237,7 +237,8 @@ export default async function AgentePagina({ params, searchParams }: PageProps<"
                 </div>
                 <p className="text-xs text-tenue">
                   &quot;Enviar&quot; le hace una consulta y la respuesta queda en el chat. &quot;Nueva versión&quot; usa lo que
-                  escribiste como indicaciones para rehacer su entrega del ciclo.
+                  escribiste como indicaciones para rehacer su entrega del ciclo. Si en el chat le pedís que la rehaga
+                  (&quot;rehacé el análisis…&quot;), también sale como nueva versión.
                 </p>
               </form>
             ) : (

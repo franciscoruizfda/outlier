@@ -93,7 +93,7 @@ export const TIPOS_MATERIAL: { id: TipoMaterial; nombre: string; ayuda: string }
 
 export const AREAS: { id: AreaId; nombre: string; descripcion: string }[] = [
   { id: "comercial", nombre: "Comercial y clientes", descripcion: "Captar, cerrar, retener y reportar." },
-  { id: "inteligencia", nombre: "Inteligencia y estrategia", descripcion: "Audiencia → Competencia → Estadísticas (+ Tendencias) → Estratega." },
+  { id: "inteligencia", nombre: "Inteligencia y estrategia", descripcion: "Audiencia, Competencia, Estadísticas y Formatos ganadores (en paralelo) → Estratega." },
   { id: "produccion", nombre: "Producción creativa", descripcion: "Dirección creativa coordina: Planificación → Guion → Edición + Diseño → Copy → Control de calidad." },
   { id: "publicacion", nombre: "Publicación", descripcion: "El puente entre Producción y Growth." },
   { id: "growth", nombre: "Growth y analítica", descripcion: "Medición → Rendimiento → Experimentación → Optimización (+ Comunidad) → vuelve al Estratega." },
