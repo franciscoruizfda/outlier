@@ -15,6 +15,7 @@ import {
   Magnet,
   Music2,
   Play,
+  Radio,
   Scale,
   Sparkles,
   Swords,
@@ -78,6 +79,7 @@ const PLATAFORMA: Record<string, { nombre: string; icono: typeof Play }> = {
   youtube: { nombre: "YouTube", icono: Play },
   instagram: { nombre: "Instagram", icono: Camera },
   tiktok: { nombre: "TikTok", icono: Music2 },
+  twitch: { nombre: "Twitch", icono: Radio },
   otra: { nombre: "Otra red", icono: Globe },
 };
 const TIPO: Record<string, { nombre: string; clase: string }> = {
@@ -138,6 +140,7 @@ function plataformaDe(c: Competidor): string {
   if (t.includes("youtu")) return "youtube";
   if (t.includes("instagram")) return "instagram";
   if (t.includes("tiktok")) return "tiktok";
+  if (t.includes("twitch")) return "twitch";
   return "otra";
 }
 

@@ -197,7 +197,7 @@ const SalidaCompetencia = z.object({
   competidores: z.array(
     z.object({
       nombre: z.string().describe("Nombre de la cuenta, tal cual (por ejemplo @cuenta)."),
-      plataforma: z.enum(["youtube", "instagram", "tiktok", "otra"]),
+      plataforma: z.enum(["youtube", "instagram", "tiktok", "twitch", "otra"]),
       link: z.string().describe("Link al perfil o canal. Vacío si no lo tenés."),
       tipo: z
         .enum(["directo", "indirecto", "referente", "puente"])
@@ -285,6 +285,7 @@ Método:
 1. Elegí la muestra. Partí de las cuentas que cargó el humano y armá tres grupos: las que compiten por el mismo público y oferta (directas), las que atraen la misma atención con otra oferta (indirectas) y referentes que crecen en el espacio más amplio, incluidas cuentas "puente". Si son pocas, buscá en la web. Mantené esa distinción en el informe. Nunca inventes cuentas ni números.
 2. Muestra comparable por cuenta. Revisá piezas recientes habituales, fuertes y débiles, y anotá cuántas y de qué antigüedad. La referencia habitual es la mediana de la cuenta, no el promedio, y se compara contra piezas de edad parecida. Si hay colaboración o pauta visible, decilo.
 2b. Equilibrio entre largos y cortos. Los videos largos (horizontales) pesan tanto como los cortos (verticales): revisá los dos por separado en cada cuenta que publique ambos (por ejemplo, las últimas 12 piezas de cada tipo), con su propia mediana, frecuencia y muestra en "largos" y "cortos". Una pieza larga se compara con la mediana de los largos de esa cuenta, y un corto con la de sus cortos. En las piezas destacadas de cada cuenta que publique los dos, incluí al menos 2 largas y 2 cortas si las hay. Los patrones llevan en "duracion" en qué tipo de pieza aparecen, y "largosVsCortos" explica qué funciona en cada uno. Si después de buscar un tipo no tiene piezas que se destaquen, decilo en vez de rellenar con el otro.
+2c. Todas las redes del cliente. Cubrí cada red donde el cliente tiene presencia (YouTube, TikTok, Instagram, directos), no solo las que tienen estadísticas cargadas. En TikTok e Instagram identificá al menos 2 o 3 cuentas competidoras por red (pueden ser las mismas personas que en YouTube con su cuenta de esa red, o cuentas propias de esa red), y decí quiénes son, qué hacen y qué se puede rescatar. TikTok muestra vistas públicas por pieza: usalas. Si Instagram no muestra vistas sin sesión, igual cargá la cuenta con sus seguidores, sus piezas más vistas o comentadas que sí se vean (me gusta, comentarios) y qué hacen, marcando las vistas como null; no la saques del análisis por faltar un número. Lo que no puedas comparar contra el cliente va en faltaDeDatos, pero el análisis de los competidores de esa red no.
 3. Qué sobresale. Una pieza destacada rinde al menos 2× la mediana de su propia cuenta en piezas de edad parecida. Un referente grande puede tener más vistas absolutas y menos rendimiento relativo.
 4. Qué dice y cómo lo muestra, por separado. Para cada pieza destacada: la pregunta o promesa, la primera imagen o las primeras palabras, el formato y la prueba que se ve.
 5. Fortalezas y vacíos. Un vacío es una duda que se repite en los comentarios sin respuesta, no un comentario suelto.
