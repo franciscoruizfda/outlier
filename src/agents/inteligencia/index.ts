@@ -181,8 +181,19 @@ Datos: si el cliente no cargó estadísticas ni comentarios, podés mirar en la 
 /* Análisis de competencia                                             */
 /* ------------------------------------------------------------------ */
 
+const RendimientoPorDuracion = z
+  .object({
+    vistasHabituales: z.number().nullable().describe("Mediana de vistas de las piezas de este tipo en la muestra, como número. null si no se pudo verificar."),
+    frecuencia: z.string().describe("Cada cuánto publica este tipo, corto (por ejemplo: 1 por semana). Vacío si no se sabe."),
+    muestra: z.string().describe("Cuántas piezas de este tipo revisaste y de qué fechas, corto (por ejemplo: 12, del 10/9 al 10/12)."),
+  })
+  .nullable();
+
 const SalidaCompetencia = z.object({
   resumen: z.string().describe("Lo más importante en una o dos oraciones."),
+  largosVsCortos: z
+    .string()
+    .describe("Uno o dos párrafos: qué funciona en videos largos (horizontales) y qué en cortos (verticales) en este nicho, en qué se diferencian y qué lugar ocupa cada uno para la competencia."),
   competidores: z.array(
     z.object({
       nombre: z.string().describe("Nombre de la cuenta, tal cual (por ejemplo @cuenta)."),
@@ -193,8 +204,10 @@ const SalidaCompetencia = z.object({
         .describe("directo: mismo público y oferta. indirecto: mismo público, otra oferta. referente: el estándar del nicho o una cuenta que crece fuerte en el espacio amplio. puente: ya mezcla lo que hace el cliente con lo que funciona hoy."),
       seguidores: z.number().nullable().describe("Seguidores o suscriptores, como número (125000). null si no se pudo verificar."),
       vistasPromedio: z.number().nullable().describe("Vistas habituales: la mediana de la muestra revisada, como número. null si no se pudo verificar."),
-      muestra: z.string().describe("Qué revisaste: cantidad de piezas, cuántas recientes, fuertes y débiles, y su antigüedad. Por ejemplo: 12 shorts de los últimos 60 días."),
-      frecuencia: z.string().describe("Cada cuánto publica, corto (por ejemplo: 3 por semana). Vacío si no se sabe."),
+      muestra: z.string().describe("Qué revisaste en total, corto: cantidad de piezas y fechas. Por ejemplo: 12 largos y 12 shorts, del 15/9 al 15/12."),
+      frecuencia: z.string().describe("Cada cuánto publica en total, corto (por ejemplo: 3 por semana). Máximo 30 caracteres. Vacío si no se sabe."),
+      largos: RendimientoPorDuracion.describe("Sus videos largos (horizontales). null si no publica largos."),
+      cortos: RendimientoPorDuracion.describe("Sus cortos (Shorts, Reels, TikTok). null si no publica cortos."),
       fuertes: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
       debiles: z.array(z.string()).describe("Hasta 3, de pocas palabras cada uno."),
       vacios: z.array(z.string()).describe("Dudas del público que esta cuenta deja sin resolver y que se repiten en sus comentarios. Vacío si no las verificaste."),
@@ -202,7 +215,7 @@ const SalidaCompetencia = z.object({
         z.object({
           titulo: z.string().describe("Título exacto de la pieza."),
           link: z.string().describe("Link directo a la pieza. Vacío si no lo tenés."),
-          formato: z.string().describe("Por ejemplo: video largo, short, reel, carrusel."),
+          formato: z.string().describe("Exactamente uno de: video largo, short, reel, tiktok, directo, carrusel."),
           vistas: z.number().nullable().describe("Vistas como número. null si no se pudo verificar."),
           vecesSuPromedio: z.number().nullable().describe("Vistas de la pieza dividido la mediana de esa cuenta en piezas de edad parecida (por ejemplo 4.5). null si no se puede calcular."),
           antiguedad: z.string().describe("Cuándo se publicó o cuántos días tenía al medirla."),
@@ -216,6 +229,7 @@ const SalidaCompetencia = z.object({
   patronesDelNicho: z.array(
     z.object({
       categoria: z.enum(["gancho", "tema", "formato", "estructura", "titulo", "miniatura", "duracion", "otro"]),
+      duracion: z.enum(["largo", "corto", "ambos", "directo"]).describe("En qué tipo de pieza se ve el patrón: videos largos, cortos, los dos o directos."),
       patron: z.string().describe("El patrón que se repite en lo que funciona, en una oración."),
       piezasQueLoUsan: z.number().nullable().describe("En cuántas de las piezas destacadas que analizaste aparece. null si no lo contaste."),
       respaldo: z.array(Respaldo),
@@ -270,6 +284,7 @@ Tu pregunta: ¿qué hacen bien otras cuentas, qué dejan sin resolver y qué pod
 Método:
 1. Elegí la muestra. Partí de las cuentas que cargó el humano y armá tres grupos: las que compiten por el mismo público y oferta (directas), las que atraen la misma atención con otra oferta (indirectas) y referentes que crecen en el espacio más amplio, incluidas cuentas "puente". Si son pocas, buscá en la web. Mantené esa distinción en el informe. Nunca inventes cuentas ni números.
 2. Muestra comparable por cuenta. Revisá piezas recientes habituales, fuertes y débiles, y anotá cuántas y de qué antigüedad. La referencia habitual es la mediana de la cuenta, no el promedio, y se compara contra piezas de edad parecida. Si hay colaboración o pauta visible, decilo.
+2b. Equilibrio entre largos y cortos. Los videos largos (horizontales) pesan tanto como los cortos (verticales): revisá los dos por separado en cada cuenta que publique ambos (por ejemplo, las últimas 12 piezas de cada tipo), con su propia mediana, frecuencia y muestra en "largos" y "cortos". Una pieza larga se compara con la mediana de los largos de esa cuenta, y un corto con la de sus cortos. En las piezas destacadas de cada cuenta que publique los dos, incluí al menos 2 largas y 2 cortas si las hay. Los patrones llevan en "duracion" en qué tipo de pieza aparecen, y "largosVsCortos" explica qué funciona en cada uno. Si después de buscar un tipo no tiene piezas que se destaquen, decilo en vez de rellenar con el otro.
 3. Qué sobresale. Una pieza destacada rinde al menos 2× la mediana de su propia cuenta en piezas de edad parecida. Un referente grande puede tener más vistas absolutas y menos rendimiento relativo.
 4. Qué dice y cómo lo muestra, por separado. Para cada pieza destacada: la pregunta o promesa, la primera imagen o las primeras palabras, el formato y la prueba que se ve.
 5. Fortalezas y vacíos. Un vacío es una duda que se repite en los comentarios sin respuesta, no un comentario suelto.

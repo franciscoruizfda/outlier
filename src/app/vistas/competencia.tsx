@@ -41,7 +41,10 @@ type Pieza = {
   comoLoMuestra?: string;
   porQueFunciona?: string;
 };
+type PorDuracion = { vistasHabituales?: number | null; frecuencia?: string; muestra?: string } | null;
 type Competidor = {
+  largos?: PorDuracion;
+  cortos?: PorDuracion;
   nombre?: string;
   cuenta?: string;
   plataforma?: string;
@@ -61,7 +64,8 @@ type Decision = { decision: string; porQue?: string; respaldo?: RespaldoVista[] 
 type Salida = {
   resumen?: string;
   competidores?: Competidor[];
-  patronesDelNicho?: { categoria?: string; patron: string; piezasQueLoUsan?: number | null; respaldo?: RespaldoVista[] }[];
+  largosVsCortos?: string;
+  patronesDelNicho?: { categoria?: string; duracion?: string; patron: string; piezasQueLoUsan?: number | null; respaldo?: RespaldoVista[] }[];
   tomar?: Decision[];
   diferenciarnos?: Decision[];
   pruebaDeReemplazo?: { piezasRevisadas?: string[]; resultado?: string; lectura?: string };
@@ -92,6 +96,31 @@ const CATEGORIA: Record<string, { nombre: string; icono: typeof Play }> = {
   duracion: { nombre: "Duración", icono: Timer },
   otro: { nombre: "Patrón", icono: Sparkles },
 };
+
+/** Agrupa una pieza por su duración a partir del texto del formato. */
+function grupoDe(formato?: string): "largo" | "corto" | "otro" {
+  const f = (formato ?? "").toLowerCase();
+  if (/largo|horizontal|long/.test(f)) return "largo";
+  if (/short|reel|tiktok|corto|vertical/.test(f)) return "corto";
+  return "otro";
+}
+const GRUPOS: { id: "largo" | "corto" | "otro"; nombre: string }[] = [
+  { id: "largo", nombre: "Videos largos" },
+  { id: "corto", nombre: "Cortos" },
+  { id: "otro", nombre: "Otros formatos" },
+];
+const DURACION_PATRON: Record<string, string> = { largo: "En videos largos", corto: "En cortos", ambos: "En largos y cortos", directo: "En directos" };
+
+/** Un número chico del encabezado de cada cuenta. */
+function Cifra({ valor, etiqueta, detalle }: { valor: ReactNode; etiqueta: string; detalle?: string }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-white/10 bg-fondo/50 px-3 py-2.5">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-tenue">{etiqueta}</div>
+      <div className="mt-0.5 break-words text-lg font-semibold leading-tight tabular-nums text-texto">{valor}</div>
+      {detalle && <div className="mt-1 break-words text-xs leading-snug text-suave">{detalle}</div>}
+    </div>
+  );
+}
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
@@ -254,6 +283,15 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
         <Dato icono={Layers} etiqueta="Patrones del nicho" valor={s.patronesDelNicho?.length ?? 0} />
       </div>
 
+      {s.largosVsCortos && (
+        <section className="rounded-2xl border border-sky-500/30 bg-sky-500/[0.06] p-5">
+          <h3 className="flex items-center gap-2 text-base font-semibold text-texto">
+            <Clapperboard className="size-5 text-sky-300" /> Videos largos y cortos
+          </h3>
+          <p className="mt-2 whitespace-pre-wrap text-[15px] leading-relaxed text-texto/90">{s.largosVsCortos}</p>
+        </section>
+      )}
+
       {competidores.length > 0 && (
         <section>
           <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-texto">
@@ -270,58 +308,79 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
               const promedio = num(c.vistasPromedio);
               return (
                 <article key={i} className={`rounded-2xl border p-5 ${color.caja}`}>
-                  <header className="flex flex-wrap items-center gap-4">
+                  <header className="flex items-start gap-4">
                     <span className={`grid size-12 shrink-0 place-items-center rounded-full text-lg font-bold ${color.numero}`}>
                       {nombre.replace(/^@/, "").charAt(0).toUpperCase()}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {c.link ? (
-                          <a href={c.link} target="_blank" rel="noreferrer" className="truncate text-lg font-semibold text-texto hover:underline">
-                            {nombre}
-                          </a>
-                        ) : (
-                          <span className="truncate text-lg font-semibold text-texto">{nombre}</span>
-                        )}
+                      {c.link ? (
+                        <a href={c.link} target="_blank" rel="noreferrer" className="break-words text-lg font-semibold leading-snug text-texto hover:underline">
+                          {nombre}
+                        </a>
+                      ) : (
+                        <span className="break-words text-lg font-semibold leading-snug text-texto">{nombre}</span>
+                      )}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-fondo/50 px-2 py-0.5 text-xs text-suave">
                           <PI className="size-3.5" /> {plat.nombre}
                         </span>
                         {tipo && <span className={`rounded-full border px-2 py-0.5 text-xs ${tipo.clase}`}>{tipo.nombre}</span>}
                       </div>
-                      {seguidores === null && promedio === null && c.tamano && <div className="mt-1 text-sm text-suave">{c.tamano}</div>}
-                      {c.muestra && <div className="mt-1 text-xs text-tenue">Muestra: {c.muestra}</div>}
                     </div>
-                    {(seguidores !== null || promedio !== null) && (
-                      <div className="flex gap-3">
-                        {seguidores !== null && (
-                          <div className="text-right">
-                            <div className="text-xl font-semibold tabular-nums text-texto">{compacto(seguidores)}</div>
-                            <div className="text-[11px] uppercase tracking-wider text-tenue">seguidores</div>
-                          </div>
-                        )}
-                        {promedio !== null && (
-                          <div className="text-right">
-                            <div className="text-xl font-semibold tabular-nums text-texto">{compacto(promedio)}</div>
-                            <div className="text-[11px] uppercase tracking-wider text-tenue">vistas habituales</div>
-                          </div>
-                        )}
-                        {c.frecuencia && (
-                          <div className="text-right">
-                            <div className="text-xl font-semibold text-texto">{c.frecuencia}</div>
-                            <div className="text-[11px] uppercase tracking-wider text-tenue">publica</div>
-                          </div>
+                  </header>
+                  {(() => {
+                    const conDuracion = !!(c.largos || c.cortos);
+                    const cifras: ReactNode[] = [];
+                    if (seguidores !== null) cifras.push(<Cifra key="s" etiqueta="Seguidores" valor={compacto(seguidores)} />);
+                    if (conDuracion) {
+                      for (const [k, d, et] of [["l", c.largos, "Videos largos"], ["c", c.cortos, "Cortos"]] as const) {
+                        if (!d) continue;
+                        const v = num(d.vistasHabituales);
+                        cifras.push(
+                          <Cifra
+                            key={k}
+                            etiqueta={et}
+                            valor={v !== null ? `${compacto(v)} vistas` : "ND"}
+                            detalle={[d.frecuencia, d.muestra ? `Muestra: ${d.muestra}` : ""].filter(Boolean).join(" · ")}
+                          />,
+                        );
+                      }
+                    } else {
+                      if (promedio !== null) cifras.push(<Cifra key="p" etiqueta="Vistas habituales" valor={compacto(promedio)} />);
+                      if (c.frecuencia) cifras.push(<Cifra key="f" etiqueta="Publica" valor={<span className="text-base">{c.frecuencia}</span>} />);
+                    }
+                    if (!cifras.length && !c.muestra && !c.tamano) return null;
+                    return (
+                      <div className="mt-4">
+                        {cifras.length > 0 && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{cifras}</div>}
+                        {seguidores === null && promedio === null && c.tamano && <div className="mt-2 text-sm text-suave">{c.tamano}</div>}
+                        {c.muestra && (
+                          <p className="mt-2 text-xs leading-relaxed text-tenue">
+                            Muestra: {c.muestra}
+                            {conDuracion && c.frecuencia ? ` · Publica ${c.frecuencia}` : ""}
+                          </p>
                         )}
                       </div>
-                    )}
-                  </header>
+                    );
+                  })()}
 
-                  {(c.piezasDestacadas?.length ?? 0) > 0 && (
-                    <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {c.piezasDestacadas!.map((p, j) => (
-                        <TarjetaPieza key={j} p={p} maxVeces={maxVeces} icono={PI} />
-                      ))}
-                    </ul>
-                  )}
+                  {(c.piezasDestacadas?.length ?? 0) > 0 &&
+                    GRUPOS.map((g) => {
+                      const del = c.piezasDestacadas!.filter((p) => grupoDe(p.formato) === g.id);
+                      if (!del.length) return null;
+                      return (
+                        <div key={g.id} className="mt-5">
+                          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-tenue">
+                            {g.nombre} · {del.length}
+                          </div>
+                          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            {del.map((p, j) => (
+                              <TarjetaPieza key={j} p={p} maxVeces={maxVeces} icono={PI} />
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    })}
 
                   {((c.fuertes?.length ?? 0) > 0 || (c.debiles?.length ?? 0) > 0) && (
                     <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -370,11 +429,14 @@ export function VistaCompetencia({ salida, ocultar }: { salida: unknown; ocultar
               const color = colorDe(i);
               return (
                 <div key={i} className={`rounded-2xl border p-4 ${color.caja}`}>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className={`grid size-9 place-items-center rounded-xl ${color.numero}`}>
                       <CI className="size-4.5" />
                     </span>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-tenue">{cat.nombre}</span>
+                    {p.duracion && DURACION_PATRON[p.duracion] && (
+                      <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] text-sky-200">{DURACION_PATRON[p.duracion]}</span>
+                    )}
                     {num(p.piezasQueLoUsan) !== null && piezas.length > 0 && (
                       <span className="ml-auto rounded-full border border-white/10 bg-fondo/50 px-2 py-0.5 text-xs tabular-nums text-suave">
                         en {p.piezasQueLoUsan} de {piezas.length} piezas
