@@ -108,3 +108,6 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
 - Toda prueba del agente va a `D:\Outlier\Trabajos\_zona de trabajo\<Cliente - Video>\`, separada en capturas, previas, audio, scripts, recursos, notas y respaldos. Los scripts que sirven para todos los videos van en `D:\Outlier\Trabajos\_herramientas`. Cada carpeta lleva un LEEME.txt.
 - Antes de mover un archivo, revisá que ningún proyecto de Premiere lo use. Lo que un proyecto usa se queda donde está. No se borra nada sin el OK de Ger.
 - No se tocan las carpetas de clientes en E: ni los originales de Ger.
+
+## Guardar el proyecto (regla de Ger, 17/12)
+Cuando un cambio en el archivo necesita un guardado previo, el agente guarda el proyecto él mismo (Archivo > Guardar) en vez de pedírselo a Ger: "cuando necesitas darle control S anda a archivo y guardar asi no lo hago yo". Solo en las copias de trabajo ("<video> - efectos" o la secuencia OUTLIER), nunca en los originales de Ger. Antes de escribir el archivo se hace igual el respaldo.
