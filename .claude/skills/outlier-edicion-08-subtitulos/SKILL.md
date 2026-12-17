@@ -127,6 +127,10 @@ Ger armó a mano los 56 textos de VHT V1: subtítulos y patrones, con sus efecto
 
 ## Sin comas ni puntos y largo de los bloques (regla de Ger, 16/12)
 
-Los subtítulos y cualquier texto en pantalla nunca llevan comas ni puntos. Los signos de pregunta y exclamación se dejan. Cada bloque tiene como máximo 20 caracteres y 2,5 segundos de duración. Se parten desde el principio, cada parte entra cuando arranca su palabra, y se controla con una pasada automática antes de mostrarle nada a Ger. En el panel no se puede editar el texto de un gráfico, así que si hay que corregir texto se hace en el archivo, sobre el último guardado de Ger.
+Los subtítulos y cualquier texto en pantalla nunca llevan comas ni puntos. Los signos de pregunta y exclamación se dejan. Cada bloque tiene como máximo 20 caracteres. El tiempo de cada bloque sigue el habla: los 2,5 segundos son solo una referencia al crearlos, no un máximo (Ger: "dejalos siguiendo el habla"). Se parten desde el principio, cada parte entra cuando arranca su palabra, y se controla con una pasada automática antes de mostrarle nada a Ger. En el panel no se puede editar el texto de un gráfico, así que si hay que corregir texto se hace en el archivo, sobre el último guardado de Ger.
 
 Excepción: una cifra como "$1,000" lleva la coma de miles, porque es parte del número y no puntuación (Ger lo pidió así en VHT 5).
+
+## Textos sobre B-roll siempre centrados (regla de Ger, 17/12)
+
+Cuando un subtítulo o texto cae sobre un B-roll, va siempre centrado en horizontal en el cuadro, con alineación centrada, dentro de los márgenes seguros. Ger lo pidió en el V2 de Dariana: "deja como regla que los textos en los broll siempre esten centrados".
