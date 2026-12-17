@@ -1,0 +1,172 @@
+---
+name: outlier-edicion-09-textos-y-motion
+description: Paso 9 de la edición: patrones de texto y motion graphics. Ganchos, palabras clave, call outs y títulos con MOGRTs del inventario o motion a medida en HyperFrames con fondo transparente. Usar cuando haya que armar textos en pantalla o animaciones.
+---
+
+# Patrones de texto y motion
+
+> Paso 9 de la edición vertical de Outlier. Lo usa `outlier-edicion-vertical`; también se puede pedir solo
+> ("hacé solo los recortes de este video").
+>
+> **Primero, cómo lo hace Ger:** `memoria_buscar` con texto `paso: textos-y-motion` y leé las notas de formación y lecciones
+> aprobadas que aparezcan. Lo que diga Ger manda sobre esta base. Si no hay nada todavía, usá esta base y anotá en
+> `notas` del plan qué decidiste, para que Ger lo corrija.
+
+## Objetivo
+Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesional.
+
+## Cómo
+1. Por cada texto o pantalla del mapa de escenas, elegí el camino como lo hace Ger:
+   - **Premiere (la gran mayoría):** pantallas, textos y gráficos que Ger arma en Premiere con sus MOGRTs, presets
+     y la forma que enseña en sus tutoriales. Van en `textos[]` con `mogrt` y, si hace falta, una marca que explique
+     cómo armarla. Es la opción por defecto.
+   - **After Effects (solo animación compleja):** cámara 3D, profundidad, tracking o algo que en Premiere no se
+     puede. No lo armás vos: dejalo como marca en Premiere con la descripción para que Ger lo haga en After, y
+     anotalo en `notas`.
+   - **HyperFrames (motion a medida que hace el agente):** cuando no hay MOGRT que sirva y no hace falta After
+     (dato animado, gráfico, gancho especial). Sale con fondo transparente y Ger lo puede retocar.
+1b. **Kit del cliente:** buscá `lecciones/clientes/<cliente>/kit-de-textos.md`. Si existe, usá esos MOGRTs,
+   tipografías, colores y animaciones: el estilo tiene que ser el mismo en todas sus piezas. Si es la primera
+   pieza del cliente, al terminar proponé ese archivo (estado `propuesta`) con lo que usaste, para que Ger lo
+   apruebe y quede como base (fuente: Diego Hernández, "editar 10x más rápido").
+2. Cada texto entra **con su palabra** (±0,1 s, usá los tiempos de la transcripción) y sale antes de tapar lo
+   siguiente.
+3. Estilos simples en el plan (`textos[]` con `estilo`: gancho, enfasis, cta, titulo, dato) y `mogrt` con el nombre
+   exacto del inventario.
+4. Motion a medida:
+   - Usá la skill de HyperFrames (y `motion-designer` para curvas y tiempos, si está instalada) para crear la composición en
+     `D:\Outlier\HyperFrames\<trabajo>-<id>`, 1080x1920, 30 fps, **html y body con `background: transparent`**.
+   - Lo grande entra lento y lo chico rápido; nada de fundidos genéricos; nada quieto más de 2 s.
+   - `render_motion` → MOV ProRes 4444 (Premiere) y WebM con alfa (borrador). Pasale siempre `fps` con los del video (por ejemplo `24000/1001`; sin eso sale a 30) y, si una composición sirve para varias piezas, `variables` con los valores de cada una. Analizá el MOV con
+     `analizar_material` (`transcribir: false`) y cargalo en `motion[]` del plan.
+3b. **Efectos de texto de Ger (los únicos, con todo montado;** tutorial "Patrones de Texto"):
+   - **TR - Drop Shadow x2** en todo el texto.
+   - **"RGB + NOISE"** (FINE CUT Signature Pack: ruido 10 % + error cromático de VR) en todo el texto.
+   - **Glow en dos fases solo en la clave:** duplicala dos veces (3 capas); "Black Pro Mist Effect" en la de
+     arriba y "Black Pro Mist Effect - 20" en la segunda. En el plan, `glow: true` (viene así).
+   Presets en `recursos/presets/texto` y `recursos/mogrt`.
+3c. **Animación de textos de Ger** (tutorial "Animaciones de texto", `formacion/ger/12-animaciones-de-texto`):
+   - **SLIDE LEFT** (entra de derecha a izquierda, ~215 px en 1,17 s, fundido y desenfoque 20 → 1 en 0,25 s) y
+     **SLIDE RIGHT** (de izquierda a derecha, ~130 px en 0,77 s, fundido y desenfoque en 0,17 s), con Bézier.
+     **Alternalas por línea** (left, right, left… o right, left, right): `animacion: "alternada"`.
+   - Si ya hubo muchas alternadas, **Slide up CLEAN** al bloque entero (~140 px en 0,47 s, fundido 0,23 s,
+     desenfoque 50 → 0 en 0,2 s): `animacion: "slide-up-clean"`. A veces **TR - Flicker In/Out**
+     (`"flicker"`). Casi nunca SLIDE UP CORTO (es muy rápido).
+   - **MOGRT: solo "Apple Text Animation 2"** (`recursos/mogrt/Apple`). Clip más corto = animación más rápida. Si
+     se ve gris, efecto Tinta con "Asignar negro a" blanco. Después, Black Pro Mist x2 y RGB + NOISE.
+3d. **Pantallas animadas** (`pantallas[]` del plan; se arman en Premiere y el XML lleva la receta en un marcador).
+   Los textos de la pantalla van como `patrones[]` en su mismo tramo.
+   - **Capas, de abajo a arriba:** fondo → detalle chico → objetos desenfocados de ambiente → protagonista (foto
+     o ícono) → textos → capas de ajuste. La textura en video puede ir encima o debajo de las de ajuste.
+   - **Clara:** fondo #FDF1DC + Grid Overlay al 10 %; ambiente con saturación 48 y desenfoque 25; foto con Bordes
+     CLEAN (30), Drop Shadow x2 y RGB + NOISE.
+   - **Oscura:** negro + líneas; ícono con Invertir + Wavy (14/15) + Slide Up Hard Stop; clave en un color tomado
+     del fondo (ejemplo #00E0FF); textura en Diferencia al 50 %.
+   - **Capas de ajuste:** Off Black + Noise (Diferencia, ruido 18 %); bordes desenfocados (desenfoque direccional
+     90°, longitud 12, máscara invertida con calado 555).
+   - **Una sola entrada:** suave (zoom out 120 → 100 con el último keyframe después del final del clip, y
+     desenfoque gaussiano 25 → 0 en ~0,7 s) o extrema (Extreme Zoom Out: escala 170 → 115 y sigue lento,
+     distorsión de lente desde −50). No las dos.
+   - **Ícono:** se elige por el sentido de la frase, va encima del texto tapándolo apenas; 3D básico 180° para
+     espejarlo. **Anidá antes del glow y antes del Hard Stop** si está rotado o escalado.
+   - Hard Stop: dura 0,26 s de fábrica; se estira el 2.º keyframe; obturación 180 a 360. Fondo animado al 120 %.
+   - **Desde una referencia:** desarmá el frame en piezas y decidí por cada una de dónde sale: `recursos`,
+     Premiere o IA (a la IA se le pide 3D, PNG, fondo 100 % transparente). Para clientes se adapta la estructura
+     de la referencia, no se copia el frame ni se usa su material.
+   - **Profundidad:** desenfoque gaussiano por distancia: 4 a 5 en los objetos de las esquinas, 1 en el de
+     adelante, 0 en el centro. **Viñeta** (Lumetri en capa de ajuste): cantidad −5, punto medio 46, redondez
+     100, calado 57. Off Black + Noise con ruido 18 % y opacidad 80 %.
+   - **Texto de ambiente:** chico y fino (ejemplo Montserrat Thin, espaciado −70), del tema, no está para
+     leerse y no lleva información necesaria; uno puede quedar detrás del protagonista.
+   - **Entradas:** cada objeto entra desde su lado con Hard Stop (obturación 360, segundo keyframe al final) y
+     un movimiento justifica otro (la mano baja y toca la estrella). Ícono: Transformar, rotación 180° → 0 suavizada.
+   - **Orden:** animar el original y recién después duplicar para el glow (los dos Black Pro Mist van en modo
+     Pantalla); Wavy antes de Transformar. Teñir a la paleta (opcional): Night Vision Effect V1, "Asociar
+     blanco a" el color del título, nivel 50 %.
+   - Anotá en `nota` de la pantalla el origen de cada pieza, el desenfoque y desde dónde entra cada objeto.
+   - El objeto de ambiente y la textura son a elección: tomá de `recursos` algo que combine con el tema.
+   - Presets en `recursos/presets/premiere/Presets_S.prfpset` y capas en el proyecto maestro de Fine Cut.
+   (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
+4b. **Peso visual:** una sola cosa domina el cuadro. Si los ojos están arriba, el texto va abajo para
+   equilibrar (no al centro); usá los tercios y dejá aire en los bordes, siempre dentro de la zona útil (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+5. Nada tapa la cara en el momento clave ni el CTA, y todo texto va dentro de la zona segura del `destino`
+   (motion de HyperFrames incluido: diseñalo dentro de la zona útil).
+
+### Animación para anuncios (formación que tomó Ger)
+- Pantalla con profundidad: el objeto nítido y debajo una copia desenfocada (3-4). La textura puede ir en Diferencia.
+- Transformar va debajo del VFX en el orden de efectos.
+- **Anuncios de Instagram:** nada de texto en la franja de abajo, donde va el botón del anuncio.
+
+- **Imágenes fijas como capa:** el degradé `black.png`, un fondo blanco o una franja van en `motion[]` con la imagen (.png) en `archivoWebm`: el borrador la sostiene toda su duración y en el XML sale como clip en V3. No hace falta convertirla a video.
+
+## En el plan
+`textos[]`, `patrones[]` (con `animacion`, `glow` y `fusion`, ver paso 8), `pantallas[]` (desde, hasta, estilo,
+fondo, detalle, ambiente, protagonista, entrada, textura, nota), `motion[]` (id, descripcion, composicion,
+archivoMov, archivoWebm, enLinea, duracion).
+
+## Pantalla con gráfico (regla de Ger, Pablo R1)
+
+En una pantalla con un dibujo o gráfico no va el subtítulo común: va un **patrón con la palabra clave destacada** (por ejemplo "vienen las ganas de la / **hamburguesa**"), con todas las reglas de patrones (clave grande, línea chica en 50, acople, glow). El dibujo no ocupa todo el ancho (la hamburguesa de Pablo quedó en unos 640 px de 1080) y el conjunto dibujo + patrón va centrado en el cuadro a lo ancho y a lo alto, medido en la tinta. Para bajarlo o subirlo usá `patrones[].dy` (px), y para que la clave entre justo cuando se dice, `lineas[].entra` con el segundo exacto: la transcripción a veces agrupa palabras y la adelanta, así que verificá el momento de la palabra antes de fijarlo.
+- Si el fondo o el gráfico cortan seco, el patrón lleva `salida: "seca"` para irse en el mismo cuadro que la pantalla y no antes.
+- **Íconos antes que 3D (pedido de Ger, 12/12):** en los videos siguientes las pantallas se prueban primero con íconos animados en vez de dibujos 3D, porque el 3D tarda mucho en renderizar. El 3D queda para cuando Ger lo pida. En Pablo R1 dentro de Premiere ya se hicieron así: íconos animados de su carpeta VIRAL ANIMATED ICONS sobre placas que suben desde abajo, como en la referencia de Carlota.
+
+## Fichas de íconos y pantallas blancas (correcciones de Ger, 13/12)
+
+- **Fichas:** cuadrado de esquinas redondeadas de color (violeta, naranja) con textura de grilla (`MotionPulse - Grid Overlay`), borde fino claro e ícono o número blanco de línea. Entran con slide con rotación o solo slide, y cuando son varias van en racimo sobre quien habla. Los íconos salen primero de los packs de Ger. Flaticon gratis pide atribución: solo para pruebas y avisándole, nunca al inventario de clientes.
+- **Ícono suelto detrás de la persona (prueba, falta que Ger la apruebe):** más grande, entra desde arriba rotando y queda detrás de la cabeza con un recorte de la persona. Se prueba primero en uno y se mira el borde del pelo en varios cuadros; si no queda limpio, no se entrega.
+- **Pantallas en blanco y negro (prueba según su R21, falta que Ger la apruebe como regla):** blanco con viñeta gris y grano, un dibujo negro y el texto negro sin sombra.
+- Las pantallas también llevan el efecto de los B-roll (Stutter Impact), con el ruido sutil y el barrido solo en el fondo para que se lean los textos.
+
+## Estética de las pantallas en blanco y negro (4 capturas de Ger, 13/12)
+
+Ger pasó cuatro pantallas como modelo (P1, P2, P14, P15). Ficha completa en la memoria: `formacion\ger\11-pantallas-blanco-y-negro.md`. Lo que tienen en común:
+
+- **Monocromo:** fondo blanco roto o gris claro (nunca blanco puro y plano), o negro. Siempre con **viñeta** en las esquinas y **grano**.
+- **Un solo objeto central** (cerebro 3D, ilustración) y el texto repartido **arriba y abajo** del objeto, o debajo de la figura. Conjunto centrado.
+- **Elementos que enmarcan en diagonal**, en esquinas opuestas (arriba a la derecha y abajo a la izquierda): manos de grabado con trama, arcos finos con esferas. Entran al cuadro cortados por el borde.
+- **Partículas de polvo** flotando, algunas desenfocadas, para dar profundidad. El texto puede quedar apenas detrás de un elemento.
+- **Texto en pantalla clara:** gris muy oscuro o negro, sin sombra, con un borde cromático mínimo. Patrón normal: línea chica regular + clave en bold; la palabra de remate en serif itálica (Garamond), acoplada a la chica.
+- **Pantalla negra:** ilustración en blanco y negro con trama, figura a contraluz con un halo blanco detrás, y la clave en serif itálica blanca con brillo cálido. Patrón de 3 con su forma de siempre.
+- El objeto puede llevar un tinte frío leve (azulado), nada de color pleno.
+
+Se arma con recursos propios o del inventario de Ger, nunca copiando material de terceros.
+
+## Banco de pantallas (30 opciones de Ger, 13/12)
+
+Las pantallas de Ger son un **banco de opciones, no una receta**: para cada frase se elige la que mejor va y se va variando. La hoja numerada está en la memoria: `formacion\ger\ejemplos\pantallas-banco-de-opciones.png`. Tipos:
+
+- **Objeto en esquinas opuestas:** para una idea sola (dinero, tiempo).
+- **Protagonista que sube desde abajo** y tapa parte del título: para quién es o cómo se siente.
+- **Objeto al centro y texto arriba:** para explicar un concepto.
+- **Negra con texto solo:** remate o pausa.
+- **Negra con protagonista:** noche o tensión.
+- **Póster con un solo color** (círculo o cuadro rojo sobre blanco y negro): idea fuerte.
+- **Mucho aire** con una silueta chica.
+- **Video en tarjeta:** el B-roll dentro de un celular o un marco.
+
+Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande con la chica pegada. Recursos sueltos: líneas finas que se dibujan, cuadrícula, luz de ventana, palabra gigante en gris de fondo. De los videos de terceros se toma la idea y la composición, nunca sus personajes ni sus fotos. Antes de cambiar una pantalla se le propone a Ger cuál número se usaría.
+
+## Variar las entradas (corrección de Ger, 13/12)
+
+- **Pantallas encadenadas** (como hamburguesa, helado y chocolate en Pablo R1): cada una entra distinto, una de arriba hacia abajo, otra de izquierda a derecha, otra de abajo hacia arriba, para que no se vea copiado. Los patrones de esas pantallas también alternan entre "Slide up CLEAN", "SLIDE LEFT" y "SLIDE RIGHT".
+- **Íconos detrás de la persona:** centrados a lo ancho y derechos, asomando parejo por arriba de la cabeza, no corridos a un costado.
+- **Figura de una pantalla negra (corrección de Ger, 13/12):** tiene que tener presencia, como su P1: de perfil o tres cuartos, seria, casi en silueta a contraluz, con trama o grano. No sirve una foto de stock sonriendo de frente. Si no hay en sus packs, para una prueba se puede buscar una imagen de licencia libre y anotar la fuente; antes de montarla se le muestran dos opciones.
+
+## Pantallas con dibujo y patrón, y colores por cliente (VHT V1, 13/12)
+
+- **Centrar el bloque:** en una pantalla con dibujo y patrón de texto ("el acto de amor": corazón, manos y patrón), los dos se centran juntos en el cuadro, como un solo bloque. No queda el dibujo arriba y la mitad de abajo vacía. La línea de subtítulos de Ger solo vale cuando la persona está en cámara.
+- **Colores de la referencia del cliente:** si Ger pasa una referencia del cliente, se toman sus colores y se mantiene el estilo de íconos y animaciones de Ger. Para virtualhero se usan azul #2F3970 y #31305F de fondo, lima #D4ED5D para lo importante y blanco para el texto, con zooms de 100 a 120. Es un punto de partida, no una regla fija: "depende el enfoque del video". Se propone en el mapa de escenas y Ger lo confirma en cada video.
+- **Cantidad de pantallas:** la decide Ger en cada video. En VHT V1 fueron 3 como mucho, con sonido moderado.
+- **Logo del cliente:** solo de un archivo que dé Ger, nunca sacado del video de referencia.
+
+## Qué necesita el agente de edición de un agente de pantallas (propuesta, 13/12)
+
+Idea de Ger, con el visto bueno de Fran: que otro agente diseñe las pantallas y este solo las anime. El agente nuevo lo define Fran; acá queda solo lo que el de edición necesita recibir para animar sin adivinar:
+
+1. **Una imagen de la pantalla terminada**, para que Ger apruebe el diseño quieto antes de animar.
+2. **Cada pieza en un PNG aparte**, con fondo transparente, a 1080 x 1920 y ya en su lugar: fondo, protagonista u objeto, adornos de cada esquina, líneas, partículas.
+3. **Las piezas que entran o salen del cuadro, enteras**, no cortadas en el borde.
+4. **Los textos no van en PNG**: se escriben en Premiere con los patrones de Ger, para que queden editables. Sí viene indicada la frase, el corte del patrón y la clave.
+5. **Una ficha por pantalla**: frase y segundos, número del banco de pantallas en que se basa, orden de capas, qué entra primero y desde dónde, y la fuente y licencia de cada recurso.
+
+La fluidez no cambia con esto: sigue saliendo de los presets de Ger y de medir el movimiento. Antes de dejarlo fijo se prueba con las pantallas de un video.
