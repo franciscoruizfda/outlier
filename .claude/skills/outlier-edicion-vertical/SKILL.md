@@ -57,6 +57,16 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
   material de terceros de una referencia (clips de películas, memes, música sin licencia).
 - Elegí el **modo** (venta, storytelling o correcta) según brief, guion y foco del cliente.
 
+### Ficha del cliente (pedido de Ger, 17/12)
+- Antes de tocar nada, identificá de qué cliente es el video (Virtual Hero / TLPZ, Pablo, Dariana u otro) y leé su
+  ficha en la memoria de edición: `clientes/<cliente>.md`. Ahí está todo lo aprendido con ese cliente: colores,
+  tipografía, exposición, zooms, textos, sonido, música elegida por Ger y las correcciones que quedaron como regla.
+- La ficha se tiene en mente en todos los pasos, junto con las reglas generales. Si el cliente no tiene ficha,
+  se arma con lo que diga Ger y se le pregunta lo que falte.
+- Lo que es de un solo video queda como conocimiento en la ficha, marcado así, y no se aplica salvo que Ger pida
+  un formato parecido.
+
+
 ## Los pasos
 
 | # | Skill | Qué sale | ¿Para con Ger? |
