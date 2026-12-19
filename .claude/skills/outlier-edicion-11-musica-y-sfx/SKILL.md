@@ -176,3 +176,9 @@ Los niveles fijos de Ger no cambian (clicks 3 dB abajo, risers -8, flashes -5, a
 ## Clicks de texto: de vez en cuando (corrección de Ger, 13/12)
 
 Corrige la lectura anterior de "un click en cada línea animada". Ger: los clicks que resaltan textos están bien, pero **no van en todos, solo de vez en cuando**, porque si no molestan. Van en las claves más fuertes y en los remates, sin dos pegados y sin un patrón mecánico (orientativo: uno cada tres o cuatro textos). Los subtítulos comunes siguen sin click.
+
+## Cada sonido tiene un porqué (corrección de Ger, 19/12)
+
+Todo lo que se pone en la edición tiene que tener un porqué. Cada sonido acompaña algo que pasa en pantalla, desde que entra el elemento hasta el sonido: whoosh en el zoom o la transición (Ger siempre pone whooshes en los zooms), pop o brillo en el ícono que aparece, sonido en cada flash. No se ponen sonidos sueltos, fuertes y de la nada, ni solo para mantener el dinamismo, aunque el proyecto de referencia (Pablo) tenga muchos.
+
+Si en un momento no pasa nada o no está claro qué poner, el video respira un poco sin sonido. Tampoco se dejan tramos muy largos sin nada, porque se siente pesado. Control antes de mostrarle a Ger: recorrer cada sonido y nombrar qué lo justifica en pantalla, y cada flash o zoom y confirmar que tiene su sonido. Lo que no tiene porqué se saca.
