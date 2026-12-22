@@ -84,7 +84,16 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
 - Reservá el lugar del texto antes de diseñar: un área calma de unos 300 a 400 px de alto.
 - Diagonales: los elementos que enmarcan van en esquinas opuestas y salen del cuadro.
 - Profundidad: algo desenfocado adelante, el protagonista nítido, algo suave atrás.
-- El dibujo no ocupa todo el ancho, salvo el protagonista que sube desde abajo.
+- Un objeto al centro no ocupa todo el ancho. Una persona sí: ver "Pantallas con persona".
+
+**Pantallas con persona (correcciones de Ger a "Cortina de humo", 22/12):**
+- Ocupa casi todo el ancho, del torso para arriba, y **sale del pie del cuadro**. Nunca flota al medio con un borde
+  cortado abajo: el cuerpo sigue por debajo de y 1920.
+- El texto va **arriba de la persona**, entre y 250 y y 500, con la cabeza empezando un poco más abajo.
+- El efecto (humo, tela, luz) la envuelve y deja ver la cara. Cuidá qué parece: humo en la boca se lee como que fuma.
+- Dos **objetos chicos y desenfocados en esquinas opuestas** que sumen a la frase ("debemos descubrir": lupas). Cada
+  uno en su capa. Tienen que reconocerse aun desenfocados: formas gruesas y claras sobre fondo oscuro.
+- Nada de aros o formas de adorno que no digan algo.
 
 **Tratamiento:**
 - Un solo acento de color. Con cliente, sus colores (VHT: #2F3970 y #31305F de fondo, #D4ED5D de acento). Sin
@@ -164,7 +173,9 @@ link del diseño en Magnific, que es editable.
 
 ## 7. Corregir y aprender
 - Una corrección toca solo esa pieza: se cambia en el diseño, se vuelve a exportar su capa y se corre el control. Lo
-  aprobado no se mueve.
+  aprobado no se mueve. Se entrega en una carpeta nueva (`-v2`, `-v3`) para no pisar la anterior.
+- Aprobada por Ger a la primera ("está perfecta"): "Volví renovado", busto que rompe su cáscara, con un solo acento
+  rojo, fragmentos en diagonal y mucho aire para el título. Es la vara de nivel.
 - Si te rechazan la idea, no la retoques: traé otra.
 - Cada corrección de criterio de Ger se propone como lección en la memoria de edición (`paso: textos-y-motion`, con
   `estado: propuesta`), con la skill `outlier-memoria-edicion`. Es la forma de que el ojo mejore.
