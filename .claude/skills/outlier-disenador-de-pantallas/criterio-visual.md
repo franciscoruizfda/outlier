@@ -38,6 +38,8 @@ frase: la aguja llega al rojo, la prensa aprieta.
   "muchísimo" chico, "estrés" grande. Cada bloque entra con su palabra; dejale lugar a cada uno.
   Una frase larga no va en una sola línea: "y qué mejor" chico, "QUE CON LA" grande, "comida" chico. Tienen que
   **encajar entre sí**: mismos bordes a izquierda y derecha, y poco aire entre líneas, sin que se toquen.
+  Las chicas en regular van entre 70 y 80 px, y la grande en proporción (cerca de 1,7 veces): "muy grande los textos en
+  regular" (Ger, 22/12, sobre unas de 100 y 138).
 - **El objeto principal también entra animado.** Tiene que venir entero en su PNG, para poder subir desde afuera.
 - **Más textura:** papel arrugado en la pantalla clara y la palabra gigante de atrás más marcada.
 - **Sombra en los textos también sobre fondo claro.**
