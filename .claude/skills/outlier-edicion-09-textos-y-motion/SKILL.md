@@ -161,9 +161,10 @@ Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande
 
 ## Pantallas del Diseñador (22/12, aprobado por Fran)
 
-Ger tuvo la idea y Fran la aprobó: el agente `disenador-de-pantallas` diseña con Freepik/Magnific y edición solo anima. El agente llega con el PR 24; si todavía no está instalado, avisale a Ger.
+Ger tuvo la idea y Fran la aprobó: el agente `disenador-de-pantallas` diseña con Freepik/Magnific y edición solo anima. Si el agente no está instalado en esta PC, avisale a Ger.
 
 1. **Pedido:** transcripción con tiempos, cliente, objetivo del video, frases que llevan pantalla y las otras pantallas del video.
+   Con el PR 25 también alcanza con pasarle el video o la carpeta del trabajo: devuelve primero `mapa-de-pantallas.md` (contexto, frases propuestas y segundos). **Ger verifica ese mapa antes de que diseñe**, junto con el mapa de escenas del paso 3, para que los dos coincidan. Falta probarlo con un video real.
 2. **Devuelve** una carpeta con `00-pantalla-completa.png`, `capas/` (1080 x 1920, ya en su lugar), `enteras/` (piezas sin cortar, para las que entran o salen del cuadro) y `ficha.md`.
 3. **Ger aprueba la imagen quieta** antes de animar.
 4. Animás según la ficha, con los presets y curvas de Ger. Las capas que terminan en `-PANTALLA` van en modo Pantalla.
