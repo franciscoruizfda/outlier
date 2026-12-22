@@ -105,9 +105,10 @@ cómo lo hace Ger (`paso: <nombre>`): lo de Ger manda sobre la base.
 
 ## Zona de trabajo ordenada (pedido de Ger, 13/12)
 
-- Toda prueba del agente va a `D:\Outlier\Trabajos\_zona de trabajo\<Cliente - Video>\`, separada en capturas, previas, audio, scripts, recursos, notas y respaldos. Los scripts que sirven para todos los videos van en `D:\Outlier\Trabajos\_herramientas`. Cada carpeta lleva un LEEME.txt.
+- Toda prueba o trabajo de Outlier va a `D:\Outlier\Trabajos\_zona de trabajo\<Cliente - Video>\`, separada en capturas, previas, audio, scripts, recursos, notas y respaldos. Los scripts que sirven para todos los videos van en `D:\Outlier\Trabajos\_herramientas`. Cada carpeta lleva un LEEME.txt.
 - Antes de mover un archivo, revisá que ningún proyecto de Premiere lo use. Lo que un proyecto usa se queda donde está. No se borra nada sin el OK de Ger.
-- No se tocan las carpetas de clientes en E: ni los originales de Ger.
+- **Clientes de Ger, en el disco E (regla de Ger, 22/12):** "guardame todo lo proximo en el disco E porque me lo dejas ahi en D y no me queda a la mano". Desde esa fecha, lo que Ger tiene que abrir o revisar de sus clientes (previas, copias de trabajo, voces, exportaciones) va en la carpeta de ese cliente, `E:\CLIENTES\<cliente>\00_NOMBRE DE TU PROYECTO\`, en la subcarpeta que ya corresponda. Las previas van en `PREVIAS`, dentro de la carpeta de renders del video. En D queda solo lo específico de Outlier: trabajos, prácticas y clientes de Outlier, y la memoria. Lo anterior no se mueve de D, porque hay proyectos que leen archivos de ahí.
+- En las carpetas de clientes de E: se agregan archivos nuevos, pero no se renombra, reordena ni borra nada de Ger, y sus originales no se tocan.
 
 ## Guardar el proyecto (regla de Ger, 17/12)
 Cuando un cambio en el archivo necesita un guardado previo, el agente guarda el proyecto él mismo (Archivo > Guardar) en vez de pedírselo a Ger: "cuando necesitas darle control S anda a archivo y guardar asi no lo hago yo". Solo en las copias de trabajo ("<video> - efectos" o la secuencia OUTLIER), nunca en los originales de Ger. Antes de escribir el archivo se hace igual el respaldo.
