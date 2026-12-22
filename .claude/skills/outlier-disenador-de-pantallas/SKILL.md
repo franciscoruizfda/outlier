@@ -49,7 +49,8 @@ error de hasta 0,4 y un costo de 24 créditos. Todavía no se probó con un vide
 diseñar; el corte exacto lo pone edición con su transcripción.
 
 **Qué archivo usar:** el que ya tiene la voz cortada, así los segundos coinciden con la línea de tiempo. Si solo hay
-crudo, analizalo igual y avisá en el mapa que los segundos son del crudo.
+crudo, analizalo igual y avisá en el mapa que los segundos son del crudo. Un crudo suele venir en varios archivos: seguí
+el orden de grabación, poné de qué archivo sale cada segundo y estimá dónde cae en el corte.
 
 **Si solo te pasan una frase**, buscá lo que se dice antes y después. Si no hay forma de saberlo, diseñá con la lectura
 más probable y decí en la entrega qué supusiste. Si no podés abrir el video, decilo: no completes con lo que imaginás.
