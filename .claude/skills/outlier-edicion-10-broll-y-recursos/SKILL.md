@@ -118,3 +118,7 @@ Ficha en la memoria: `formacion\ger\10-presets-de-movimiento-de-ger.md`. Textos:
 ## B-roll de personas sin voz (corrección de Ger, Dariana V11, 22/12)
 
 En una secuencia de personas con música sola, no van tomas donde se nota que la persona le está hablando a la cámara: sin su voz, no aportan. Van tomas casuales, charlando o trabajando. Si no hay suficientes buenas, la secuencia se acorta en vez de rellenar.
+
+## B-roll de Virtual Hero en videos de Dariana (corrección de Ger, Dariana V10, 22/12)
+
+Que Dariana y Virtual Hero trabajen asociados no habilita a usar ese material siempre. Cuando Ger lo autoriza para un video, vale solo para ese video (acá era el V11, porque faltaban tomas de chicas). En los demás se usa lo que hay en la carpeta del video, y si falta B-roll se le pide a Ger. Los B-rolls de Dariana entran con su preset "MotionPulse - Stutter Impact".
