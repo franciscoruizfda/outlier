@@ -114,3 +114,7 @@ Ficha en la memoria: `formacion\ger\10-presets-de-movimiento-de-ger.md`. Textos:
 - Antes de armar, contá cuántas tomas distintas pide cada tema (por ejemplo, tres menciones de la jeep piden tres tomas distintas). Si no alcanzan, pedíselas a Ger al principio, no después de la previa.
 - Si el material está en la nube del cliente (iCloud, Drive), la sesión la inicia Ger. Mirá solo la carpeta de los B-rolls, pasale la lista con lo que pesa y bajá con su OK. Lo más rápido suele ser que Ger baje los videos a Descargas.
 - Exposición de los B-rolls: -0,5 por defecto. Algunos clientes van con otro valor, como Dariana con -1. Está anotado en la memoria de cada cliente.
+
+## B-roll de personas sin voz (corrección de Ger, Dariana V11, 22/12)
+
+En una secuencia de personas con música sola, no van tomas donde se nota que la persona le está hablando a la cámara: sin su voz, no aportan. Van tomas casuales, charlando o trabajando. Si no hay suficientes buenas, la secuencia se acorta en vez de rellenar.
