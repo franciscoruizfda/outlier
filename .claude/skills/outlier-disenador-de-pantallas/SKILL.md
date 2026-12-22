@@ -269,6 +269,9 @@ imágenes que deja en `revision/`:
   piezas con brillo o desenfoque.
 - `capas-armadas-vs-vista-previa.png`: los dos lados tienen que coincidir, salvo textos y viñeta.
 
+**Objetos armados con varias piezas:** todas vistas desde el mismo ángulo. Si una se apoya sobre otra, no se le puede ver
+la cara de abajo: Ger hizo corregir el pan de la hamburguesa porque asomaba la miga (22/12).
+
 Mirá también anatomía (manos, ojos, orejas), bordes del recorte, letras inventadas y que nadie se parezca a una
 persona real conocida. Cuando todo esté bien, borrá `revision/`.
 
