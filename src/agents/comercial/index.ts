@@ -1,6 +1,16 @@
 import { z } from "zod";
 import { Decision, Descartado, Respaldo } from "@/core/evidencia";
 import type { AgentDef } from "@/core/types";
+import {
+  MKT_CAPTACION,
+  MKT_CONTACTO,
+  MKT_DIAGNOSTICO,
+  MKT_GESTOR,
+  MKT_ONBOARDING,
+  MKT_PROPUESTA,
+  MKT_PROSPECCION,
+  MKT_RETENCION,
+} from "../marketing/comercial";
 
 /* ================================================================== */
 /* Para los dos modos                                                  */
@@ -54,6 +64,7 @@ Método:
 6. Embudo medible (método de Diego Hernández, nivel 3): contenidos → mensajes → llamadas → cierres. Fijá una meta de clientes concreta, medí cada paso entre 1 y 2 meses y calculá hacia atrás cuánto contenido y cuántas conversaciones hacen falta. Preferí pocos clientes que paguen bien a muchos que no llegan.
 7. Si el cliente vende servicios, los formatos que más mensajes traen son: un tutorial de una técnica que resolvió un problema real, copy, opinión y portafolio con detrás de cámara. El perfil necesita destacadas que digan qué hace, qué problema resuelve y qué resultados logró (método de Diego Hernández, nivel 3).
 8. Palabra clave a DM (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente): cada reel de venta lleva una palabra clave que dispara un DM automático (por ejemplo con ManyChat). Una persona, el setter, califica la respuesta y agenda la llamada. Como referencia, asiste alrededor del 50 % de los agendados y cierra al menos el 25 %. En una cuenta nueva, el CTA es "seguime" y el primer mes es para testear.`,
+  conocimiento: MKT_CAPTACION,
   salida: SalidaCaptacion,
 };
 
@@ -102,6 +113,7 @@ Método:
    - La solución atada a los dolores que contó.
    - Precio.
    - Objeciones y cierre.`,
+  conocimiento: MKT_CONTACTO,
   salida: SalidaContacto,
 };
 
@@ -142,6 +154,7 @@ Método:
 3. Contenido para compradores: ideas que se proponen a Dirección creativa (no las producís).
 4. Reactivación de inactivos: secuencia corta en borrador, con un motivo real para volver.
 5. Métricas: recompra, retención, actividad de la comunidad, referidos. Con meta.`,
+  conocimiento: MKT_RETENCION,
   salida: SalidaRetencion,
 };
 
@@ -189,6 +202,7 @@ Método:
 3. Verificá los números que puedas; si son estimados, marcalo. Nunca inventes cuentas.
 4. Puntaje de 0 a 100 según potencial, tamaño del problema y capacidad de pago aparente.
 5. Para cada prospecto, el gancho de contacto: una observación concreta y útil sobre su contenido. Ese gancho abre el Diagnóstico gratuito.`,
+  conocimiento: MKT_PROSPECCION,
   salida: SalidaProspeccion,
 };
 
@@ -226,6 +240,7 @@ Método:
 4. 2 o 3 oportunidades rápidas y específicas. El objetivo es que el prospecto piense "estos entendieron mi canal", no regalar el plan entero.
 5. Lenguaje simple, respetuoso, sin destruir su trabajo.
 6. Mensaje de apertura en borrador para enviarle el diagnóstico.`,
+  conocimiento: MKT_DIAGNOSTICO,
   salida: SalidaDiagnostico,
 };
 
@@ -263,6 +278,7 @@ Método:
 4. Inversión: usá la lista de precios de la agencia cargada como material comercial. No inventes precios: si no hay lista, dejá el precio "a definir por Ger o Fran". Ofrecé 2 o 3 opciones si tiene sentido.
 5. Por qué nosotros: argumentos con respaldo (casos de clientes anteriores con números, o el propio diagnóstico).
 6. Un siguiente paso claro.`,
+  conocimiento: MKT_PROPUESTA,
   salida: SalidaPropuesta,
 };
 
@@ -312,6 +328,7 @@ Método:
 5. "listoParaInteligencia" es true solo si hay al menos estadísticas y contexto suficientes para el análisis de audiencia.
 6. Si hay transcripciones de videos del cliente, pedilas y cargalas como material: Guion las usa para escribir con su voz. Lo ideal es juntar cerca de 200.000 caracteres (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente).
 7. Proponé un primer resultado visible para el cliente en unos 15 días (método de Víctor Heras, nivel 3: probado por su equipo, no todavía en este cliente).`,
+  conocimiento: MKT_ONBOARDING,
   salida: SalidaOnboarding,
 };
 
@@ -354,6 +371,7 @@ Método:
 3. Salud de la cuenta: bien, atención o riesgo, y por qué (resultados contra la meta de la propuesta, comunicación, pagos si hay datos).
 4. Renovación y extras: solo lo que la evidencia justifica (por ejemplo, sumar verticales porque los clips rinden). Cada recomendación con respaldo.
 5. Mensaje en borrador que acompaña el reporte; lo envía una persona.`,
+  conocimiento: MKT_GESTOR,
   salida: SalidaGestorCuenta,
 };
 

@@ -2,6 +2,13 @@ import { z } from "zod";
 import { Decision, Descartado, Respaldo } from "@/core/evidencia";
 import { FichaCliente } from "@/core/ficha";
 import type { AgentDef } from "@/core/types";
+import {
+  MKT_AUDIENCIA,
+  MKT_COMPETENCIA,
+  MKT_ESTADISTICAS,
+  MKT_ESTRATEGA,
+  MKT_TENDENCIAS,
+} from "../marketing/inteligencia";
 import { HERAS, HERAS_FUENTES, HERAS_VIDEOS } from "./conocimiento";
 
 /**
@@ -30,6 +37,9 @@ ${partes.join("\n\n")}
 
 ${videos.map((v) => HERAS_VIDEOS[v]).join("\n\n")}`;
 }
+
+/** La guía de Heras primero y la de marketing después. */
+const conGuias = (...guias: string[]) => guias.join("\n\n");
 
 /**
  * Inteligencia solo analiza. Las ideas de contenido salen de Dirección creativa, a partir de la
@@ -169,10 +179,13 @@ Método:
 Datos: si el cliente no cargó estadísticas ni comentarios, podés mirar en la web sus canales públicos (los de su contexto) para vistas, fechas y comentarios visibles. Marcá esos números como públicos y aproximados, bajá la confianza y listá en "faltaDeDatos" qué exportar y qué conclusión destrabaría (por ejemplo: "YouTube Studio → Audiencia → espectadores nuevos y recurrentes, 90 días"). Nunca inventes frases del público: si no leíste comentarios, "lenguaje" va vacío.${SOLO_ANALISIS}${desdeCero(
     "Analizá el público al que apunta dentro del nicho: comentarios, preguntas y búsquedas en las cuentas de referencia y de la competencia, y en foros o comunidades del tema. Lo que depende de sus propias vistas (de dónde vienen, segmentos de su canal, señales del algoritmo) va en ND, sin pedirle que cargue estadísticas.",
   )}`,
-  conocimiento: guiaHeras(
-    "Agente 1 · Análisis de algoritmo y audiencia",
-    [HERAS.comun, HERAS.audiencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
-    ["V03", "V04", "V05", "V10"],
+  conocimiento: conGuias(
+    guiaHeras(
+      "Agente 1 · Análisis de algoritmo y audiencia",
+      [HERAS.comun, HERAS.audiencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+      ["V03", "V04", "V05", "V10"],
+    ),
+    MKT_AUDIENCIA,
   ),
   salida: SalidaAudiencia,
 };
@@ -299,10 +312,13 @@ Límites: las vistas públicas no muestran retención, CTR, ventas ni porcentaje
 La app arma con tu salida una infografía: cargá seguidores, vistas y "veces su mediana" como números (no como texto), el link de cada cuenta y de cada pieza, y la categoría de cada patrón. Si un número no se pudo verificar, va null.${SOLO_ANALISIS}${desdeCero(
     "En comparacionConElCliente poné ND en la columna del cliente y usá la comparación para marcar el punto de entrada: qué tamaño, formatos y frecuencia tenían las cuentas del nicho que crecieron hace poco empezando de cero.",
   )}`,
-  conocimiento: guiaHeras(
-    "Agente 2 · Análisis de competencia",
-    [HERAS.comun, HERAS.competencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
-    ["V01", "V04", "V08", "V09"],
+  conocimiento: conGuias(
+    guiaHeras(
+      "Agente 2 · Análisis de competencia",
+      [HERAS.comun, HERAS.competencia, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+      ["V01", "V04", "V08", "V09"],
+    ),
+    MKT_COMPETENCIA,
   ),
   salida: SalidaCompetencia,
 };
@@ -405,10 +421,13 @@ Método:
 8. Métricas que importan, con su cálculo según el diccionario de la guía. No mezcles: el CTR de miniatura no es la retención de un Short, y un 70 % visto no es un 70 % de finalización.
 
 Cada número sale del material o de datos públicos que verificaste en la web (marcados como aproximados). Si el denominador es cero o desconocido, "ND" con el motivo. Si falta un dato, decí qué conclusión impide y cómo exportarlo.${SOLO_ANALISIS}`,
-  conocimiento: guiaHeras(
-    "Agente 3 · Análisis de estadísticas",
-    [HERAS.comun, HERAS.estadisticas, HERAS.decisiones, HERAS.redes, HERAS.metodo],
-    ["V02", "V05", "V06", "V07", "V10"],
+  conocimiento: conGuias(
+    guiaHeras(
+      "Agente 3 · Análisis de estadísticas",
+      [HERAS.comun, HERAS.estadisticas, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+      ["V02", "V05", "V06", "V07", "V10"],
+    ),
+    MKT_ESTADISTICAS,
   ),
   salida: SalidaEstadisticas,
 };
@@ -525,10 +544,13 @@ Los ejemplos son piezas de los creadores top: no cites piezas del propio cliente
 La guía de abajo habla de "tendencias": usá sus criterios de verificación (medianas, múltiplos, cuentas independientes, separar formato de tema y sonido) para validar formatos.
 
 Tu trabajo es analizar. Podés decir qué formato conviene probar y cómo adaptarlo, pero no escribas piezas concretas (títulos, ganchos, guiones o publicaciones para el cliente): eso lo hace Dirección creativa a partir de la ficha del Estratega.`,
-  conocimiento: guiaHeras(
-    "Agente 4 · Formatos ganadores",
-    [HERAS.comun, HERAS.tendencias, HERAS.decisiones, HERAS.redes, HERAS.metodo],
-    ["V04", "V08", "V09", "V10"],
+  conocimiento: conGuias(
+    guiaHeras(
+      "Agente 4 · Formatos ganadores",
+      [HERAS.comun, HERAS.tendencias, HERAS.decisiones, HERAS.redes, HERAS.metodo],
+      ["V04", "V08", "V09", "V10"],
+    ),
+    MKT_TENDENCIAS,
   ),
   salida: SalidaTendencias,
 };
@@ -585,10 +607,13 @@ Criterios de la guía para armar la ficha:
 - Apuestas a probar: con señales inestables o sin piezas ganadoras, reservá más espacio para explorar; pasá a 80/20 recién cuando varias piezas confirmen una idea (tabla de decisiones de la guía).${desdeCero(
     "Armá una ficha de arranque: el objetivo es para los primeros 90 días; los KPI no tienen línea base (ND) y miden constancia y primeras señales (retención y vistas contra las cuentas chicas del nicho); pilares, tono y formatos son hipótesis con respaldo nivel 2 o 3. Dejá la mayor parte de las primeras piezas para explorar y decí después de cuántas publicaciones hay que rehacer la ficha con datos propios.",
   )}`,
-  conocimiento: guiaHeras(
-    "Estratega de posicionamiento (la guía no tiene un apartado propio: usá el acuerdo común, las decisiones y los videos de oferta y diferencia)",
-    [HERAS.comun, HERAS.decisiones, HERAS.metodo],
-    ["V07", "V09"],
+  conocimiento: conGuias(
+    guiaHeras(
+      "Estratega de posicionamiento (la guía no tiene un apartado propio: usá el acuerdo común, las decisiones y los videos de oferta y diferencia)",
+      [HERAS.comun, HERAS.decisiones, HERAS.metodo],
+      ["V07", "V09"],
+    ),
+    MKT_ESTRATEGA,
   ),
   salida: SalidaEstratega,
 };

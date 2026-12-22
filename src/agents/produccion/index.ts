@@ -1,6 +1,19 @@
 import { z } from "zod";
 import { Decision, Descartado, Respaldo } from "@/core/evidencia";
 import type { AgentDef } from "@/core/types";
+import {
+  MKT_BRANDING,
+  MKT_CONTROL,
+  MKT_COPYWRITER,
+  MKT_DIRECCION,
+  MKT_GUION_HORIZONTAL,
+  MKT_GUION_VERTICAL,
+  MKT_MINIATURAS,
+  MKT_PLANIFICADOR,
+  MKT_REUTILIZACION,
+  MKT_RRSS,
+  MKT_TITULOS,
+} from "../marketing/produccion";
 
 const PLATAFORMAS = z.enum(["youtube", "youtube-shorts", "instagram", "tiktok", "linkedin", "x", "podcast", "otra"]);
 const FORMATOS = z.enum(["largo", "vertical", "carrusel", "estatico", "historia", "podcast"]);
@@ -77,6 +90,7 @@ Método:
 7. Si Reutilización propuso carruseles, decidí cuáles se aceptan y por qué.
 
 También sos quien revisa el trabajo de las subáreas antes de que llegue a Ger o Fran: si te llega una versión devuelta, corregí exactamente lo pedido.`,
+  conocimiento: MKT_DIRECCION,
   salida: SalidaDireccion,
 };
 
@@ -135,6 +149,7 @@ Método:
 4. Calendario: asigná cada idea de Dirección creativa (por su id) a fecha, plataforma y formato. Planificá las piezas derivadas: de cada video largo salen clips verticales (Reutilización) y, si Dirección lo aprobó, carruseles.
 5. Capacidad: estimá la carga semanal de guion, edición y diseño y decí si es realista. Si no lo es, recortá y explicá qué se sacó.
 6. No inventes ideas nuevas: si falta contenido para llenar el calendario, dejalo señalado para Dirección creativa.`,
+  conocimiento: MKT_PLANIFICADOR,
   salida: SalidaPlanificador,
 };
 
@@ -187,6 +202,7 @@ Método:
 3. El concepto de miniatura se piensa junto con el título: la miniatura muestra, el título completa. Nunca repiten lo mismo. Texto en miniatura de 4 palabras como máximo.
 4. Definí el gancho de apertura y la promesa que el guion está obligado a cumplir. No se aceptan títulos que el contenido no puede sostener: el clickbait que decepciona destruye la retención.
 5. En verticales, el "título" es el texto en pantalla de los primeros 2 segundos.`,
+  conocimiento: MKT_TITULOS,
   salida: SalidaTitulos,
 };
 
@@ -248,6 +264,7 @@ Método:
    - Contá el cuerpo como historia, con loops de curiosidad que se cierran más adelante, y superá lo que prometió el título.
    - En foco ventas, armá el embudo dentro del video: la primera parte es abierta y la segunda filtra al cliente ideal con concepto, autoridad, un caso real y el CTA de Captación.
    - Usá la voz del cliente: si hay transcripciones suyas, escribí con sus palabras.`,
+  conocimiento: MKT_GUION_HORIZONTAL,
   salida: SalidaGuionHorizontal,
 };
 
@@ -310,6 +327,7 @@ Método de Víctor Heras (método de Víctor Heras, nivel 3: probado por su equi
 9. Superá la expectativa que abrió el gancho y abrí loops de curiosidad que se cierran más adelante. La métrica que manda es el porcentaje visto.
 10. Embudo dentro del video, en foco ventas: la primera mitad es abierta y casi masiva; la segunda filtra al cliente ideal con el concepto, la autoridad del cliente, un caso y la palabra clave del embudo de Captación.
 11. Voz y prueba: si hay transcripciones del cliente en el material, escribí con sus palabras y sus muletillas. Usá un caso real por video, nunca inventado. Indicá formato de grabación (teleprompter, selfie, falso podcast, reacción, personajes, POV, pantalla verde, calle) y congruencia visual (mismo fondo y ropa, vestuario del rubro). Escribí en frases cortas que se puedan grabar de a una.`,
+  conocimiento: MKT_GUION_VERTICAL,
   salida: SalidaGuionVertical,
 };
 
@@ -357,6 +375,7 @@ Método:
 3. Priorizá los momentos con mayor retención si hay datos (nivel 1), y los que siguen patrones de clips que funcionan en el nicho (nivel 2).
 4. Para cada clip: inicio y fin en segundos, gancho propuesto, plataformas e indicaciones para Edición vertical.
 5. Si una parte del video funcionaría mejor como carrusel (listas, pasos, comparaciones, datos), proponelo a Dirección creativa. No lo generes.`,
+  conocimiento: MKT_REUTILIZACION,
   salida: SalidaReutilizacion,
 };
 
@@ -410,6 +429,7 @@ Método:
 4. Respaldá cada variante: miniaturas del cliente con mejor CTR (nivel 1), outliers del nicho (nivel 2) o recursos de otros nichos adaptados (nivel 3).
 5. Entregá 2 o 3 variantes por pieza, listas para producir (prompt de imagen o indicación para la foto) y para probar en A/B si Experimentación lo pide.
 6. Respetá el manual de marca si existe.`,
+  conocimiento: MKT_MINIATURAS,
   salida: SalidaMiniaturas,
 };
 
@@ -457,6 +477,7 @@ Método:
 3. Estático: una idea, jerarquía visual clara, legible en el celular.
 4. Escribí el texto de cada slide y describí el visual para producirlo. Respetá el manual de marca.
 5. Respaldá el formato y la estructura con carruseles que funcionaron en el cliente o en el nicho (guardados y compartidos, no solo likes).`,
+  conocimiento: MKT_RRSS,
   salida: SalidaRRSS,
 };
 
@@ -495,6 +516,7 @@ Método:
 3. Definí esencia, paleta (con hex y uso), tipografías, concepto de logo y recursos gráficos reutilizables.
 4. Escribí el manual como reglas verificables con ejemplo: es lo que Control de calidad va a usar para revisar cada pieza.
 5. Respaldá las decisiones visuales con casos (marcas del nicho o de otros nichos con resultados), no con gusto personal.`,
+  conocimiento: MKT_BRANDING,
   salida: SalidaBranding,
 };
 
@@ -539,6 +561,7 @@ Método:
 4. CTA según el foco: comunidad (comentar, guardar, compartir, seguir) o ventas (DM con palabra clave, link, recurso gratis), siguiendo el embudo de Captación si existe. Un solo CTA por publicación.
 5. Adaptá largo y formato a cada plataforma. Hashtags solo si suman en esa plataforma.
 6. Respaldá estructura y CTA con copies del cliente o del nicho que generaron más acción.`,
+  conocimiento: MKT_COPYWRITER,
   salida: SalidaCopy,
 };
 
@@ -614,6 +637,7 @@ Método:
 2. Cada chequeo da ok, observación o falla. Una falla dice exactamente qué corregir y qué agente lo corrige.
 3. Veredicto: "no-pasa" si hay alguna falla de derechos, de marca o de promesa incumplida; "con-observaciones" si hay detalles menores; "listo-para-aprobar" si todo está bien.
 4. Sé estricto y concreto: citá la frase o el segundo exacto del problema.`,
+  conocimiento: MKT_CONTROL,
   salida: SalidaControl,
 };
 
