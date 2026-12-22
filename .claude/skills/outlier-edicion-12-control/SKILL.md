@@ -60,3 +60,4 @@ Casi todas estas reglas ya estaban escritas en otros pasos y se mostraron borrad
 8. **Transiciones:** una o dos por video, bien repartidas, en cambios de idea, con los presets de Ger y con sonido.
 9. **Números y textos de pantallas** completos y dentro de los márgenes.
 10. **Volumen:** -14 LUFS, picos por debajo de -1 dB, sin cuadros negros.
+11. **Bordes:** los cuatro bordes del cuadro medidos en todo el video, buscando filas o columnas negras. Ger vio "un mini borde ahi a la izquierda" en VHT 21. Un zoom, su capa de ajuste o un reencuadre nunca puede dejar la imagen más chica o más corrida que el cuadro. Se corrige en el origen, no tapándolo.
