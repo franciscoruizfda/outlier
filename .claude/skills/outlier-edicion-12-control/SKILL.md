@@ -45,3 +45,18 @@ Antes de mostrar un borrador, abrí en la memoria `lecciones/vertical/` (y la fi
 ## Ritmo: nada de tramos largos sin algo en pantalla (pedido de Ger, 13/12)
 
 Ger: "revisá el tema del ritmo y el dinamismo, no dejes mucho sin algo en pantalla". Antes de mostrar un borrador se arma el mapa de la línea de tiempo con los tramos donde no entra nada nuevo (cambio de plano, B-roll, pantalla, zoom, patrón o ícono). En el desarrollo de su R22 casi siempre entra algo antes de los 2,25 s: ese es el techo de trabajo (propuesta, medido en un solo video suyo; falta su confirmación). Los tramos más largos se llenan con lo que corresponda a lo que se dice: cambio de escala entre cortes, zoom, patrón en la palabra clave, ícono chico o B-roll corto, sin tapar la voz ni el CTA. En Pablo R1 había 7 huecos, el peor de 4,7 s, y quedaron en 2,1 s como máximo. La tabla de huecos, antes y después, va con las capturas.
+
+## Lista cerrada antes de mostrar (correcciones de Ger, 22/12: Dariana V9 a V11, VHT 17 y 18)
+
+Casi todas estas reglas ya estaban escritas en otros pasos y se mostraron borradores sin cumplirlas. Se comprueban sobre lo que quedó en la secuencia, no sobre lo planeado, y se anota el dato medido de cada una. Si una falla, el borrador no se muestra.
+
+1. **Cortes:** cada final comparado con el medio segundo que sigue en la toma; ninguna palabra cortada.
+2. **Sincronía:** voz contra audio de cámara, tramo por tramo.
+3. **Pistas presentes:** voz, música y efectos están en la línea de tiempo, activados y se escuchan. La música termina con la imagen.
+4. **Textos:** ninguno encimado, las partes del patrón nunca juntas, entradas opuestas, "nuevo fade" en todos, cero `TR FADE OUT`, subtítulos a la altura de los patrones.
+5. **Íconos y fichas:** dentro del margen seguro, nunca pegados al borde de arriba (nada por encima de y 250 en 1080x1920). Ger: "si no entra muy bien atras de la persona ponelos abajo de los texto con medio cm de separacion".
+6. **Diseño sonoro:** whoosh en cada zoom, también en los leves, y un sonido para cada objeto que se mueve en una pantalla o animación. Que esté en la pista no alcanza: se mide contra la voz y la música, y se tiene que oír. "Sonido moderado" es volumen cuidado y motivo claro, no dejar movimientos mudos.
+7. **Curvas:** ningún keyframe de movimiento lineal en pantallas, fichas y textos; van con las curvas de velocidad que enseñó Ger. En los zooms, la curva del paso 6.
+8. **Transiciones:** una o dos por video, bien repartidas, en cambios de idea, con los presets de Ger y con sonido.
+9. **Números y textos de pantallas** completos y dentro de los márgenes.
+10. **Volumen:** -14 LUFS, picos por debajo de -1 dB, sin cuadros negros.
