@@ -170,3 +170,9 @@ Idea de Ger, con el visto bueno de Fran: que otro agente diseñe las pantallas y
 5. **Una ficha por pantalla**: frase y segundos, número del banco de pantallas en que se basa, orden de capas, qué entra primero y desde dónde, y la fuente y licencia de cada recurso.
 
 La fluidez no cambia con esto: sigue saliendo de los presets de Ger y de medir el movimiento. Antes de dejarlo fijo se prueba con las pantallas de un video.
+
+## Ganchos: tres capas que no se repiten (aprobado 21/12, de Marketing Skills)
+- El gancho tiene tres capas: lo que se ve, la primera frase y el texto en pantalla. Ninguna repite a otra. El texto grande nombra lo que la voz no dice (la cifra, el resultado) y la imagen muestra la prueba.
+- Menú de arranques para variar ganchos: intriga, prueba primero, confesión, antes/después, elegir entre dos opciones, "la mayoría hace X, los que logran Y hacen Z". Siempre con frases que el cliente dice en el material; no se inventa voz.
+- Si el cliente pide 2 o 3 versiones de un ad, lo primero que cambia entre versiones es el gancho, antes que el resto de la edición.
+- Si el cliente pasa métricas de retención: si la gente se va en los primeros 3 segundos, se cambia el arranque; si se va antes del segundo 15, el problema es lo que sigue al gancho, no el gancho.
