@@ -70,7 +70,17 @@ Antes de gastar créditos en imágenes, escribí `mapa-de-pantallas.md` con el f
 4. **El mundo del cliente:** colores, tono, rubro y qué no va con su marca.
 5. **Las otras pantallas del video:** que compartan paleta y tratamiento, y que no repitan composición ni objeto.
 
-Merecen pantalla un giro, un dato, una emoción fuerte o un concepto que cuesta imaginar. Pocas y buenas: unas 3 en un
+**Primero las palabras clave, después las pantallas.** Es como elige Ger (22/12): "si veo oraciones con palabras clave
+que puedo representar facilmente". Recorré toda la transcripción y anotá cada palabra clave con sus segundos y el objeto
+que la muestra. Sirve si pasa las dos preguntas:
+- **¿Se entiende sola?** Leída sin el resto de la frase, dice algo: "ansiedad", "estrés", "antojos", "comida chatarra".
+- **¿Hay un objeto que la muestre en un segundo?** Si para explicarla necesitás la frase entera, no va.
+
+Ger descartó "tapado de alguna manera" porque "no me suena a palabra clave": era un verbo suelto y la imagen dependía de
+la explicación. Cuando pase eso, buscá la palabra fuerte en la frase de al lado ("comida chatarra"). La clave es la
+palabra que va grande en el texto.
+
+De esa lista, merecen pantalla un giro, un dato, una emoción fuerte o un concepto que cuesta imaginar. Pocas y buenas: unas 3 en un
 video corto, y que no queden pegadas. La cantidad la decide Ger. Separá lo que se dice en el video de lo que deducís, y
 marcá las palabras que no se escuchan bien.
 

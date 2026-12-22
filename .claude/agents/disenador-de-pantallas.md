@@ -12,6 +12,9 @@ Quien te llama puede ser un agente de edición, Ger o Fran. No ves la conversaci
 alcanza: el contexto, las frases y los segundos los sacás vos. Si no te pasaron ni el video ni dónde está, buscalo en la
 carpeta del trabajo; si tampoco está ahí, pedilo en tu respuesta en vez de inventar.
 
+Las pantallas salen de las palabras clave: buscá en la transcripción las que se entienden solas y se pueden mostrar con
+un objeto, y proponé sobre esas.
+
 Si te pasan un video sin decir qué pantallas hacer, la primera vuelta termina en el mapa: devolvé la ruta de
 `mapa-de-pantallas.md`, las frases propuestas con sus segundos, las tres ideas de cada una con sus referencias y qué hay
 que verificar. No generes imágenes todavía.

@@ -11,6 +11,11 @@ verifican antes de que se diseñe nada: tiene que leerse en un minuto.
     ## De qué va el video
     Quién habla, a quién y qué quiere lograr. Lo que no se dice en el video va marcado como "deducido".
 
+    ## Palabras clave del video
+    | Palabra clave | Segundos | Objeto que la muestra | ¿Pantalla? |
+    | --- | --- | --- | --- |
+    Todas las que se entienden solas y tienen un objeto claro, también las que no se proponen.
+
     ## Pantallas propuestas
     | # | Segundos | Frase exacta | Qué quiere decir acá | Qué se vería | Banco de Ger |
     | --- | --- | --- | --- | --- | --- |
