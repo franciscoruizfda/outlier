@@ -171,7 +171,10 @@ Ger tuvo la idea y Fran la aprobó: el agente `disenador-de-pantallas` diseña c
 5. **Los textos, la viñeta y el grano los ponés vos**, con los patrones de Ger, para que queden editables.
 6. Al cliente se le entrega el video renderizado, nunca un archivo editable con estos recursos (licencia de Magnific).
 
-Falta probarlo animado en Premiere. Si a la ficha le falta algo, se anota acá.
+7. **Los números y textos van completos, dentro de los márgenes** (corrección de Ger, VHT 18, 22/12: "el millon se escapa de los marguenes"). Los objetos sí pueden salir cortados por el borde.
+8. **Los textos de la pantalla son texto editable** con los presets de Ger, no imágenes (Dariana V10, 22/12).
+
+Primera pantalla animada en Premiere: Dariana V10, 22/12. Si a la ficha le falta algo, se anota acá.
 
 ## Ganchos: tres capas que no se repiten (aprobado 21/12, de Marketing Skills)
 - El gancho tiene tres capas: lo que se ve, la primera frase y el texto en pantalla. Ninguna repite a otra. El texto grande nombra lo que la voz no dice (la cifra, el resultado) y la imagen muestra la prueba.
