@@ -191,13 +191,20 @@ Primera pantalla animada en Premiere: Dariana V10, 22/12. Si a la ficha le falta
   - Deducido por el agente, falta que Ger lo confirme: si la línea chica tiene colas (p, g, y, q, j), unos 24 px para que no toquen la clave; si mide 75 % o más del ancho de la clave, va centrada.
 - **Control antes de entregar:** mirar un cuadro de cada patrón con todas sus líneas en pantalla y medir que las cajas de las letras no se superpongan.
 
-## Movimiento suave (corrección de Ger, VHT 17, 22/12)
+## Movimiento suave: regla fija de Ger (22/12)
 
-Ger: "las animaciones estan muy duras hay que aplicarle curvas de velocidad y los keyframes modificados como ya te enseñe". El agente pasó todo a bezier y siguieron duras. Comparado con lo que Ger animó en Cristian V3 y Dariana V11, faltaban dos cosas:
+Ger: "para suavisar las animaciones no me sirve que le pongas curva, tenes que agarrar en el ultimo keyframe ponerle suavizar entrada y en el primero suavizar salida, despues desplegas la palomita de los keyframes y arrastras el brasito a la izquierda y listo". Va siempre, en pantallas, fichas y zooms:
 
-- **Desenfoque de movimiento:** Ger anima con el efecto **Transformar**, con "usar ángulo de obturación de la composición" apagado y el ángulo de obturación en 360. Las propiedades de Movimiento (posición, escala, rotación) no desenfocan y el movimiento se ve a saltos. Los zooms de Ger van con Transformar en una capa de ajuste.
-- **Tiempo suficiente para que la curva se vea:** entradas de piezas en 19-20 cuadros y zooms en 21-60. El agente usaba 6 a 11 cuadros en las piezas, y ahí casi todo el recorrido pasa en 2 o 3 cuadros y frena de golpe.
-- **Valores de entrada de Ger:** posición 0,573 a 0,5, escala 80 a 100, rotación ±6 a 0, opacidad en 6 cuadros. En la última clave, influencia 100 % y velocidad de entrada entre 1,4 y 3,6, no 0.
-- **Control propuesto por el agente, falta comprobarlo con la versión final de Ger:** al menos 18 cuadros en entradas y 20 en zooms; en el primer 25 % del tiempo, como mucho el 60 % del recorrido; y desenfoque visible en el cuadro más rápido.
+1. Cada movimiento lleva **dos keyframes**, el primero y el último. Nada de claves intermedias que imiten una curva.
+2. Primer keyframe: **Suavizar salida**.
+3. Último keyframe: **Suavizar entrada**.
+4. Se despliega la propiedad y se **arrastra hacia la izquierda el brazo del último keyframe** (en el proyecto, sube la influencia de entrada).
+5. **Cómo tiene que verse el gráfico de velocidad:** sube rápido, hace el pico cerca del principio y baja en una cola larga hasta 0. En la captura de Ger (Escala del regalo de VHT 18, en Movimiento) el pico está más o menos al 18 % del recorrido entre las dos claves.
 
-Pendiente: comparar clave por clave con el 17 que Ger corrigió a mano y ajustar estos números.
+Pasar las claves a "bezier" sin esa forma no cuenta como suavizado. En VHT 17 y 18 el agente lo dio por resuelto porque no había claves lineales, y Ger tuvo que hacerlo a mano.
+
+**Duración:** la cola necesita tiempo para verse. En Cristian V3 y Dariana V11, Ger usó 19-20 cuadros en entradas de piezas y 21-60 en zooms; el agente usaba 6 a 11.
+
+**Desenfoque de movimiento:** en esos dos videos Ger animó con Transformar y obturación en 360, pero en VHT 18 suavizó sobre Movimiento. No es requisito del suavizado; falta preguntarle cuándo prefiere cada uno.
+
+**Control:** se abre el gráfico de velocidad de cada movimiento y se compara con la forma del punto 5, y después se mira el movimiento en el video.
