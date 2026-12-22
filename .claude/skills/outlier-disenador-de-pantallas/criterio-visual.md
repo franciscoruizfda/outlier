@@ -36,6 +36,8 @@ frase: la aguja llega al rojo, la prensa aprieta.
 **Lo que Ger corrigió al animarlas (22/12).** Sale de los valores de su proyecto de Premiere. Lo que toca al diseño:
 - **Texto en bloques cortos que alternan chico y grande,** escalonados: "y eso sabemos" chico, "que genera" grande,
   "muchísimo" chico, "estrés" grande. Cada bloque entra con su palabra; dejale lugar a cada uno.
+  Una frase larga no va en una sola línea: "y qué mejor" chico, "QUE CON LA" grande, "comida" chico. Tienen que
+  **encajar entre sí**: mismos bordes a izquierda y derecha, y poco aire entre líneas, sin que se toquen.
 - **El objeto principal también entra animado.** Tiene que venir entero en su PNG, para poder subir desde afuera.
 - **Más textura:** papel arrugado en la pantalla clara y la palabra gigante de atrás más marcada.
 - **Sombra en los textos también sobre fondo claro.**
