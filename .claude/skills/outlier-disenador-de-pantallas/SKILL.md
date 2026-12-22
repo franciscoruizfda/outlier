@@ -90,9 +90,15 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
 - Ocupa casi todo el ancho, del torso para arriba, y **sale del pie del cuadro**. Nunca flota al medio con un borde
   cortado abajo: el cuerpo sigue por debajo de y 1920.
 - El texto va **arriba de la persona**, entre y 250 y y 500, con la cabeza empezando un poco más abajo.
-- El efecto (humo, tela, luz) la envuelve y deja ver la cara. Cuidá qué parece: humo en la boca se lee como que fuma.
-- Dos **objetos chicos y desenfocados en esquinas opuestas** que sumen a la frase ("debemos descubrir": lupas). Cada
-  uno en su capa. Tienen que reconocerse aun desenfocados: formas gruesas y claras sobre fondo oscuro.
+- **Texto grande y alineado:** la clave en mayúscula ocupa de margen a margen (unos 74 px por lado) y las líneas
+  chicas se alinean a sus bordes, la primera a la izquierda y la última a la derecha.
+- Si la frase dice que algo **tapa** a la persona (humo, tela, sombra), la cara va desenfocada debajo de ese efecto. El
+  borde de papel queda siempre nítido.
+- Ese desenfoque va en **su propia capa**, con la misma posición y escala que la persona nítida, así edición lo apaga
+  cuando la frase revela. La pieza entera sale de una página con el bloque en su tamaño original, exportada más
+  grande: agrandar un bloque con máscara y desenfoque lo rompe.
+- Cuidá qué parece el efecto: humo en la boca se lee como que fuma.
+- No sumes objetos en las esquinas por tu cuenta. Ger probó unas lupas y las sacó: la persona y el efecto alcanzan.
 - Nada de aros o formas de adorno que no digan algo.
 
 **Tratamiento:**
