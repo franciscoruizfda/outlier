@@ -58,8 +58,8 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    música cuando Ger, Fran o el cliente lo piden o la pieza lo requiere; el sonido es la voz y el ambiente real (fuente: Víctor Heras, mentoría con su editor Iván; OK de Ger y Fran).
 2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
-3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes -20 a -30 dB, SFX -10 a
-   -20 dB; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`
+3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes de fondo -20 a -30 dB. Los
+   efectos van con "Niveles que Ger usa siempre", más abajo; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`
    que en Premiere la música lleve EQ bajando los medios para que no pise la voz.
 4. Cortes de música en el beat cuando cambia el tramo.
 5. SFX solo con función: riser anticipa, impacto da tensión, whoosh da movimiento o paso del tiempo, bass drop
@@ -112,8 +112,8 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
 ### Diseño sonoro de las formaciones que tomó Ger
 Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como receta.
 - **Un sonido por movimiento.** Si en pantalla no se mueve nada, puede no haber sonido.
-- **Niveles de partida:** whoosh entre -3 y -5 dB, impacto alrededor de -7 dB. Mezcla general: diálogo -6 a -12 dB
-  (hasta -3 en redes), música -18 a -25, ambientes -20 a -30, SFX -10 a -20.
+- **Niveles de partida:** impacto alrededor de -7 dB. Mezcla general: diálogo -6 a -12 dB
+  (hasta -3 en redes), música -18 a -25, ambientes de fondo -20 a -30. Whoosh y demás efectos: mandan los niveles de Ger.
 - **Si la voz calla,** la música o el ambiente puede subir hasta unos -6 dB y volver a bajar cuando vuelve la voz.
 - **Click por palabra:** un fotograma antes de que aparezca la palabra.
 - **El riser se corta en el impacto,** no sigue después. Frase fuerte: riser antes y hit en la palabra.
@@ -154,9 +154,12 @@ Medido en su video de voz y efectos, el mismo corte con música y su proyecto de
 
 Lo que estuvo flojo en la v12 de Pablo R1, para no repetirlo: 65 efectos con 38 archivos distintos, efectos 9 dB debajo de la voz, música demasiado alta (13,5 dB debajo), silencios y muchos sonidos literales.
 
-### Niveles que Ger usa siempre (regla, 13/12)
+### Niveles que Ger usa siempre (regla, 13/12; reforzada el 22/12: "se tienen que cumplir a rajatabla sin exepcion")
+
+En VHT 17, 18 y 21 el agente bajó de más los efectos (un whoosh a -12). Estos números no se bajan por "sonido moderado", por el ruido del lugar ni para compensar la mezcla: si algo tapa la voz, se cambia el archivo o el momento, o se le pregunta a Ger. "Moderado" es poner menos sonidos y con motivo, no ponerlos más bajos. Antes de cada previa se lee la ganancia de cada efecto en el proyecto guardado y, si uno está fuera de su número, no se muestra.
 
 Son ganancias de clip, como las pone en Premiere:
+- **Whoosh:** -4 dB (Ger, 22/12: "en -4 el woosh").
 - **Clicks:** al 80 % de velocidad y unos 3 dB más abajo que en la v13 de Pablo R1.
 - **Risers:** -8 dB.
 - **Flashes:** -5 dB.

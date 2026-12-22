@@ -55,7 +55,7 @@ Casi todas estas reglas ya estaban escritas en otros pasos y se mostraron borrad
 3. **Pistas presentes:** voz, música y efectos están en la línea de tiempo, activados y se escuchan. La música termina con la imagen.
 4. **Textos:** ninguno encimado, las partes del patrón nunca juntas, entradas opuestas, "nuevo fade" en todos, cero `TR FADE OUT`, subtítulos a la altura de los patrones.
 5. **Íconos y fichas:** dentro del margen seguro, nunca pegados al borde de arriba (nada por encima de y 250 en 1080x1920). Ger: "si no entra muy bien atras de la persona ponelos abajo de los texto con medio cm de separacion".
-6. **Diseño sonoro:** whoosh en cada zoom, también en los leves, y un sonido para cada objeto que se mueve en una pantalla o animación. Que esté en la pista no alcanza: se mide contra la voz y la música, y se tiene que oír. "Sonido moderado" es volumen cuidado y motivo claro, no dejar movimientos mudos.
+6. **Diseño sonoro:** whoosh en cada zoom, también en los leves, y un sonido para cada objeto que se mueve en una pantalla o animación. La ganancia de cada efecto se lee del proyecto y tiene que ser la de "Niveles que Ger usa siempre" (paso 11): whoosh -4, risers -8, flashes -5, sonidos literales -7. Sin excepción. "Sonido moderado" es menos sonidos y con motivo, nunca más bajos.
 7. **Suavidad del movimiento:** se mira en el video renderizado, no en el tipo de keyframe. En VHT 17 había "0 claves lineales" y Ger las vio "igual de duras". Cada pieza y cada zoom cumple las reglas de "Movimiento suave" del paso 9.
 8. **Transiciones:** una o dos por video, bien repartidas, en cambios de idea, con los presets de Ger y con sonido.
 9. **Números y textos de pantallas** completos y dentro de los márgenes.
