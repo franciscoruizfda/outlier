@@ -98,7 +98,12 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
   cuando la frase revela. La pieza entera sale de una página con el bloque en su tamaño original, exportada más
   grande: agrandar un bloque con máscara y desenfoque lo rompe.
 - Cuidá qué parece el efecto: humo en la boca se lee como que fuma.
-- No sumes objetos en las esquinas por tu cuenta. Ger probó unas lupas y las sacó: la persona y el efecto alcanzan.
+- No sumes objetos en las esquinas por tu cuenta: van solo si los piden.
+- **Lupas (en prueba con Ger):** solo la lente, sin mango. Aro oscuro y desenfocado, y aumento real adentro: la misma
+  imagen de la persona, unas 1,6 veces más grande, con máscara circular y en su propia capa debajo del aro. Que adentro
+  caiga algo reconocible (un bolsillo, una costura), porque sobre tela lisa el aumento no se nota.
+- El desenfoque de un bloque se mide en píxeles: la pieza entera sale de una página chica exportada al triple, no de
+  dibujarla más grande.
 - Nada de aros o formas de adorno que no digan algo.
 
 **Tratamiento:**
