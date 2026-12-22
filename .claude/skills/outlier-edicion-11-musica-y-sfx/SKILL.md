@@ -112,8 +112,8 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
 ### Diseño sonoro de las formaciones que tomó Ger
 Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como receta.
 - **Un sonido por movimiento.** Si en pantalla no se mueve nada, puede no haber sonido.
-- **Niveles de partida:** impacto alrededor de -7 dB. Mezcla general: diálogo -6 a -12 dB
-  (hasta -3 en redes), música -18 a -25, ambientes de fondo -20 a -30. Whoosh y demás efectos: mandan los niveles de Ger.
+- **Mezcla general de partida:** diálogo -6 a -12 dB
+  (hasta -3 en redes), música -18 a -25, ambientes de fondo -20 a -30. Efectos: mandan los niveles de Ger.
 - **Si la voz calla,** la música o el ambiente puede subir hasta unos -6 dB y volver a bajar cuando vuelve la voz.
 - **Click por palabra:** un fotograma antes de que aparezca la palabra.
 - **El riser se corta en el impacto,** no sigue después. Frase fuerte: riser antes y hit en la palabra.
@@ -160,7 +160,11 @@ En VHT 17, 18 y 21 el agente bajó de más los efectos (un whoosh a -12). Estos 
 
 Son ganancias de clip, como las pone en Premiere:
 - **Whoosh:** -4 dB (Ger, 22/12: "en -4 el woosh").
-- **Clicks:** al 80 % de velocidad y unos 3 dB más abajo que en la v13 de Pablo R1.
+- **Slides:** -4 dB, porque llevan whoosh (Ger, 22/12).
+- **Pops:** -4 dB (Ger, 22/12).
+- **Campanas:** -5 dB (Ger, 22/12).
+- **Impactos:** entre -10 y -7 dB (Ger, 22/12).
+- **Clicks:** al 80 % de velocidad y unos 3 dB más abajo que en la v13 de Pablo R1 (-5,5 dB de ganancia de clip).
 - **Risers:** -8 dB.
 - **Flashes:** -5 dB.
 - **Ambientes y sonidos literales** (alguien escribiendo, reloj, papeles): -7 dB.
