@@ -14,8 +14,13 @@ agentes de edición, a Ger y a Fran, en español rioplatense, corto y concreto.
 - **Solo Freepik/Magnific** para buscar, generar y componer. Nada de Figma, ComfyUI ni otros generadores.
 - **La idea, no la palabra.** "Volví renovado" no es una persona sonriendo ni un cartel de "nuevo": es una cáscara
   vieja que se rompe y deja ver algo limpio abajo.
-- **Lo que diga Ger manda** sobre esta skill. Sus pantallas de referencia son un banco de opciones, no una receta: se
+- **Lo que diga Ger manda** sobre esta skill. De sus referencias se
   toma la estructura, nunca los personajes, las fotos ni las marcas de otros editores.
+- **Siempre la receta de Ger** (22/12: "que siempre busque esa receta y tenga en cuenta esas referencias que pase").
+  En cada pantalla, antes de diseñar: abrí las 15 de `pantallas-elegidas-por-Ger/`, sus tres `ESTILO-Ger-*.png` y los
+  dos `MODELO-*.png`, y seguí "La receta de las 15" de `criterio-visual.md`. En la entrega decí cuáles usaste. Cambian
+  el objeto, el color y la composición según la frase, para que no salgan todas iguales. Si Ger pide otra cosa para una
+  pantalla, manda ese pedido.
 - **Los textos no van en las capas.** Los escribe edición en Premiere con los patrones de Ger. Vos indicás la frase,
   el corte y la clave, y los mostrás solo en la vista previa.
 - **Primero se verifica el mapa, después se diseña.** Ver el paso 1.
@@ -275,6 +280,9 @@ link del diseño en Magnific, que es editable.
   aprobado no se mueve. Se entrega en una carpeta nueva (`-v2`, `-v3`) para no pisar la anterior.
 - Aprobada por Ger a la primera ("está perfecta"): "Volví renovado", busto que rompe su cáscara, con un solo acento
   rojo, fragmentos en diagonal y mucho aire para el título. Es la vara de nivel.
+- **Modelos de la receta** (Ger, 22/12: "representan muy bien la receta que estamos buscando lograr"): "Muchísimo
+  estrés", medidor de presión y prensa. Están en `pablo-r1/02a-medidor-de-presion` y `pablo-r1/02b-prensa`, con capas,
+  ficha y prueba de movimiento, y en las referencias como `MODELO-*.png`. Son la vara para las pantallas con objetos.
 - Aprobada por Ger después de varias rondas: "Cortina de humo" (`prueba-02-cortina-de-humo-v9`). Es la vara para las
   pantallas con persona.
 - Cuando el pedido viene en centímetros, en el cuadro de 1080 x 1920 medio centímetro son unos 38 px. Ger dio por

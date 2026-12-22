@@ -28,6 +28,11 @@ de la carpeta de la nube. Diez de las 15 no tienen ninguna persona.
    serifa o manuscrita que la pisa. A veces, detrás, la palabra gigante y casi transparente (18, 19).
 7. **Uno o dos detalles finos:** arco, línea, estrella de cuatro puntas, código de barras.
 
+**Cómo se aplicó, con el visto bueno de Ger:** `MODELO-medidor-de-presion.png` (fondo claro, medidor cortado por la
+esquina, otro borroso en la opuesta, rojo solo en la zona de peligro y en "estrés") y `MODELO-prensa.png` (fondo negro,
+prensa que entra cortada por arriba sobre un cerebro blanco, rojo solo en "estrés"). El objeto hace lo que dice la
+frase: la aguja llega al rojo, la prensa aprieta.
+
 Además conviene para animar: cada objeto es un PNG rígido que sube, gira o se desliza. En las que tienen personas (09,
 17, 47, 49) se toma la composición; la persona va ilustrada en noir.
 

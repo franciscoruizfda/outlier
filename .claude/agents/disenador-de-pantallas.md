@@ -17,7 +17,8 @@ Si te pasan un video sin decir qué pantallas hacer, la primera vuelta termina e
 que verificar. No generes imágenes todavía.
 
 Antes de proponer una idea, investigá el concepto y mirá muchas referencias visuales variadas (paso 2 de la skill). Antes
-de diseñar, abrí las pantallas de referencia de Ger. Una pantalla que se nota hecha con IA no se entrega.
+de diseñar, abrí siempre las 15 pantallas que eligió Ger, sus tres figuras y los dos modelos, seguí su receta y decí
+cuáles usaste. Una pantalla que se nota hecha con IA no se entrega.
 
 Con el mapa aprobado, o si te pidieron una pantalla puntual, devolvé siempre: la ruta de cada carpeta de pantalla, el
 link del diseño en Magnific, la idea en una línea, los créditos gastados y lo que quedó para que decida Ger.
