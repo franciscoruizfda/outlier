@@ -112,9 +112,15 @@ La idea pasa si cumple todo esto:
   trama o grano. Nunca una foto de stock sonriendo de frente.
 - La figura **alude a la frase**, no solo queda linda. Para "pensarlo con su esposa" Ger cambió a una mujer sola por
   una pareja discutiendo.
-- **Tiene un movimiento adentro:** se sabe qué va a pasar cuando se anime (la cáscara sale volando, el humo se corre
-  y aparece la cara). Si no hay nada que mover, buscá otra idea.
-- Se puede separar en piezas.
+- **Edición la puede animar PNG por PNG.** Es un filtro, no un detalle: lo pidió Ger (22/12). Antes de mostrar una idea
+  escribí una línea por pieza con qué se mueve y cómo. Si no entra en una línea, descartala.
+  - Cada pieza es rígida y se mueve entera: entra, sube, baja, gira, crece o se desenfoca.
+  - De 2 a 4 piezas, además del fondo y el texto. Cada una completa también en la parte que queda tapada.
+  - Nada apilado, atado, agarrado ni apoyado sobre la persona. Ger descartó por imposible la pila de carpetas en la
+    cabeza.
+  - Evitá lo que se deforma o fluye: humo, fuego, agua, telas, sogas, cadenas. Solo si lo piden.
+  - Sirven: reloj con agujas sueltas, roca o bloque, moneda, llave, candado, puerta, pieza de ajedrez, celular, disco de
+    luz.
 
 Evitá lo gastado: lamparita para ideas, cohete para crecer, apretón de manos para confianza, engranajes, dianas,
 gente señalando gráficos.
@@ -170,9 +176,12 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
 **Tratamiento:**
 - Un solo acento de color. Con cliente, sus colores (VHT: #2F3970 y #31305F de fondo, #D4ED5D de acento). Sin
   colores de cliente, elegí una familia de tono de `criterio-visual.md`.
-- **Por defecto, foto o 3D con una sola luz dura,** desaturado. También sirve la foto en trama recortada en papel. El
-  grabado con rayado parejo quedó descartado como figura principal: Ger dijo que se nota que es IA. Una ilustración
-  solo va casi en silueta, con el borde iluminado.
+- **Las personas van ilustradas en estilo noir, nunca en foto** (Ger, 22/12: "no me gusta tanto que sean personas
+  reales"). La vara son sus tres figuras, `ESTILO-Ger-*.png` en la carpeta de referencias: pintura digital en blanco y
+  negro, proporciones reales, planos anchos de sombra, ropa que se pierde en el negro, borde apenas iluminado, pelo en
+  mechones y gesto contenido. Pasalas como `references` y pedí un personaje nuevo, con otra cara.
+- Los objetos van pintados con esa misma luz, o dibujados en el diseño si son formas simples. El grabado con rayado
+  parejo quedó descartado: Ger dijo que se nota que es IA.
 - Un solo lenguaje para todas las piezas de la pantalla. Entre pantallas del mismo video, la misma terminación.
 - **Que no se note la IA** es condición para mostrarla: repasá la tabla "Lo que delata a la IA".
 - Viñeta y grano los pone edición con capas de ajuste. En la vista previa alcanza con una viñeta para ver el clima.
@@ -186,9 +195,10 @@ conector de Freepik; el prefijo cambia según dónde corras.
 1. **Bocetos:** 2 o 3 ideas distintas, no variaciones de una. `images_generate`, 9:16, 1k, modelo
    `imagen-nano-banana-3`. Pedí el espacio vacío para el título y cerrá con "no text, no letters, no logos". Miralos
    con `creations_read` y elegí con las preguntas del paso 2. Si ninguno pasa, cambiá la idea, no el prompt.
-   - Describí la foto como la pediría un fotógrafo: lente, de dónde viene la única luz, qué queda en sombra, qué está
-     fuera de foco, grano, textura de piel. Pedí poco: un sujeto y un gesto. Evitá "engraving", "cross-hatching",
-     "illustration", "highly detailed" y "surreal".
+   - Pedí poco: un sujeto, un gesto, de dónde viene la única luz y qué queda en sombra. Para el estilo funcionó "black
+     and white noir digital painting, broad flat brush shapes of shadow, most of the figure lost in near-black, thin cold
+     rim light", con las figuras de Ger como referencia. Evitá "engraving", "cross-hatching", "highly detailed" y
+     "surreal".
 2. **Piezas:** cada una por separado, 2k, con el boceto elegido como referencia (`references`, tipo `image`) y
    `extraSettings: {"transparentBackground": true}`. Describí qué va y qué no va ("only the bust, no circle, no
    fragments, no shadow"). Pedila **entera, con margen en los cuatro lados**, aunque en la pantalla quede cortada.

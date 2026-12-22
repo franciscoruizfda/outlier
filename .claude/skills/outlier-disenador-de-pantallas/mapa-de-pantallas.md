@@ -18,8 +18,8 @@ verifican antes de que se diseñe nada: tiene que leerse en un minuto.
     "Qué se vería" lleva la idea recomendada. Las otras dos van abajo.
 
     ## Tres ideas por pantalla
-    | # | Idea | Por qué dice eso | Referencias (enlaces) |
-    | --- | --- | --- | --- |
+    | # | Idea | Por qué dice eso | Qué se mueve, pieza por pieza | Referencias (enlaces) |
+    | --- | --- | --- | --- | --- |
     La recomendada va primero. Debajo, en una línea: qué concepto se investigó, cuántas imágenes se miraron y cuál era
     la obvia que se descartó.
 

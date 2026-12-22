@@ -9,6 +9,10 @@ contacto`, `movimiento`, `LEEME.md` y `ANALISIS.md`). En la nube, `/mnt/project-
 hay, porque puede no estar todo. Antes de diseñar, **abrí al menos cinco imágenes** cercanas a lo que vas a hacer. Si no
 pudiste abrirlas, decilo en la entrega.
 
+**Lo último que dijo Ger manda sobre estas referencias** (22/12): las personas van ilustradas en estilo noir, como sus
+tres figuras `ESTILO-Ger-*.png`, y no en foto. De las referencias con fotos de personas se toma la luz, la composición y
+el texto, no la foto.
+
 ## Lo que se repite
 1. **Una idea, un protagonista y mucho vacío.** El vacío es parte de la composición, no lugar que falta llenar.
 2. **La figura parece foto, objeto 3D o foto de archivo,** desaturada o en duotono. Si es ilustración, está casi en
@@ -47,7 +51,7 @@ grabados con rayado cruzado. Comparadas con las referencias, esto es lo que las 
 | Color de adorno sobre un dibujo gris | El acento sale de una fuente de luz o de un objeto que importa |
 | Papel beige con dibujo encima | Fondo con luz propia: viñeta, disco, sombra proyectada |
 | Texto apoyado sobre una imagen limpia | Texto que pasa por detrás o cruza, con la misma terminación |
-| Piel de plástico, caras perfectas, pose de catálogo | Perfil, sombra en la cara, textura de piel, gesto chico |
+| Piel de plástico, caras perfectas, pose de catálogo | Sombra en la cara, planos de pincel anchos, gesto contenido |
 
 **Prueba antes de mostrar:** poné la pantalla al lado de tres referencias, al mismo tamaño. Si es la que se ve más
 limpia, más explicada o más pareja, todavía no está.
