@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { Decision, Descartado, Respaldo } from "@/core/evidencia";
 import type { AgentDef } from "@/core/types";
+import {
+  MKT_COMUNIDAD,
+  MKT_EXPERIMENTACION,
+  MKT_MEDICION,
+  MKT_OPTIMIZACION,
+  MKT_PUBLICADOR,
+  MKT_RENDIMIENTO,
+} from "../marketing/growth";
 
 /* ------------------------------------------------------------------ */
 /* Publicación                                                         */
@@ -53,6 +61,7 @@ Método:
 3. Metadata completa por plataforma: título (el elegido en Títulos y empaquetado), descripción (con el copy aprobado), tags y palabra clave SEO para YouTube, hashtags donde sumen, capítulos a partir de las marcas de Edición.
 4. Links con UTM en todos los destinos para que Medición pueda atribuir clics, formularios y ventas. Formato: utm_source=<plataforma>&utm_medium=organic&utm_campaign=<id de idea>&utm_content=<pieza>.
 5. Listá lo que tiene que hacer una persona al subir (Outlier no publica solo: alguien aprieta el botón).`,
+  conocimiento: MKT_PUBLICADOR,
   salida: SalidaPublicador,
 };
 
@@ -98,6 +107,7 @@ Método:
 3. Si el foco es ventas, sumá clics, formularios y ventas atribuidas por UTM, y decí la fuente.
 4. Marcá alertas: piezas muy por encima (para aprender) o muy por debajo (para corregir rápido).
 5. No interpretes por qué pasó: eso lo hace Análisis de rendimiento. No inventes números: lo que falte va a "datosFaltantes" con instrucciones para conseguirlo.`,
+  conocimiento: MKT_MEDICION,
   salida: SalidaMedicion,
 };
 
@@ -142,6 +152,7 @@ Método:
 3. Relacioná el resultado con las decisiones que se tomaron (título, gancho, estructura, formato, horario) y con su respaldo original: ¿se confirmó lo que se esperaba?
 4. Aprendizajes: lo que los datos confirman para este cliente pasa a ser evidencia nivel 1. Lo que no funcionó se descarta con su porqué. Distinguí correlación de causa: si una sola pieza no alcanza para concluir, decilo y proponé una prueba.
 5. Hipótesis para Experimentación: lo que vale la pena probar de forma controlada.`,
+  conocimiento: MKT_RENDIMIENTO,
   salida: SalidaRendimiento,
 };
 
@@ -192,6 +203,7 @@ Método:
 3. Una sola variable por prueba. Definí A, B, la métrica que decide, el criterio de éxito (cuánto tiene que mejorar y con qué muestra mínima) y la mecánica concreta (por ejemplo, test de miniaturas de YouTube, o dos piezas equivalentes en semanas comparables).
 4. Si hay resultados de pruebas anteriores en el material, leelos con honestidad: si la diferencia es chica o la muestra no alcanza, es "sin-diferencia". Un ganador claro pasa a ser evidencia nivel 1.
 5. Priorizá pruebas que impactan el KPI principal del foco.`,
+  conocimiento: MKT_EXPERIMENTACION,
   salida: SalidaExperimentacion,
 };
 
@@ -236,6 +248,7 @@ Método:
 4. Manual de lo que funciona: reglas verificables del cliente, con su respaldo. Si existe una versión anterior (tu propia entrega aprobada), actualizala: sumá reglas nuevas, ajustá las que cambiaron y sacá las que dejaron de cumplirse.
 5. Dejar de hacer: lo que la evidencia muestra que no sirve al foco.
 6. Solo nivel 1 entra al manual. Las ideas sin confirmar van como pruebas para Experimentación.`,
+  conocimiento: MKT_OPTIMIZACION,
   salida: SalidaOptimizacion,
 };
 
@@ -285,6 +298,7 @@ Método:
 3. Preguntas que se repiten: contá cuántas veces aparecen y proponé la idea de contenido que las responde (para Dirección creativa).
 4. Posibles compradores: quién, qué señal dio (preguntó precio, contó un problema que la oferta resuelve, pidió info) y el siguiente paso sugerido. Pasan a Contacto y seguimiento. Seguí el embudo de Captación si existe (por ejemplo, palabra clave de DM).
 5. Alertas: quejas repetidas, crisis o temas sensibles. No respondas estas en automático: marcá que requieren a una persona.`,
+  conocimiento: MKT_COMUNIDAD,
   salida: SalidaComunidad,
 };
 

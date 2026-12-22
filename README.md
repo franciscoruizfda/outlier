@@ -68,6 +68,7 @@ créditos del mes).
 | `src/core/` | Tipos del dominio, la **regla de respaldo** (`evidencia.ts`: niveles 1, 2 y 3 y su validador) y la **ficha del cliente** que arma el Estratega (`ficha.ts`). |
 | `src/agents/principios.ts` | Las reglas que comparten todos los agentes (van primero en el prompt). |
 | `src/agents/<área>/` | Cada agente: qué recibe, a quién le pasa, su razonamiento (`instrucciones`) y la forma exacta de su salida (esquema Zod → salida estructurada de Claude). |
+| `src/agents/marketing/` | Guías de oficio que se suman al final del pedido de cada agente (`conocimiento`): ganchos, títulos, copy, oferta, objeciones, pruebas, medición. Son criterio, no respaldo. De dónde salen y qué agente usa qué: `docs/conocimiento/marketing-skills.md`. |
 | `src/agents/catalogo.ts` | Agentes del Figma que todavía no tienen razonamiento escrito: ya ocupan su lugar en el ciclo. |
 | `src/agents/edicion/contrato.ts` | El enchufe para los agentes de Edición (ver abajo). |
 | `src/engine/` | El motor: arma la entrada de cada agente con los insumos aprobados, corre a Claude, valida el respaldo y maneja aprobar/devolver. |
@@ -87,7 +88,7 @@ créditos del mes).
 ### El pedido de cada agente
 
 `src/engine/prompt.ts` arma lo mismo para cualquier ejecutor: los principios, las instrucciones
-del agente, su entrada y el esquema JSON de su salida. Si el agente usa la web (`web: true`), el
+del agente, su conocimiento de referencia, su entrada y el esquema JSON de su salida. Si el agente usa la web (`web: true`), el
 pedido lo indica.
 
 ## Edición (agentes externos)
