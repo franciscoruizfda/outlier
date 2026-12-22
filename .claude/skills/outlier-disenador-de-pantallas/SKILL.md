@@ -99,9 +99,11 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
   grande: agrandar un bloque con máscara y desenfoque lo rompe.
 - Cuidá qué parece el efecto: humo en la boca se lee como que fuma.
 - No sumes objetos en las esquinas por tu cuenta: van solo si los piden.
-- **Lupas (en prueba con Ger):** solo la lente, sin mango. Aro oscuro y desenfocado, y aumento real adentro: la misma
-  imagen de la persona, unas 1,6 veces más grande, con máscara circular y en su propia capa debajo del aro. Que adentro
-  caiga algo reconocible (un bolsillo, una costura), porque sobre tela lisa el aumento no se nota.
+- **Un objeto que entra desde una esquina** (lupa, mano, herramienta) tiene que reconocerse: se ve la parte que lo
+  identifica y el resto lo corta el borde. En la lupa, la lente entera y un tramo del palo, que sale por la esquina.
+  Ger descartó las lentes sin palo: no se entendía qué eran. Va oscuro y desenfocado.
+- **Lupa con aumento real:** adentro va la misma imagen de la persona, unas 1,6 veces más grande, con máscara circular y
+  en su propia capa debajo del aro. Que caiga algo reconocible (un bolsillo, una costura): sobre tela lisa no se nota.
 - El desenfoque de un bloque se mide en píxeles: la pieza entera sale de una página chica exportada al triple, no de
   dibujarla más grande.
 - Nada de aros o formas de adorno que no digan algo.
