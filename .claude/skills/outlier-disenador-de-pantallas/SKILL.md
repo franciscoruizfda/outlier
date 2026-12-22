@@ -30,7 +30,7 @@ transcripción ni que te elijan las frases. Si ya te las pasan, usalas y mirá i
 `transcribir: true` (transcripción palabra por palabra, silencios y cambios de plano). Después `ver_fotogramas` u
 `hoja_de_contactos`, `memoria_contexto` con el cliente, la ficha `clientes/<cliente>.md` y `memoria_buscar` con
 `paso: textos-y-motion` y "pantallas". Las referencias están en `formacion/ger/11-pantallas-blanco-y-negro.md` y
-`formacion/ger/ejemplos/`. Es la fuente más exacta y el video no sale de la PC: si está disponible, usá esta.
+`formacion/ger/ejemplos/`, y las 83 pantallas en `D:\Outlier\Referencias pantallas\`. Es la fuente más exacta y el video no sale de la PC: si está disponible, usá esta.
 
 **Leerlo en la nube:**
 1. Subilo a Magnific: `creations_request_upload`, PUT del archivo y `creations_finalize_upload`, en "Outlier -
@@ -41,8 +41,8 @@ transcripción ni que te elijan las frases. Si ya te las pasan, usalas y mirá i
    300 segundos por llamada: si dura más, andá por tramos con `timeRangeSeconds`.
 3. `video_view_frames` (gratis): mirá vos los fotogramas, y con `soundtrack: true` la tira de sonido, para corregir el
    segundo en que arranca y termina cada frase elegida.
-4. Referencias: `/mnt/project-files/pantallas/referencias/` (`LEEME.md`, `banco-de-pantallas.md` y las capturas).
-   Mirá las imágenes, no solo el texto.
+4. Referencias: `/mnt/project-files/pantallas/referencias/` (`LEEME.md`, `banco-de-pantallas.md` y las capturas) y
+   [criterio-visual.md](criterio-visual.md). Mirá las imágenes, no solo el texto.
 
 Medido el 22/12/2026 con un audio de prueba de 25 segundos y voz clara: todas las palabras bien, los segundos con un
 error de hasta 0,4 y un costo de 24 créditos. Todavía no se probó con un video real. Esos segundos sirven para elegir y
@@ -74,9 +74,32 @@ hayan pedido esa pantalla puntual. Tienen que poder contestar "dale" o "sacá la
 edición, devolvele el mapa para que lo muestre. Lo que cambien se anota en el mapa, con el motivo si lo dieron, y se
 propone como lección (paso 7).
 
-## 2. Encontrar la idea
-Por cada frase pensá al menos cinco imágenes y descartá las dos primeras: suelen ser el lugar común. Caminos que dan
-ideas no literales:
+## 2. Investigar el concepto y encontrar la idea
+Se hace por cada frase, antes de generar nada. Lo pidió Ger (22/12): investigar bien de qué trata la pantalla, buscar
+distintas maneras de representarlo y "muchas referencias visuales variadas del concepto a diseñar".
+
+1. **Entender el concepto.** Una línea con la idea de fondo y otra con lo que se siente. Buscá en la web lo que no
+   sepas: cómo funciona, qué le pasa al cuerpo, con qué palabras lo cuenta la gente. Un dato real da mejores imágenes
+   que un símbolo, y evita mostrar algo falso.
+2. **Juntar referencias visuales, muchas y variadas.** Unas 20 imágenes **miradas de verdad**: un título o una
+   descripción no cuentan. Que haya:
+   - **Búsquedas distintas**, en español y en inglés: el concepto, su contrario, la sensación física, objetos
+     relacionados y cómo lo resolvió un cartel, una tapa o una campaña.
+   - **Al menos cinco medios:** fotografía, cartel, tapa, publicidad, ilustración, escultura u objeto, cine, motion. Y
+     estilos distintos, no solo blanco y negro. Hasta tres del mismo sitio o autor.
+   - De cada una anotá el enlace, qué se ve, cómo cuenta la idea y qué se puede tomar.
+   - Fuentes: la web, y `stock_search` de Freepik con `ai_generated: excluded`. Si casi todas repiten lo mismo (un
+     cerebro para "estrés"), esa es la obvia: seguí buscando.
+   - Si no llegás a 20 o no pudiste abrir las imágenes, decí cuántas viste.
+3. **Armar seis ideas por caminos distintos** (abajo) y descartar las literales, las repetidas en el mismo video, las que
+   no se entienden en un segundo y las que no se pueden hacer bien.
+4. **Mostrar tres** en el mapa, en palabras, con dos o tres referencias cada una y una recomendada. Se eligen en el
+   mismo OK del mapa: no es otra parada. Con "dale" va la recomendada.
+
+La web y el stock son para mirar y entender. De lo que encuentres se toma la idea, nunca la imagen; producir sigue
+siendo solo con Freepik/Magnific. En las búsquedas no pongas nombres de clientes ni partes del guion.
+
+Caminos que dan ideas no literales:
 - **Transformación:** algo que se rompe, muda, se desarma o se ordena (cambio, crecimiento, renovación).
 - **Tensión física:** peso, equilibrio, algo a punto de caer (riesgo, presión, decisión).
 - **Lo que tapa y lo que se ve:** humo, tela, máscara, sombra (excusas, miedo, verdad).
@@ -97,6 +120,8 @@ Evitá lo gastado: lamparita para ideas, cohete para crecer, apretón de manos p
 gente señalando gráficos.
 
 ## 3. Elegir la estructura y el tratamiento
+Antes de elegir, leé [criterio-visual.md](criterio-visual.md) y abrí al menos cinco referencias.
+
 Elegí del banco de Ger el número que mejor va, y variá respecto de las otras pantallas del video:
 
 | Estructura | Números | Para qué |
@@ -144,8 +169,12 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
 
 **Tratamiento:**
 - Un solo acento de color. Con cliente, sus colores (VHT: #2F3970 y #31305F de fondo, #D4ED5D de acento). Sin
-  colores de cliente, blanco roto o negro con grabado o trama.
-- Un solo lenguaje para todas las piezas: grabado, semitono recortado en papel, foto a contraluz. No se mezclan.
+  colores de cliente, elegí una familia de tono de `criterio-visual.md`.
+- **Por defecto, foto o 3D con una sola luz dura,** desaturado. También sirve la foto en trama recortada en papel. El
+  grabado con rayado parejo quedó descartado como figura principal: Ger dijo que se nota que es IA. Una ilustración
+  solo va casi en silueta, con el borde iluminado.
+- Un solo lenguaje para todas las piezas de la pantalla. Entre pantallas del mismo video, la misma terminación.
+- **Que no se note la IA** es condición para mostrarla: repasá la tabla "Lo que delata a la IA".
 - Viñeta y grano los pone edición con capas de ajuste. En la vista previa alcanza con una viñeta para ver el clima.
   Los números 3, 4, 6, 8 y 22 a 26 van sin viñeta ni grano.
 
@@ -157,9 +186,14 @@ conector de Freepik; el prefijo cambia según dónde corras.
 1. **Bocetos:** 2 o 3 ideas distintas, no variaciones de una. `images_generate`, 9:16, 1k, modelo
    `imagen-nano-banana-3`. Pedí el espacio vacío para el título y cerrá con "no text, no letters, no logos". Miralos
    con `creations_read` y elegí con las preguntas del paso 2. Si ninguno pasa, cambiá la idea, no el prompt.
+   - Describí la foto como la pediría un fotógrafo: lente, de dónde viene la única luz, qué queda en sombra, qué está
+     fuera de foco, grano, textura de piel. Pedí poco: un sujeto y un gesto. Evitá "engraving", "cross-hatching",
+     "illustration", "highly detailed" y "surreal".
 2. **Piezas:** cada una por separado, 2k, con el boceto elegido como referencia (`references`, tipo `image`) y
    `extraSettings: {"transparentBackground": true}`. Describí qué va y qué no va ("only the bust, no circle, no
    fragments, no shadow"). Pedila **entera, con margen en los cuatro lados**, aunque en la pantalla quede cortada.
+   - Si con transparencia inventa una marca de agua, pedila sobre un color liso que no esté en la pieza y recortala con
+     `images_remove_background`.
    - **Humo, luz, fuego, polvo, destellos:** nunca con transparencia. Pedilos sobre negro puro y van en modo Pantalla.
    - **Fragmentos u objetos sueltos:** una nube en una sola imagen y después `crop` para sacar los que van adelante.
    - **Formas simples** (círculos, aros, líneas, degradés): dibujalas en el diseño, no las generes.
@@ -199,7 +233,8 @@ Mirá también anatomía (manos, ojos, orejas), bordes del recorte, letras inven
 persona real conocida. Cuando todo esté bien, borrá `revision/`.
 
 Antes de entregar, contestate como Ger: ¿se entiende sin leer?, ¿alude a la frase de *este* video?, ¿farmea aura?,
-¿hay lugar para el texto?, ¿se parece a otra pantalla del mismo video? Si una falla, corregí antes de mostrar.
+¿hay lugar para el texto?, ¿se parece a otra pantalla del mismo video?, ¿se nota que es IA al lado de tres referencias?
+Si una falla, corregí antes de mostrar.
 
 ## 6. Entregar
 Una carpeta por pantalla. En la PC de Ger:

@@ -15,6 +15,14 @@ verifican antes de que se diseñe nada: tiene que leerse en un minuto.
     | # | Segundos | Frase exacta | Qué quiere decir acá | Qué se vería | Banco de Ger |
     | --- | --- | --- | --- | --- | --- |
 
+    "Qué se vería" lleva la idea recomendada. Las otras dos van abajo.
+
+    ## Tres ideas por pantalla
+    | # | Idea | Por qué dice eso | Referencias (enlaces) |
+    | --- | --- | --- | --- |
+    La recomendada va primero. Debajo, en una línea: qué concepto se investigó, cuántas imágenes se miraron y cuál era
+    la obvia que se descartó.
+
     ## Las que pensé y dejé afuera
     Frase, segundos y por qué no.
 
