@@ -20,6 +20,8 @@ de la carpeta de la nube. Diez de las 15 no tienen ninguna persona.
 1. **Un objeto real, recortado y grande,** que se reconoce al instante: reloj, cerebro, reloj de arena, farol, moneda,
    brújula, la Tierra, un girasol, una mano.
 2. **Cortado por el borde o en esquinas opuestas.** Casi nunca entero y centrado.
+   Vale para los objetos: **los números y los textos van completos y dentro de los márgenes** (unos 74 px por lado),
+   también los que son una pieza gigante. Ger corrigió un "$1,000,000" que se salía del cuadro.
 3. **Uno nítido y otro borroso,** más cerca o más lejos, con sombra larga y suave.
 4. **Dos fondos posibles.** Claro: crema o gris con sombras de ventana en diagonal, grilla tenue o líneas finas (01, 02,
    17, 18, 19). Negro: con textura, trama o grano (11, 41, 43, 46 a 49, 60, F4). La 09 es póster gris con disco rojo.
