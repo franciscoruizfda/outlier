@@ -159,17 +159,18 @@ Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande
 - **Cantidad de pantallas:** la decide Ger en cada video. En VHT V1 fueron 3 como mucho, con sonido moderado.
 - **Logo del cliente:** solo de un archivo que dé Ger, nunca sacado del video de referencia.
 
-## Qué necesita el agente de edición de un agente de pantallas (propuesta, 13/12)
+## Pantallas del Diseñador (22/12, aprobado por Fran)
 
-Idea de Ger, con el visto bueno de Fran: que otro agente diseñe las pantallas y este solo las anime. El agente nuevo lo define Fran; acá queda solo lo que el de edición necesita recibir para animar sin adivinar:
+Ger tuvo la idea y Fran la aprobó: el agente `disenador-de-pantallas` diseña con Freepik/Magnific y edición solo anima. El agente llega con el PR 24; si todavía no está instalado, avisale a Ger.
 
-1. **Una imagen de la pantalla terminada**, para que Ger apruebe el diseño quieto antes de animar.
-2. **Cada pieza en un PNG aparte**, con fondo transparente, a 1080 x 1920 y ya en su lugar: fondo, protagonista u objeto, adornos de cada esquina, líneas, partículas.
-3. **Las piezas que entran o salen del cuadro, enteras**, no cortadas en el borde.
-4. **Los textos no van en PNG**: se escriben en Premiere con los patrones de Ger, para que queden editables. Sí viene indicada la frase, el corte del patrón y la clave.
-5. **Una ficha por pantalla**: frase y segundos, número del banco de pantallas en que se basa, orden de capas, qué entra primero y desde dónde, y la fuente y licencia de cada recurso.
+1. **Pedido:** transcripción con tiempos, cliente, objetivo del video, frases que llevan pantalla y las otras pantallas del video.
+2. **Devuelve** una carpeta con `00-pantalla-completa.png`, `capas/` (1080 x 1920, ya en su lugar), `enteras/` (piezas sin cortar, para las que entran o salen del cuadro) y `ficha.md`.
+3. **Ger aprueba la imagen quieta** antes de animar.
+4. Animás según la ficha, con los presets y curvas de Ger. Las capas que terminan en `-PANTALLA` van en modo Pantalla.
+5. **Los textos, la viñeta y el grano los ponés vos**, con los patrones de Ger, para que queden editables.
+6. Al cliente se le entrega el video renderizado, nunca un archivo editable con estos recursos (licencia de Magnific).
 
-La fluidez no cambia con esto: sigue saliendo de los presets de Ger y de medir el movimiento. Antes de dejarlo fijo se prueba con las pantallas de un video.
+Falta probarlo animado en Premiere. Si a la ficha le falta algo, se anota acá.
 
 ## Ganchos: tres capas que no se repiten (aprobado 21/12, de Marketing Skills)
 - El gancho tiene tres capas: lo que se ve, la primera frase y el texto en pantalla. Ninguna repite a otra. El texto grande nombra lo que la voz no dice (la cifra, el resultado) y la imagen muestra la prueba.

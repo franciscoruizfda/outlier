@@ -33,6 +33,9 @@ Que Ger corrija la idea en palabras, antes de que se renderice nada.
 5b. En la columna Recurso, marcá el tipo de apoyo como en el premontaje de Diego: **stock** (azul), **B-roll**
    (amarillo) o **animación** (rosa). En Premiere van como sólidos de esos colores: el ritmo se arma primero y
    después se rellena (fuente: Diego Hernández, "Cómo editar un video de YouTube + Storytelling").
+5c. Si un tramo pide una pantalla con figura, objeto o metáfora que no está en recursos, marcalo como
+   **pantalla (Diseñador)** y, con el mapa aprobado, pedísela al agente `disenador-de-pantallas` (llega con el PR 24;
+   si todavía no está instalado, avisale a Ger).
 6. Mostrásela a Ger y **esperá su OK o sus cambios**. Si dijo "dale sin preguntar", seguí y mostrala junto al
    borrador.
 
