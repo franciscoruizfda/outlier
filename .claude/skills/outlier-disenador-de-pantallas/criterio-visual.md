@@ -33,6 +33,15 @@ esquina, otro borroso en la opuesta, rojo solo en la zona de peligro y en "estr�
 prensa que entra cortada por arriba sobre un cerebro blanco, rojo solo en "estrés"). El objeto hace lo que dice la
 frase: la aguja llega al rojo, la prensa aprieta.
 
+**Lo que Ger corrigió al animarlas (22/12).** Sale de los valores de su proyecto de Premiere. Diseñá ya con esto:
+- **Texto en bloques cortos que alternan chico y grande,** escalonados: "y eso sabemos" chico, "que genera" grande,
+  "muchísimo" chico, "estrés" grande. Cada bloque entra con su palabra; dejale lugar a cada uno.
+- **La palabra clave cambia la imagen:** con "estrés" el medidor se pone rojo y se sacude, y el cerebro se tiñe de rojo.
+  Indicá en la ficha qué pieza cambia y con qué palabra. El tinte lo pone edición; la pieza va en su PNG aparte.
+- **El objeto principal también entra animado.** Tiene que venir entero en su PNG, para poder subir desde afuera.
+- **Más textura:** papel arrugado en la pantalla clara y la palabra gigante de atrás más marcada.
+- **Sombra en los textos también sobre fondo claro.**
+
 Además conviene para animar: cada objeto es un PNG rígido que sube, gira o se desliza. En las que tienen personas (09,
 17, 47, 49) se toma la composición; la persona va ilustrada en noir.
 
