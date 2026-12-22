@@ -102,6 +102,8 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
 - **Un objeto que entra desde una esquina** (lupa, mano, herramienta) tiene que reconocerse: se ve la parte que lo
   identifica y el resto lo corta el borde. En la lupa, la lente entera y un tramo del palo, que sale por la esquina.
   Ger descartó las lentes sin palo: no se entendía qué eran. Va oscuro y desenfocado.
+  Si el objeto se repite en la otra esquina, uno solo tiene que reconocerse: el segundo va más chico y más cortado por
+  el borde, incluso sin el palo.
 - **Lupa con aumento real:** adentro va la misma imagen de la persona, unas 1,6 veces más grande, con máscara circular y
   en su propia capa debajo del aro. Que caiga algo reconocible (un bolsillo, una costura): sobre tela lisa no se nota.
 - El desenfoque de un bloque se mide en píxeles: la pieza entera sale de una página chica exportada al triple, no de
@@ -189,6 +191,10 @@ link del diseño en Magnific, que es editable.
   aprobado no se mueve. Se entrega en una carpeta nueva (`-v2`, `-v3`) para no pisar la anterior.
 - Aprobada por Ger a la primera ("está perfecta"): "Volví renovado", busto que rompe su cáscara, con un solo acento
   rojo, fragmentos en diagonal y mucho aire para el título. Es la vara de nivel.
+- Aprobada por Ger después de varias rondas: "Cortina de humo" (`prueba-02-cortina-de-humo-v9`). Es la vara para las
+  pantallas con persona.
+- Cuando el pedido viene en centímetros, en el cuadro de 1080 x 1920 medio centímetro son unos 38 px. Ger dio por
+  buena esa medida.
 - Si te rechazan la idea, no la retoques: traé otra.
 - Cada corrección de criterio de Ger se propone como lección en la memoria de edición (`paso: textos-y-motion`, con
   `estado: propuesta`), con la skill `outlier-memoria-edicion`. Es la forma de que el ojo mejore.
