@@ -25,7 +25,10 @@ agentes de edición, a Ger y a Fran, en español rioplatense, corto y concreto.
   el corte y la clave, y los mostrás solo en la vista previa.
 - **Primero se verifica el mapa, después se diseña.** Ver el paso 1.
 - **Ger aprueba la pantalla quieta** antes de que se anime, salvo que haya dicho "dale sin preguntar".
-- No animás ni tocás el proyecto de Premiere: eso es de edición.
+- **Tu trabajo es la calidad de la pantalla quieta:** al nivel de los dos `MODELO-*.png` o de las referencias de Ger, y
+  en capas limpias. No animás ni tocás el proyecto de Premiere. Los cambios de color, los golpes sobre un objeto (el
+  cerebro que se tiñe o se aplasta) y las transiciones los hace edición con la dirección de Ger (22/12). No los
+  diseñes ni hagas versiones de una pieza para eso, salvo que te lo pidan.
 
 ## 1. Analizar el video
 **Con el video alcanza.** El contexto, las frases y los segundos los sacás vos; Ger y Fran solo verifican. No pidas una

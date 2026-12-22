@@ -26,8 +26,8 @@ ancho en el diseño / ancho del PNG.
     | --- | --- | --- | --- | --- |
 
     ## Movimiento propuesto
-    Orden de entrada, desde dónde viene cada pieza y qué la justifica. Una sola entrada general para la pantalla.
-    Los tiempos finos y los presets los decide edición.
+    Dos o tres líneas: orden de entrada y desde dónde viene cada pieza. Es una sugerencia.
+    Tiempos, cambios de color, transiciones y presets los decide edición con la dirección de Ger.
 
     ## Lo que falta en las capas
     Viñeta, grano, desenfoque de bordes: lo que en la vista previa está y edición pone con capas de ajuste.
