@@ -80,6 +80,11 @@ Ger descartó "tapado de alguna manera" porque "no me suena a palabra clave": er
 la explicación. Cuando pase eso, buscá la palabra fuerte en la frase de al lado ("comida chatarra"). La clave es la
 palabra que va grande en el texto.
 
+**Si la palabra clave ya es un objeto, mostrá ese objeto y listo.** Para "comida chatarra" Ger sacó el cerebro de adentro
+de la hamburguesa: "no tiene sentido el cerebro ahi, directamente conviene que sea la hamburguesa en medio". La metáfora
+es para lo que no se puede fotografiar (estrés, ansiedad). En ese caso va el objeto entero al medio, el texto centrado y
+repartido arriba y abajo, y a lo sumo un acompañante desenfocado en las esquinas.
+
 De esa lista, merecen pantalla un giro, un dato, una emoción fuerte o un concepto que cuesta imaginar. Pocas y buenas: unas 3 en un
 video corto, y que no queden pegadas. La cantidad la decide Ger. Separá lo que se dice en el video de lo que deducís, y
 marcá las palabras que no se escuchan bien.
