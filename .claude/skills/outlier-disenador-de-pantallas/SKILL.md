@@ -126,7 +126,11 @@ Evitá lo gastado: lamparita para ideas, cohete para crecer, apretón de manos p
 gente señalando gráficos.
 
 ## 3. Elegir la estructura y el tratamiento
-Antes de elegir, leé [criterio-visual.md](criterio-visual.md) y abrí al menos cinco referencias.
+Antes de elegir, leé [criterio-visual.md](criterio-visual.md) y abrí las 15 de `pantallas-elegidas-por-Ger/`: son "mas
+en concreto" lo que Ger busca y van primero que cualquier otra referencia.
+
+**Punto de partida: un objeto real recortado.** Seguí "La receta de las 15" de `criterio-visual.md`. Poné una persona
+solo si la frase la necesita.
 
 Elegí del banco de Ger el número que mejor va, y variá respecto de las otras pantallas del video:
 
@@ -180,8 +184,11 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
   reales"). La vara son sus tres figuras, `ESTILO-Ger-*.png` en la carpeta de referencias: pintura digital en blanco y
   negro, proporciones reales, planos anchos de sombra, ropa que se pierde en el negro, borde apenas iluminado, pelo en
   mechones y gesto contenido. Pasalas como `references` y pedí un personaje nuevo, con otra cara.
-- Los objetos van pintados con esa misma luz, o dibujados en el diseño si son formas simples. El grabado con rayado
-  parejo quedó descartado: Ger dijo que se nota que es IA.
+- **Los objetos van realistas,** como foto de producto recortada, y se reconocen al instante. Junto a una persona noir,
+  en blanco y negro y con esa misma luz. Las formas simples se dibujan en el diseño. El grabado con rayado parejo quedó
+  descartado: Ger dijo que se nota que es IA.
+- **Lo que gira o se desliza sale separado de origen:** pedí el medidor o el reloj sin agujas ("no needle, no hands") y
+  dibujá la aguja aparte, en SVG, con el eje en el centro del disco.
 - Un solo lenguaje para todas las piezas de la pantalla. Entre pantallas del mismo video, la misma terminación.
 - **Que no se note la IA** es condición para mostrarla: repasá la tabla "Lo que delata a la IA".
 - Viñeta y grano los pone edición con capas de ajuste. En la vista previa alcanza con una viñeta para ver el clima.

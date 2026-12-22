@@ -6,14 +6,32 @@ de opciones: se toma cómo está resuelta la pantalla, nunca sus personajes, fot
 
 **Dónde están las imágenes:** en la PC de Ger, `D:\Outlier\Referencias pantallas\` (una por pantalla, `hojas de
 contacto`, `movimiento`, `LEEME.md` y `ANALISIS.md`). En la nube, `/mnt/project-files/pantallas/referencias/`: mirá qué
-hay, porque puede no estar todo. Antes de diseñar, **abrí al menos cinco imágenes** cercanas a lo que vas a hacer. Si no
+hay, porque puede no estar todo. Antes de diseñar, **abrí las 15 elegidas** y las que estén cerca de lo que vas a hacer. Si no
 pudiste abrirlas, decilo en la entrega.
 
 **Lo último que dijo Ger manda sobre estas referencias** (22/12): las personas van ilustradas en estilo noir, como sus
 tres figuras `ESTILO-Ger-*.png`, y no en foto. De las referencias con fotos de personas se toma la luz, la composición y
 el texto, no la foto.
 
-## Lo que se repite
+## La receta de las 15 (primera referencia)
+Ger eligió 15 y las mandó como "mas en concreto de lo que busco" (22/12). Están en `pantallas-elegidas-por-Ger/`, dentro
+de la carpeta de la nube. Diez de las 15 no tienen ninguna persona.
+
+1. **Un objeto real, recortado y grande,** que se reconoce al instante: reloj, cerebro, reloj de arena, farol, moneda,
+   brújula, la Tierra, un girasol, una mano.
+2. **Cortado por el borde o en esquinas opuestas.** Casi nunca entero y centrado.
+3. **Uno nítido y otro borroso,** más cerca o más lejos, con sombra larga y suave.
+4. **Dos fondos posibles.** Claro: crema o gris con sombras de ventana en diagonal, grilla tenue o líneas finas (01, 02,
+   17, 18, 19). Negro: con textura, trama o grano (11, 41, 43, 46 a 49, 60, F4). La 09 es póster gris con disco rojo.
+5. **Un solo color fuerte** sobre una base apagada.
+6. **El texto es protagonista:** palabra grande, gruesa y apretada, una línea chica y fina, y una palabra en itálica con
+   serifa o manuscrita que la pisa. A veces, detrás, la palabra gigante y casi transparente (18, 19).
+7. **Uno o dos detalles finos:** arco, línea, estrella de cuatro puntas, código de barras.
+
+Además conviene para animar: cada objeto es un PNG rígido que sube, gira o se desliza. En las que tienen personas (09,
+17, 47, 49) se toma la composición; la persona va ilustrada en noir.
+
+## Lo que se repite en las 83
 1. **Una idea, un protagonista y mucho vacío.** El vacío es parte de la composición, no lugar que falta llenar.
 2. **La figura parece foto, objeto 3D o foto de archivo,** desaturada o en duotono. Si es ilustración, está casi en
    silueta: una sola luz, borde iluminado y el resto perdido en negro.
