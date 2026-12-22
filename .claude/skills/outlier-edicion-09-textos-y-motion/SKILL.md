@@ -190,3 +190,14 @@ Primera pantalla animada en Premiere: Dariana V10, 22/12. Si a la ficha le falta
 - **Separación y alineación (medido en lo que Ger corrigió en VHT 18, 22/12; cuadro de 1080x1920):** la línea chica va bien pegada a la clave, con su base a unos 12 px del tope de las letras altas (el agente la dejaba a 36-51 px). Alineada al borde izquierdo de la clave; Ger centró "haciendo llamadas de / 45 minutos" y "solo / 5 personas".
   - Deducido por el agente, falta que Ger lo confirme: si la línea chica tiene colas (p, g, y, q, j), unos 24 px para que no toquen la clave; si mide 75 % o más del ancho de la clave, va centrada.
 - **Control antes de entregar:** mirar un cuadro de cada patrón con todas sus líneas en pantalla y medir que las cajas de las letras no se superpongan.
+
+## Movimiento suave (corrección de Ger, VHT 17, 22/12)
+
+Ger: "las animaciones estan muy duras hay que aplicarle curvas de velocidad y los keyframes modificados como ya te enseñe". El agente pasó todo a bezier y siguieron duras. Comparado con lo que Ger animó en Cristian V3 y Dariana V11, faltaban dos cosas:
+
+- **Desenfoque de movimiento:** Ger anima con el efecto **Transformar**, con "usar ángulo de obturación de la composición" apagado y el ángulo de obturación en 360. Las propiedades de Movimiento (posición, escala, rotación) no desenfocan y el movimiento se ve a saltos. Los zooms de Ger van con Transformar en una capa de ajuste.
+- **Tiempo suficiente para que la curva se vea:** entradas de piezas en 19-20 cuadros y zooms en 21-60. El agente usaba 6 a 11 cuadros en las piezas, y ahí casi todo el recorrido pasa en 2 o 3 cuadros y frena de golpe.
+- **Valores de entrada de Ger:** posición 0,573 a 0,5, escala 80 a 100, rotación ±6 a 0, opacidad en 6 cuadros. En la última clave, influencia 100 % y velocidad de entrada entre 1,4 y 3,6, no 0.
+- **Control propuesto por el agente, falta comprobarlo con la versión final de Ger:** al menos 18 cuadros en entradas y 20 en zooms; en el primer 25 % del tiempo, como mucho el 60 % del recorrido; y desenfoque visible en el cuadro más rápido.
+
+Pendiente: comparar clave por clave con el 17 que Ger corrigió a mano y ajustar estos números.
