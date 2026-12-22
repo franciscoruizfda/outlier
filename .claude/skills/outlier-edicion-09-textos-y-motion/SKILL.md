@@ -183,4 +183,5 @@ Falta probarlo animado en Premiere. Si a la ficha le falta algo, se anota acá.
 - **Nunca un texto arriba de otro.** La línea chica va pegada a la clave, pero las letras no se tocan ni se cruzan. En "y sobre todo los / *clientes calificados*" la clave se partió en dos renglones y tapó la línea chica: si la clave ocupa dos renglones, se recalcula el bloque o se acorta la frase.
 - **Las partes del patrón no aparecen juntas.** Primero una y después la otra, cada una cuando se dice.
 - **Entradas siempre opuestas:** si una entra por la izquierda, la otra por la derecha; si una viene de arriba, la otra de abajo.
+- **Siempre con los presets de Ger, en todos los textos:** "nuevo fade" va en cada texto, sin excepción (Ger, 22/12: "siempre usar MI PRESET DE NUEVO FADE"). La entrada del patrón sale de "SLIDE RIGHT", "SLIDE LEFT" o "Slide up CLEAN", nunca de la animación que trae una plantilla copiada de otro video. En V9 a V11 se copió la de V2 y ese fue el error.
 - **Control antes de entregar:** mirar un cuadro de cada patrón con todas sus líneas en pantalla y medir que las cajas de las letras no se superpongan.
