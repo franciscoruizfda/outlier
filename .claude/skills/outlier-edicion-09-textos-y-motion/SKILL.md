@@ -178,3 +178,9 @@ Falta probarlo animado en Premiere. Si a la ficha le falta algo, se anota acá.
 - Menú de arranques para variar ganchos: intriga, prueba primero, confesión, antes/después, elegir entre dos opciones, "la mayoría hace X, los que logran Y hacen Z". Siempre con frases que el cliente dice en el material; no se inventa voz.
 - Si el cliente pide 2 o 3 versiones de un ad, lo primero que cambia entre versiones es el gancho, antes que el resto de la edición.
 - Si el cliente pasa métricas de retención: si la gente se va en los primeros 3 segundos, se cambia el arranque; si se va antes del segundo 15, el problema es lo que sigue al gancho, no el gancho.
+
+## Patrones: nunca encimados y nunca juntos (corrección de Ger, Dariana V11, 22/12)
+- **Nunca un texto arriba de otro.** La línea chica va pegada a la clave, pero las letras no se tocan ni se cruzan. En "y sobre todo los / *clientes calificados*" la clave se partió en dos renglones y tapó la línea chica: si la clave ocupa dos renglones, se recalcula el bloque o se acorta la frase.
+- **Las partes del patrón no aparecen juntas.** Primero una y después la otra, cada una cuando se dice.
+- **Entradas siempre opuestas:** si una entra por la izquierda, la otra por la derecha; si una viene de arriba, la otra de abajo.
+- **Control antes de entregar:** mirar un cuadro de cada patrón con todas sus líneas en pantalla y medir que las cajas de las letras no se superpongan.
