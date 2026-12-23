@@ -45,7 +45,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-
 
 ## 4. Zooms y animación
 - [regla] Zooms suaves como en VHT, leves. Formato entrevista: "poco que hacer", zooms leves, patrones de 2 líneas como V4 y sonido básico (17-12).
-- [regla] **Suavizar animaciones**: primera clave suavizar salida, última suavizar entrada con el bracito arrastrado a la izquierda en el gráfico de velocidad; dos claves por movimiento; movimientos largos (entradas ~19-20 cuadros). La última clave llega a **velocidad 0 con el bracito al 100 %** en Posición y Escala; en Rotación, a unas 0,07 veces la velocidad media (corrección de Ger del 23-12 en VH 24: con 0,244 los zooms frenaban de golpe). Lo mirado en V11: Transformar con obturación 360 en las entradas.
+- [regla] **Suavizar animaciones**: primera clave suavizar salida, última suavizar entrada con el bracito arrastrado a la izquierda en el gráfico de velocidad; dos claves por movimiento; movimientos largos (entradas ~19-20 cuadros). La última clave llega a **velocidad 0 con el bracito al 100 %** en todo lo que se mueve: Posición, Escala, Rotación y transiciones (corrección de Ger del 23-12 en VH 24: con 0,244 los zooms frenaban de golpe). Lo mirado en V11: Transformar con obturación 360 en las entradas.
 - [regla] Borde negro: `_herramientas\bordes.py` con 0 tramos antes de cada previa.
 
 ## 5. Sonido (regla de decibeles, sin excepción, 22-12)
