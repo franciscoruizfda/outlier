@@ -175,6 +175,7 @@ Son ganancias de clip, como las pone en Premiere:
 - **Texturas** (crujidos, roces, sacudones): -4 dB (Ger, 23/12).
 - **Caja registradora y contadores:** -7 dB (Ger, 23/12).
 - **Apple Lock:** -8 dB (Ger, 23/12).
+- **Por carpeta (Ger, 23/12: "si tomalos"):** lo que está en las carpetas Whoosh, Hits y Risers toma el número de su carpeta aunque el nombre no lo diga (whoosh -4, impacto -10 a -7, riser -8).
 - Sin número todavía: White Noise. Si un sonido no entra en ningún grupo, se le pregunta a Ger antes de usarlo.
 
 ## Variar el sonido de las transiciones (corrección de Ger, 13/12)
