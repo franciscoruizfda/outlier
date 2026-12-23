@@ -1,6 +1,6 @@
 ---
 name: estilo-virtual-hero
-description: Estilo de edición de Ger para el cliente Virtual Hero (TLPZ, videos VHT, verticales 1080x1920 de entrevistas, objeciones y rankings). Usar antes de editar, corregir o revisar cualquier video VHT o de Virtual Hero, y antes de cada previa. No mezclar con el estilo de Dariana ni de otros clientes.
+description: Estilo de edición de Ger para el cliente Virtual Hero (TLPZ, videos VHT, verticales 1080x1920 de entrevistas, objeciones y rankings). Usar antes de editar, corregir o revisar cualquier video VHT o de Virtual Hero, y antes de cada previa. No mezclar con el estilo de Dariana ni de otros clientes. Incluye también las reglas de edición del agente que valen para todo.
 ---
 
 # Estilo Virtual Hero (TLPZ · VHT)
@@ -83,3 +83,40 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 5. `niveles-sfx.py` = 0 fuera de regla; voz, música y SFX presentes en la línea de tiempo.
 6. `bordes.py` = 0 tramos; -14 LUFS, pico < -1.
 7. Hoja de capturas con la previa, en disco E.
+
+## 8. Reglas de edición del agente (valen en todos los clientes; parte del todo)
+**Cómo trabajo con Ger**
+- [regla] Paso a paso: te consulto antes y espero tu OK. Un tema por vez y no toco lo que no pediste. Las investigaciones quedan como propuesta hasta que las confirmes.
+- [regla] Orden de mando: Ger > Diego Hernández (sus clases son regla) > formaciones de terceros (Código Negro: si chocan con tus tutoriales, mandan los tuyos) > base de las skills.
+- [regla] Cada corrección tuya va a la Memoria de edición (salvo las muy puntuales que pidas no anotar) y la repaso antes de entregar.
+- [regla] Antes de editar, identificar el cliente y leer su ficha en `Memoria de edicion\lecciones\clientes\`, junto con `reglas-para-todos-los-clientes.md`.
+- [regla] Aviso antes de abrir o cerrar programas en tu PC y al terminar; cierro solo lo que abrí yo.
+
+**Archivos y proyectos**
+- [regla] Los originales no se tocan: trabajo en la copia "- efectos". Respaldo antes de cada cambio; nunca piso un archivo tuyo sin copia ni la versión anterior de un borrador.
+- [regla] Guardado: yo voy a Archivo > Guardar en la copia de trabajo (no te pido Ctrl+S). Después respaldo y, si toco el archivo por fuera, cerrás sin guardar y reabrís.
+- [regla] Una sola secuencia OUTLIER por trabajo; las pruebas van en un proyecto aparte y te aviso antes de crear otra.
+- [regla] Si guardaste cambios en un proyecto, rearmo sobre tu versión, comparando antes; no desde cero.
+- [regla] Panel de Premiere: solo modifica secuencias OUTLIER y nunca guarda. Tras cualquier fallo (por ejemplo insertarClip sin audio), releer la secuencia porque puede haber pisado clips.
+- [regla] Zona de trabajo ordenada: cada prueba en `Trabajos\_zona de trabajo\Cliente - Video` (capturas, previas, audio, scripts, notas, respaldos); lo común en `Trabajos\_herramientas`. Ordenar es mover, no borrar. No borro archivos sin tu OK.
+- [regla] Previas y exportes en disco E, junto al cliente (`03. RENDERS\VERTICAL\<video>\previas\`); en D solo lo de Outlier. Nunca piso una previa: cada una con nombre nuevo.
+- [regla] No exporto finales ni mando nada al cliente sin tu pedido.
+
+**Proceso (orden de Ger)**
+1. Revisar material (audio, color, objetivo) · 2. Carpetas desde `00_NOMBRE DE TU PROYECTO` · 3. Secuencia 1080x1920, 23,976 fps, 48 kHz · 4. Encuadre (4K a escala 50) y recorte · 5. Voz con `Mejora Audio` (picos -6 a -3) · 6. Color solo si hace falta · 7. Narrativa sonora · 8. Música · 9. Subtítulos · 10. Montaje · 11. Efectos · 12. Animar textos · 13. Diseño sonoro.
+
+**Voz y sincronía**
+- [regla] No pisar el wav de voz de un proyecto ya armado (se desincroniza); medir la sincronía contra el audio de cámara antes de cada previa.
+
+**Recursos y licencias**
+- [regla] Música solo la que elegís vos (proponer 2-3 de `Libres para ads`); sin licencia solo si la elegís, avisando el riesgo, y queda anotada en el catálogo. Nada de atajos de licencia.
+- [regla] Freepik/Magnific gasta tus créditos: preguntar antes. Descargas solo con permiso. No instalo nada ni toco tus presets (.prfpset).
+- [regla] Nunca presentar mujeres de stock o de otro cliente como ganadoras reales.
+
+**Antes de cada previa (controles comunes)**
+- Cortes contra la toma entera y retranscripción de cada corte.
+- Pistas revisadas: voz, música y SFX presentes y en su nivel (`_herramientas\niveles-sfx.py` = 0 fuera de regla).
+- Bordes: `_herramientas\bordes.py` = 0 tramos en los 4 lados.
+- Cuadro de cada patrón sin textos encimados; nada fuera de la zona segura; ninguna cara tapada.
+- -14 LUFS, pico < -1 dB (se arregla en el máster).
+- Hoja de capturas con cada borrador, y la ruta completa del archivo.
