@@ -159,7 +159,7 @@ Lo que estuvo flojo en la v12 de Pablo R1, para no repetirlo: 65 efectos con 38 
 En VHT 17, 18 y 21 el agente bajó de más los efectos (un whoosh a -12). Estos números no se bajan por "sonido moderado", por el ruido del lugar ni para compensar la mezcla: si algo tapa la voz, se cambia el archivo o el momento, o se le pregunta a Ger. "Moderado" es poner menos sonidos y con motivo, no ponerlos más bajos. Antes de cada previa se lee la ganancia de cada efecto en el proyecto guardado y, si uno está fuera de su número, no se muestra.
 
 Son ganancias de clip, como las pone en Premiere:
-- **Whoosh:** -4 dB (Ger, 22/12: "en -4 el woosh"). Se eligen whooshes suaves de por sí, al número de la tabla: si uno suena fuerte, se cambia por otro más suave del pack. Si Ger baja alguno a mano, esa baja se respeta (VH 24, aprobado en la previa 6, 23-12).
+- **Whoosh:** -4 dB (Ger, 22/12: "en -4 el woosh"). Se eligen whooshes suaves de por sí: si uno suena fuerte a -4, se cambia por otro más suave del pack, no se baja el número (VH 24, 23-12: Ger bajó a mano a -11 unos que sonaban fuertes; se cambiaron por suaves a -4; Ger lo confirmó como regla el 23-12). Si Ger baja alguno a mano, esa baja se respeta y se le informa.
 - **Slides:** -4 dB, porque llevan whoosh (Ger, 22/12).
 - **Pops:** -4 dB (Ger, 22/12).
 - **Campanas:** -5 dB (Ger, 22/12).

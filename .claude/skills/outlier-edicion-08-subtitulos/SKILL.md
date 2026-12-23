@@ -76,7 +76,6 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
 - **Mayúsculas solo a veces:** "EN LA NOCHE", "DE CLIENTAS", "Y LA GRASA". La mayoría va en minúscula.
 - **Densidad:** en un video de venta de 1:30 Ger usa patrones casi de corrido (16 en el primer minuto), no 8 sueltos. Casi cada frase es un patrón de 1, 2, 3 o 4, y la clave puede ser la frase entera ("es para vos", "los antojos", "que genera", "empiezan a aparecer", "a causa de esto?"), no solo un sustantivo.
 - **No saques frases para acortar** si Ger no lo pidió: "¿Qué es lo que le sucede / a causa de esto?" era un patrón suyo.
-- **Preguntas durante una pantalla (Virtual Hero, VH 24, 23-12):** las preguntas que se escuchan mientras hay una pantalla también llevan subtítulo.
 - **Fondo claro:** sobre pantallas blancas el texto va negro (`tinta: "negra"`) y el bloque centrado en el cuadro (`posicion: "centro"`).
 - **Patrón de 2:** la subpalabra va centrada (`alinea: "centro"`, por defecto); a veces Ger la corre a la izquierda o a la derecha de la clave (`alinea`).
 - **Cómo lo dibuja el borrador:** con las fuentes de Ger en `recursos/fuentes`, el puente mide letra por letra, apila las líneas pegadas sin que se toquen y anima cuadro por cuadro con los recorridos de SLIDE LEFT, SLIDE RIGHT y Slide up CLEAN. No hace falta ningún script aparte. Si falta una fuente, ese patrón sale con medidas estimadas: avisalo.
@@ -137,3 +136,5 @@ Excepción: una cifra como "$1,000" lleva la coma de miles, porque es parte del 
 ## Textos sobre B-roll siempre centrados (regla de Ger, 17/12)
 
 Cuando un subtítulo o texto cae sobre un B-roll, va siempre centrado en horizontal en el cuadro, con alineación centrada, dentro de los márgenes seguros. Ger lo pidió en el V2 de Dariana: "deja como regla que los textos en los broll siempre esten centrados".
+
+- **Virtual Hero (VH 24), solo este cliente. Subtítulos bajo pantallas (Ger, VH 24, 23-12-2026: "esta perfecto, dejalo como regla esas correcciones"):** si se escucha una pregunta mientras hay una pantalla, esa pregunta también lleva subtítulo.

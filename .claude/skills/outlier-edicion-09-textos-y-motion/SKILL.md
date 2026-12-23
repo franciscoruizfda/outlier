@@ -187,7 +187,6 @@ Primera pantalla animada en Premiere: Dariana V10, 22/12. Si a la ficha le falta
 - **Entradas siempre opuestas:** si una entra por la izquierda, la otra por la derecha; si una viene de arriba, la otra de abajo.
 - **Siempre con los presets de Ger, en todos los textos:** "nuevo fade" va en cada texto, sin excepción (Ger, 22/12: "siempre usar MI PRESET DE NUEVO FADE"). **`TR FADE OUT` está prohibido** ("es muy malo"): si un texto copiado lo trae, se saca y se pone "nuevo fade". La entrada del patrón sale de "SLIDE RIGHT", "SLIDE LEFT" o "Slide up CLEAN", nunca de la animación que trae una plantilla copiada de otro video. En V9 a V11 se copió la de V2 y ese fue el error.
 - **Separación y alineación (medido en lo que Ger corrigió en VHT 18, 22/12; cuadro de 1080x1920):** la línea chica va bien pegada a la clave, con su base a unos 12 px del tope de las letras altas (el agente la dejaba a 36-51 px). Alineada al borde izquierdo de la clave; Ger centró "haciendo llamadas de / 45 minutos" y "solo / 5 personas".
-  - **Virtual Hero (Ger, VH 24, 23-12):** 12 px de hueco entre el borde de abajo de la línea chica y las letras de la clave que tiene justo debajo, medido en el cuadro renderizado como en VHT 18, no contra la letra más alta. Lo mide `_herramientas\hueco-mio.py` y corre en `previa.ps1`. En Virtual Hero reemplaza la deducción de abajo.
   - Deducido por el agente, falta que Ger lo confirme: si la línea chica tiene colas (p, g, y, q, j), unos 24 px para que no toquen la clave; si mide 75 % o más del ancho de la clave, va centrada.
 - **Control antes de entregar:** mirar un cuadro de cada patrón con todas sus líneas en pantalla y medir que las cajas de las letras no se superpongan.
 
@@ -210,3 +209,5 @@ Pasar las claves a "bezier" sin esa forma no cuenta como suavizado. En VHT 17 y 
 **Desenfoque de movimiento:** en esos dos videos Ger animó con Transformar y obturación en 360, pero en VHT 18 suavizó sobre Movimiento. No es requisito del suavizado; falta preguntarle cuándo prefiere cada uno.
 
 **Control:** se abre el gráfico de velocidad de cada movimiento y se compara con la forma del punto 5, y después se mira el movimiento en el video.
+
+- **Virtual Hero (VH 24), solo este cliente. Hueco de los patrones (Ger, VH 24, 23-12-2026: "esta perfecto, dejalo como regla esas correcciones"):** 12 px (9 a 14) entre el pie de la línea chica y las letras que tiene justo debajo, colas incluidas, no la letra más alta de la clave. Se mide en el cuadro exportado, como en VHT 18.
