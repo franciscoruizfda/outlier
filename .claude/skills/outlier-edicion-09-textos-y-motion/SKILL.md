@@ -202,7 +202,9 @@ Ger: "para suavisar las animaciones no me sirve que le pongas curva, tenes que a
 
 Pasar las claves a "bezier" sin esa forma no cuenta como suavizado. En VHT 17 y 18 el agente lo dio por resuelto porque no había claves lineales, y Ger tuvo que hacerlo a mano.
 
-**Duración:** la cola necesita tiempo para verse. En Cristian V3 y Dariana V11, Ger usó 19-20 cuadros en entradas de piezas y 21-60 en zooms; el agente usaba 6 a 11.
+**Duración:** la cola necesita tiempo para verse. En Cristian V3 y Dariana V11, Ger usó 19-20 cuadros en entradas de piezas y 21-60 en zooms; el agente usaba 6 a 11. En su proyecto de prueba "suavisado" (23-12), una posición duró 43 cuadros y una rotación 37.
+
+**Velocidad de llegada de la última clave (medida en archivos de Ger):** Escala que sube, unas 0,244 veces la velocidad media del movimiento; Escala que baja, -0,22; Posición, 0 (bracito al 100 %); Rotación, unas 0,07. No es un número fijo: depende del cambio y la duración.
 
 **Desenfoque de movimiento:** en esos dos videos Ger animó con Transformar y obturación en 360, pero en VHT 18 suavizó sobre Movimiento. No es requisito del suavizado; falta preguntarle cuándo prefiere cada uno.
 
