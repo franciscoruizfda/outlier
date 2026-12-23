@@ -113,6 +113,8 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 - [regla] Freepik/Magnific gasta tus créditos: preguntar antes. Descargas solo con permiso. No instalo nada ni toco tus presets (.prfpset).
 - [regla] Nunca presentar mujeres de stock o de otro cliente como ganadoras reales.
 
+**Receta de pantallas** (definida con Ger, aprobada por Fran el 22-12): la de "Pantallas del Diseñador" en `outlier-edicion-09-textos-y-motion`, pasos 1 a 8. Mapa de escenas y mapa de pantallas que coincidan, pedido al diseñador, Ger aprueba la imagen quieta, animar con sus presets y su suavizado, textos editables con sus patrones, viñeta y grano propios, números dentro de márgenes, sonido por objeto, y al cliente solo el render.
+
 **Antes de cada previa (controles comunes)**
 - Cortes contra la toma entera y retranscripción de cada corte.
 - Pistas revisadas: voz, música y SFX presentes y en su nivel (`_herramientas\niveles-sfx.py` = 0 fuera de regla).
