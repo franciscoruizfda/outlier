@@ -61,7 +61,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 
 ## 5. Sonido (regla de decibeles, sin excepción, 22-12)
 - [regla] "Sonido moderado" = **no llenar todo de sonidos**, cada uno con su porqué; NUNCA más bajo.
-- [regla] Ganancia de clip: whoosh **-4** · slide **-4** (lleva whoosh) · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (vel. 80 %) · literales y ambientes **-7** (golpe de puerta incluido) · impacto **-10 a -7** · riser **-8** · música -24 a -26.
+- [regla] Ganancia de clip: whoosh **-4** · slide **-4** (lleva whoosh) · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (vel. 80 %) · literales **-7** (golpe de puerta incluido) · ambientes **-18** · UI/beeps/glitch **-5** · transiciones/zip **-4** · texturas **-4** · graves (bass drop, rumble, braams) **-8** · caja registradora **-7** · Apple Lock **-8** · impacto **-10 a -7** · riser **-8** · música -24 a -26.
 - [regla] Whoosh en cada zoom leve y un sonido propio en cada objeto que se mueve en una pantalla (VHT 17: "los movimientos de los objetos en las animaciones no tienen sonido").
 - [regla] Pack Animation Sounds. Reverb Gran salón solo en efectos, nunca en voz ni música (VHT 3, VHT 6). Pop de fichas: Synthetic Pop 06.
 - [regla] Voz con preset Mejora Audio de Ger. Entrega a -14 LUFS, pico < -1 dB; si se pasa, se arregla en el máster, no bajando efectos.

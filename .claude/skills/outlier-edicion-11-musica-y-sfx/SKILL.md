@@ -58,7 +58,7 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    música cuando Ger, Fran o el cliente lo piden o la pieza lo requiere; el sonido es la voz y el ambiente real (fuente: Víctor Heras, mentoría con su editor Iván; OK de Ger y Fran).
 2. **Licencias:** la música la elige siempre Ger: le proponés 2 o 3 con licencia (de `Libres para ads`). Tema sin licencia → solo si Ger elige esa pieza, avisándole del riesgo de reclamo; decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
-3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes de fondo -20 a -30 dB. Los
+3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes de fondo -18 dB (Ger, 23/12). Los
    efectos van con "Niveles que Ger usa siempre", más abajo; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`
    que en Premiere la música lleve EQ bajando los medios para que no pise la voz.
 4. Cortes de música en el beat cuando cambia el tramo.
@@ -113,7 +113,7 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
 Complementa lo de Ger y lo de Diego; no lo reemplaza. Sigue como guía, no como receta.
 - **Un sonido por movimiento.** Si en pantalla no se mueve nada, puede no haber sonido.
 - **Mezcla general de partida:** diálogo -6 a -12 dB
-  (hasta -3 en redes), música -18 a -25, ambientes de fondo -20 a -30. Efectos: mandan los niveles de Ger.
+  (hasta -3 en redes), música -18 a -25, ambientes de fondo -18 (Ger, 23/12). Efectos: mandan los niveles de Ger.
 - **Si la voz calla,** la música o el ambiente puede subir hasta unos -6 dB y volver a bajar cuando vuelve la voz.
 - **Click por palabra:** un fotograma antes de que aparezca la palabra.
 - **El riser se corta en el impacto,** no sigue después. Frase fuerte: riser antes y hit en la palabra.
@@ -167,7 +167,15 @@ Son ganancias de clip, como las pone en Premiere:
 - **Clicks:** al 80 % de velocidad y unos 3 dB más abajo que en la v13 de Pablo R1 (-5,5 dB de ganancia de clip).
 - **Risers:** -8 dB.
 - **Flashes:** -5 dB.
-- **Ambientes y sonidos literales** (alguien escribiendo, reloj, papeles): -7 dB.
+- **Sonidos literales** (alguien escribiendo, reloj, papeles, golpe de puerta): -7 dB.
+- **Ambientes** (viento, ciudad, agua, atmósferas): **-18 dB** (Ger, 23/12; antes figuraban junto a los literales en -7).
+- **UI, beeps y glitch:** -5 dB (Ger, 23/12).
+- **Transiciones, acercamientos y zips:** -4 dB (Ger, 23/12).
+- **Graves** (bass drop, rumble, braams): -8 dB (Ger, 23/12).
+- **Texturas** (crujidos, roces, sacudones): -4 dB (Ger, 23/12).
+- **Caja registradora y contadores:** -7 dB (Ger, 23/12).
+- **Apple Lock:** -8 dB (Ger, 23/12).
+- Sin número todavía: White Noise. Si un sonido no entra en ningún grupo, se le pregunta a Ger antes de usarlo.
 
 ## Variar el sonido de las transiciones (corrección de Ger, 13/12)
 
@@ -178,7 +186,7 @@ En la prueba anterior se repitieron siempre los mismos sonidos. Regla: **no repe
 - **Reverberación de estudio, ajuste "Gran salón"**, en alguno.
 - **Jugar con la velocidad** del sonido (más lento o más rápido), además del 80 % fijo de los clicks.
 
-Los niveles fijos de Ger no cambian (clicks 3 dB abajo, risers -8, flashes -5, ambientes -7) y el pico sigue cayendo en el corte. Control antes de entregar: listar qué sonido y qué tratamiento lleva cada transición y confirmar que no hay dos seguidas iguales.
+Los niveles fijos de Ger no cambian (clicks 3 dB abajo, risers -8, flashes -5, literales -7, ambientes -18) y el pico sigue cayendo en el corte. Control antes de entregar: listar qué sonido y qué tratamiento lleva cada transición y confirmar que no hay dos seguidas iguales.
 
 ## Clicks de texto: de vez en cuando (corrección de Ger, 13/12)
 
