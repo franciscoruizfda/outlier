@@ -28,13 +28,13 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 ## 2. Textos (modelo: los textos que animó Ger en VHT V1)
 - [regla] **Poppins en todo**: Medium (o Regular) para el subtítulo común, **Bold con brillo** para la palabra clave. Nunca Garamond ni fuentes de otros clientes ("vht es poppins tanto en texto normal como en los destacados", 15-12).
 - [regla] Copiar los clips de Ger (`D:\Outlier\Trabajos\_panel\plantillas\modelo de textos de Ger - VHT V1.prproj`) y cambiar texto, posición y duración. No rehacer a mano.
-  - Blanco. Chica y línea sola: Poppins Regular escala 100. Clave: Poppins Bold escala 165 (baja si es larga: mín(165, 2050/letras)).
+  - Blanco. Chica y línea sola: Poppins Regular, tamaño de fuente 60 con Escala del texto 100. Clave: Poppins Bold, tamaño 75 con Escala del texto 165 (baja si es larga: mín(165, 2050/letras)); se ve como unos 124.
   - Efectos por clip: 2 sombras paralelas (negra 80 %, 135°, dist. 5, suav. 102), 2 Transformar (entrada y salida, obturación 360), desenfoque de entrada (gaussiano 20→1 o VR 50→0 desde abajo), ruido 10 %, error cromático VR. La chica de abajo sin ruido ni cromático.
   - Brillo de la clave: dos copias encima con Incrustación por luminancia (100/46) y desenfoque 20 y 489.
   - Pistas: clave V12, brillos V13-V14, chica arriba V15, chica abajo V16 (números de VHT V1); en VHT 17/18/21: clave V11-V13, arriba V14, abajo V15.
 - [regla] Entradas con los presets de Ger: `SLIDE LEFT`, `SLIDE RIGHT`, `Slide up CLEAN`. **Salida siempre `nuevo fade`** ("y siempre usar MI PRESET DE NUEVO FADE"). **Nunca `TR - Fade Out`** ("ES MUY MALO").
 - [regla] Patrones: nunca un texto encima de otro, nunca aparecen juntos: primero una palabra y después la otra, cada una cuando se dice, **siempre con animaciones opuestas** (izquierda/derecha, arriba/abajo).
-- [regla] Patrón de dos líneas: regular arriba y más chica (60), bold abajo y más grande (75-80) (VHT 8: "Tres días" / "literal").
+- [regla] Patrón de dos líneas (VHT 8, final aprobado: "Tres días" / "literal"): arriba Poppins Medium tamaño 60, Escala 100; abajo Poppins Bold tamaño 90 con Escala de Movimiento 88,9 (se ve como 80). Es otro patrón que el de la plantilla V1: por defecto va V1, y este solo para el patrón de dos líneas. (Medido en los archivos el 23-12.)
 - [regla] Línea chica pegada a la clave (VHT 18, default): su base a 12 px del tope de la clave (24 px si tiene colas p g y q j), alineada al borde izquierdo de la clave; centrada si mide ≥75 % del ancho. Medida de Ger: "a vender más de / 700 MIL DÓLARES". Herramienta `TLPZ - VHT 17\scripts\arriba-ger.py`; revisar cuadros con grilla de 10 px.
 - [regla] Sin comas ni puntos (quedan ¿? ¡! y la coma de miles: $1,000). Bloques de un renglón ≤20 caracteres, siguiendo el habla, ≤2,5 s.
 - [regla] Subtítulos con la persona: a la altura del pecho (VHT V1 ~54 % del alto), sin tapar boca ni barbilla; en entrevistas, revisar a cada persona y bajarlos lo necesario (VHT 7: 220 px). Captura a Ger antes de fijar.
