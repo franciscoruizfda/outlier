@@ -62,3 +62,4 @@ Casi todas estas reglas ya estaban escritas en otros pasos y se mostraron borrad
 10. **Volumen:** -14 LUFS, picos por debajo de -1 dB, sin cuadros negros.
 11. **Bordes:** los cuatro bordes del cuadro medidos en todo el video, buscando filas o columnas negras. Ger vio "un mini borde ahi a la izquierda" en VHT 21. Un zoom, su capa de ajuste o un reencuadre nunca puede dejar la imagen más chica o más corrida que el cuadro. Se corrige en el origen, no tapándolo.
 12. **Degradé `black.png` x2** debajo de los subtítulos en los planos de la persona (VH y Dariana; nunca sobre B-roll). `previa.ps1` lo controla y, si falta, no se muestra (VH 24, 23-12).
+13. **Virtual Hero (VH 24, 23-12):** cortes a 1 cuadro antes y 1 después de la voz; hueco de 12 px entre línea chica y clave (`hueco-mio.py` en `previa.ps1`); las preguntas que suenan durante una pantalla llevan subtítulo.

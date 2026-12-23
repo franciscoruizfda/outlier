@@ -51,7 +51,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-
 ## 5. Sonido (regla de decibeles, sin excepción, 22-12)
 - [regla] "Sonido moderado" = no llenar todo de sonidos, cada uno con su porqué; nunca más bajo. Clicks solo de vez en cuando.
 - [regla] Ganancia de clip: whoosh **-4** · slide **-4** · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (80 %) · literales **-7** · ambientes **-18** · UI/beeps/glitch **-5** · transiciones/zip **-4** · texturas **-4** · graves (bass drop, rumble, braams) **-8** · caja registradora **-7** · Apple Lock **-8** · white noise **-15** · impacto **-10 a -7** · riser **-8** · música -24 a -26. (Descartado: "whoosh 4 dB más bajo en las pausas".)
-- [regla] Whooshes **suaves de por sí**: si uno suena fuerte a -4, se cambia por otro más suave del pack; el número no se baja (VH 24, 23-12; a confirmar con Ger).
+- [regla] Whooshes **suaves de por sí**, al número de la tabla (-4): si uno suena fuerte, se cambia por otro más suave del pack. Si Ger baja alguno a mano, esa baja se respeta (VH 24, 23-12).
 - [regla] Whoosh en cada cambio de persona en entrevistas (V1).
 - [regla] Voz: si se pasa por Adobe Podcast, vuelve atrasada (V8: 47 ms): medir y corregir antes de acoplar; después Mejora Audio con solo Mastering en 20.
 - [regla] Si regenero el wav de voz de un proyecto ya armado, se desincroniza: guardarlo con otro nombre o reubicar los "in"; medir la sincronía contra el audio de cámara antes de la previa (V9 previa 2: hasta 7 cuadros).

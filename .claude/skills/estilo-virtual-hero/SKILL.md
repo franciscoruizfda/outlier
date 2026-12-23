@@ -20,7 +20,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 - Proyectos: `E:\CLIENTES\TLPZ Agency\00_NOMBRE DE TU PROYECTO\02. PROYECTOS\PREMIERE PRO\`. Previas y exportes en `…\03. RENDERS\VERTICAL\<video>\previas\` (disco E).
 
 ## 1. Cortes
-- [regla] Ninguna palabra comida. Cola de 5 a 9 cuadros, medida contra la toma entera (dónde cae la voz al piso de ruido), no contra lo que dice Whisper. Se mide sobre lo que quedó en la secuencia. Ger (VHT 18): "segundo 46 se corta "por llamada" y dice por llama extendelo 0,50 seg".
+- [regla] Ninguna palabra comida. Se corta **1 cuadro antes de que arranque la voz y 1 cuadro después de que termina**, medido en la forma de onda de la toma entera, no contra lo que dice Whisper (Ger, VH 24, aprobado en la previa 6, 23-12; reemplaza la ~~cola de 5 a 9 cuadros~~). Ger (VHT 18): "segundo 46 se corta "por llamada" y dice por llama extendelo 0,50 seg".
 - [regla] Afuera las pausas muertas del final de cada toma ("es como el después de cada toma", VHT 4), los "ok", risas, "gracias" y charla fuera de tema.
 - [regla] Entrevistas: sacar respuestas que no suman aunque sean graciosas ("En moto", "no miento miento", VHT 7). Ante la duda, preguntar.
 - Material a 59,94 fps (VHT 21): pedir entrada/salida = (cuadro+0,6)·1001/24000 para que caigan exactos.
@@ -35,11 +35,12 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 - [regla] Entradas con los presets de Ger: `SLIDE LEFT`, `SLIDE RIGHT`, `Slide up CLEAN`. **Salida siempre `nuevo fade`** ("y siempre usar MI PRESET DE NUEVO FADE"). **Nunca `TR - Fade Out`** ("ES MUY MALO").
 - [regla] Patrones: nunca un texto encima de otro, nunca aparecen juntos: primero una palabra y después la otra, cada una cuando se dice, **siempre con animaciones opuestas** (izquierda/derecha, arriba/abajo).
 - [regla] Patrón de dos líneas (VHT 8, final aprobado: "Tres días" / "literal"): arriba Poppins Medium tamaño 60, Escala 100; abajo Poppins Bold tamaño 90 con Escala de Movimiento 88,9 (se ve como 80). Es otro patrón que el de la plantilla V1: por defecto va V1, y este solo para el patrón de dos líneas. (Medido en los archivos el 23-12.)
-- [regla] Línea chica pegada a la clave (VHT 18, default): su base a 12 px del tope de la clave (24 px si tiene colas p g y q j), alineada al borde izquierdo de la clave; centrada si mide ≥75 % del ancho. Medida de Ger: "a vender más de / 700 MIL DÓLARES". Herramienta `TLPZ - VHT 17\scripts\arriba-ger.py`; revisar cuadros con grilla de 10 px.
+- [regla] Línea chica pegada a la clave (VHT 18, default): **12 px de hueco entre el borde de abajo de la línea chica y las letras de la clave que tiene justo debajo**, medido en el cuadro renderizado como en VHT 18, no contra la letra más alta de la clave (Ger, VH 24, 23-12; lo mide `_herramientas\hueco-mio.py`, que corre en `previa.ps1`; reemplaza ~~12 px del tope de la clave, 24 con colas~~). Alineada al borde izquierdo de la clave; centrada si mide ≥75 % del ancho. Medida de Ger: "a vender más de / 700 MIL DÓLARES". Herramienta `TLPZ - VHT 17\scripts\arriba-ger.py`; revisar cuadros con grilla de 10 px.
 - [regla] Sin comas ni puntos (quedan ¿? ¡! y la coma de miles: $1,000). Bloques de un renglón ≤20 caracteres, siguiendo el habla, ≤2,5 s.
 - [regla] Subtítulos con la persona: a la altura del pecho (VHT V1 ~54 % del alto), sin tapar boca ni barbilla; en entrevistas, revisar a cada persona y bajarlos lo necesario (VHT 7: 220 px). Captura a Ger antes de fijar.
 - [regla] Patrones en entrevistas: donde quede más cómodo, entre entrevistador y entrevistado, sin tapar caras, encajando con los íconos (VHT 8).
-- [regla] `black.png` dos veces debajo de los subtítulos, solo sobre la persona. `TR - Drop Shadow` x2. Fondo blanco: texto negro sin sombra.
+- [regla] `black.png` dos veces debajo de los subtítulos, sobre la persona, **siempre** (no sobre B-roll). Lo controla `black-x2.py` en `previa.ps1`. `TR - Drop Shadow` x2. Fondo blanco: texto negro sin sombra.
+- [regla] Las preguntas que se escuchan mientras hay una pantalla también llevan subtítulo (VH 24, 23-12).
 - [regla] Textos de pantallas: editables, clonados de un patrón de Ger con SLIDE + nuevo fade; nunca PNG.
 
 ## 3. Colores e íconos
@@ -52,7 +53,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 
 ## 4. Zooms, animación y transiciones
 - [regla] Zooms leves 100→120 y 120→100, con curvas, nunca de golpe. El zoom out arranca donde terminó el zoom in. Presets `Zoom In Ger smooth` (1,67 s) / `Zoom out Ger smooth` (1,71 s).
-- [regla] **Suavizar animaciones** (22-12): "en el ultimo keyframe ponerle suavizar entrada y en el primero suavizar salida, despues desplegas la palomita de los keyframes y arrastras el brasito a la izquierda". Dos claves por movimiento (o dos por etapa si tiene varias; nunca borrar etapas de un vaivén). En archivo: primera `5,0,0,0.1667,0,0.3333`; en la última, **velocidad de llegada 0 con el bracito al 100 %** (influencia de entrada 1) en **todas** las propiedades que se mueven: Posición, Escala (zooms y fichas), Rotación y las claves de las transiciones. Así queda con el método de Ger: "Suavizar entrada" deja velocidad 0 con influencia 0,3333 y arrastrar el bracito a la izquierda la lleva a 1. El tipo de clave sigue en 5 y la tilde queda en "Curva", así que eso no sirve para controlar: se controla que cada clave llegue a 0. ~~Escala a 0,244 veces la velocidad media; Rotación a 0,07~~: corregido el 23-12 en VH 24, porque así los zooms y fichas llegaban con velocidad y frenaban de golpe, y Ger dijo que no estaban suavizados "como te enseñé". "No me sirve que le pongas curva": se controla mirando el movimiento.
+- [regla] **Suavizar animaciones** (22-12): "en el ultimo keyframe ponerle suavizar entrada y en el primero suavizar salida, despues desplegas la palomita de los keyframes y arrastras el brasito a la izquierda". Dos claves por movimiento (o dos por etapa si tiene varias; nunca borrar etapas de un vaivén). En archivo: primera `5,0,0,0.1667,0,0.3333`; en la última, **velocidad de llegada 0 con el bracito al 100 %** (influencia de entrada 1) en **todas** las propiedades que se mueven: Posición, Escala (zooms y fichas), Rotación y las claves de las transiciones. Así queda con el método de Ger: "Suavizar entrada" deja velocidad 0 con influencia 0,3333 y arrastrar el bracito a la izquierda la lleva a 1. El tipo de clave sigue en 5 y la tilde queda en "Curva", así que eso no sirve para controlar: se controla que cada clave llegue a 0. Excepción: los presets de Ger (SLIDE, `nuevo fade`, Zoom In/Out Ger smooth y los demás) conservan sus propias curvas. ~~Escala a 0,244 veces la velocidad media; Rotación a 0,07~~: corregido el 23-12 en VH 24, porque así los zooms y fichas llegaban con velocidad y frenaban de golpe, y Ger dijo que no estaban suavizados "como te enseñé". "No me sirve que le pongas curva": se controla mirando el movimiento.
 - [regla] Movimientos largos, no de 6-10 cuadros: lo que corrigió Ger en VHT 17: puerta 8→32 cuadros, llamador 8→36, paraguas 11→15, casa 8→18. Entradas de piezas ~19-20 cuadros, zooms 21-60.
 - [regla] Una o dos transiciones por video, bien repartidas (cambio de idea, entrada a pantalla, antes del CTA), de los presets de Ger en capa de ajuste (quemado / destello / wipe flash / Ger flash 1-2 / Zoom out clean Ger), con sonido.
 - [regla] Borde negro: antes de cada previa `_herramientas\bordes.py video.mp4` con 0 tramos (en VHT 21 un zoom dejaba la toma en 0.504:0.504).
@@ -62,7 +63,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 ## 5. Sonido (regla de decibeles, sin excepción, 22-12)
 - [regla] "Sonido moderado" = **no llenar todo de sonidos**, cada uno con su porqué; NUNCA más bajo.
 - [regla] Ganancia de clip: whoosh **-4** · slide **-4** (lleva whoosh) · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (vel. 80 %) · literales **-7** (golpe de puerta incluido) · ambientes **-18** · UI/beeps/glitch **-5** · transiciones/zip **-4** · texturas **-4** · graves (bass drop, rumble, braams) **-8** · caja registradora **-7** · Apple Lock **-8** · white noise **-15** · impacto **-10 a -7** · riser **-8** · música -24 a -26.
-- [regla] Whooshes **suaves de por sí**: si uno suena fuerte a -4, se cambia por otro más suave del pack; el número no se baja (VH 24, 23-12: Ger bajó a mano a -11 unos que sonaban fuertes y se cambiaron por suaves a -4; a confirmar con Ger en la previa 4).
+- [regla] Whooshes **suaves de por sí**, al número de la tabla (-4): si uno suena fuerte, se cambia por otro más suave del pack. Si Ger baja alguno a mano, esa baja se respeta (VH 24, aprobado en la previa 6, 23-12).
 - [regla] Whoosh en cada zoom leve y un sonido propio en cada objeto que se mueve en una pantalla (VHT 17: "los movimientos de los objetos en las animaciones no tienen sonido").
 - [regla] Pack Animation Sounds. Reverb Gran salón solo en efectos, nunca en voz ni música (VHT 3, VHT 6). Pop de fichas: Synthetic Pop 06.
 - [regla] Voz con preset Mejora Audio de Ger. Entrega a -14 LUFS, pico < -1 dB; si se pasa, se arregla en el máster, no bajando efectos.
@@ -77,14 +78,16 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 - [video] **VHT 17, 18, 21**: pantallas ilustradas (puerta, casa, paraguas, diana, regalo), fichas, 1-2 transiciones. Ger corrigió patrones y animaciones a mano: comparar su guardado antes de repetir.
 
 ## 7. Checklist antes de cada previa
-1. Cortes medidos contra la toma (ninguna palabra comida).
+1. Cortes a 1 cuadro antes y 1 después de la voz, medidos en la forma de onda de la toma (ninguna palabra comida).
 2. Cada patrón: un cuadro con todas sus líneas, sin encimarse, entradas opuestas, `nuevo fade`, ningún `TR - Fade Out`.
 3. Íconos/fichas dentro de la zona segura y sin tapar caras.
 4. Animaciones con 2 claves suavizadas y duraciones largas; movimiento mirado en el video.
 5. `niveles-sfx.py` = 0 fuera de regla; voz, música y SFX presentes en la línea de tiempo.
 6. `bordes.py` = 0 tramos; -14 LUFS, pico < -1.
 7. **`black.png` x2** debajo de los subtítulos en todos los planos de la persona (no sobre B-roll). Es control obligatorio de `previa.ps1`: si falta, la previa no se muestra (VH 24, 23-12: las dos pistas habían quedado vacías).
-8. Hoja de capturas con la previa, en disco E.
+8. Hueco de 12 px entre línea chica y clave: `hueco-mio.py` sin fallas.
+9. Preguntas que suenan durante una pantalla, con subtítulo.
+10. Hoja de capturas con la previa, en disco E.
 
 ## 8. Reglas de edición del agente (valen en todos los clientes; parte del todo)
 **Cómo trabajo con Ger**
