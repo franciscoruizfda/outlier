@@ -87,8 +87,7 @@ Textos que refuerzan lo que se dice, en el momento justo, con movimiento profesi
    - El objeto de ambiente y la textura son a elección: tomá de `recursos` algo que combine con el tema.
    - Presets en `recursos/presets/premiere/Presets_S.prfpset` y capas en el proyecto maestro de Fine Cut.
    (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
-4b. **Peso visual:** una sola cosa domina el cuadro. Si los ojos están arriba, el texto va abajo para
-   equilibrar (no al centro); usá los tercios y dejá aire en los bordes, siempre dentro de la zona útil (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
+4b. **Peso visual:** una sola cosa domina el cuadro. Con la persona en cámara, el texto va a la altura del pecho, a la misma altura que los subtítulos y nunca abajo (regla de Ger, paso 8); en pantallas sin persona se equilibra con el objeto; usá los tercios y dejá aire en los bordes, siempre dentro de la zona útil (fuente: Diego Hernández, "7 errores que aprendí tras editar +1,000 videos").
 5. Nada tapa la cara en el momento clave ni el CTA, y todo texto va dentro de la zona segura del `destino`
    (motion de HyperFrames incluido: diseñalo dentro de la zona útil).
 

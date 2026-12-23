@@ -87,7 +87,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-
 - [regla] Una sola secuencia OUTLIER por trabajo; las pruebas van en un proyecto aparte y te aviso antes de crear otra.
 - [regla] Si guardaste cambios en un proyecto, rearmo sobre tu versión, comparando antes; no desde cero.
 - [regla] Panel de Premiere: solo modifica secuencias OUTLIER y nunca guarda. Tras cualquier fallo (por ejemplo insertarClip sin audio), releer la secuencia porque puede haber pisado clips.
-- [regla] Zona de trabajo ordenada: cada prueba en `Trabajos\_zona de trabajo\Cliente - Video` (capturas, previas, audio, scripts, notas, respaldos); lo común en `Trabajos\_herramientas`. Ordenar es mover, no borrar. No borro archivos sin tu OK.
+- [regla] Zona de trabajo ordenada: cada prueba en `Trabajos\_zona de trabajo\Cliente - Video` (capturas, audio, scripts, notas, respaldos; las previas van a disco E); lo común en `Trabajos\_herramientas`. Ordenar es mover, no borrar. No borro archivos sin tu OK.
 - [regla] Previas y exportes en disco E, junto al cliente (`03. RENDERS\VERTICAL\<video>\previas\`); en D solo lo de Outlier. Nunca piso una previa: cada una con nombre nuevo.
 - [regla] No exporto finales ni mando nada al cliente sin tu pedido.
 

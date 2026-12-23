@@ -46,7 +46,7 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    - **Medilo, no adivines:** `analizar_musica` con `carpeta` en la biblioteca de música (o en la carpeta del
      clima) y los filtros del tramo (`tipo`, `modo`, `bpmMin`/`bpmMax`, `choqueMaximo: "medio"` si hay voz encima).
      Devuelve los temas de menos a más choque con la voz (`percentilMedios` compara dentro de la biblioteca).
-     De esa lista elegí 2 o 3 por estética y escuchá el tramo; si te gusta uno con choque alto, anotá en `notas`
+     De esa lista elegí 2 o 3 por estética para proponerle a Ger (él elige) y escuchá el tramo; si te gusta uno con choque alto, anotá en `notas`
      el EQ de medios para Premiere. La tonalidad sirve solo con `confianza` de 0,6 o más.
    - **Drops:** `momentos` dice en qué segundo del tema sube fuerte la energía. Recortá la música para que ese
      segundo caiga justo donde arranca la solución en el video.
@@ -56,7 +56,7 @@ Música que acompaña el clima sin tapar la voz, y SFX que dan peso a cortes y t
    - Música por tramo: el cambio o el drop cae justo cuando arranca la solución.
 1b. **Formatos naturales sin música:** entrevista en la calle, selfie o charla a cámara ("yapping") pueden ir sin
    música cuando Ger, Fran o el cliente lo piden o la pieza lo requiere; el sonido es la voz y el ambiente real (fuente: Víctor Heras, mentoría con su editor Iván; OK de Ger y Fran).
-2. **Licencias:** tema con licencia → lo elegís. Tema sin licencia → solo lo proponés; Ger decide pieza por pieza y
+2. **Licencias:** la música la elige siempre Ger: le proponés 2 o 3 con licencia (de `Libres para ads`). Tema sin licencia → solo si Ger elige esa pieza, avisándole del riesgo de reclamo; decide pieza por pieza y
    queda anotado en la entrega (`licencia: "sin licencia, elegido por Ger"`).
 3. Niveles de referencia: voz -6 a -12 dB, música -18 a -25 dB (`volumenDb`), ambientes de fondo -20 a -30 dB. Los
    efectos van con "Niveles que Ger usa siempre", más abajo; si la voz se calla, la música puede subir. En vertical suele alcanzar una pista con su subida en la solución. Anotá en `notas`

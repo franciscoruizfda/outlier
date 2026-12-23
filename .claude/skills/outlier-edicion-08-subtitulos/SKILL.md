@@ -20,7 +20,7 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    marcas o números (si hay, avisá a Ger o corregilo en las notas para Premiere).
 1b. Corregí la transcripción como Ger: ortografía, sin comas ni puntos. Es la base de los patrones de texto.
 1c. **Base de subtítulos de Ger** (tutorial "Patrones de Texto", `formacion/ger/09-patrones-de-texto`): Crear
-   subtítulos con la configuración de 1d → seleccionar todos → **SF Pro Display 60**, alineados abajo sin tapar la
+   subtítulos con la configuración de 1d → seleccionar todos → **SF Pro Display 60**, a la altura del pecho y a la misma altura que los patrones (ver "Altura de los subtítulos"; nunca abajo) sin tapar la
    cara, **sin la sombra por defecto** → Gráficos y títulos > Actualizar a pie de gráfico → preset **"TR - Drop
    Shadow" aplicado dos veces** (pack Captions, `recursos/mogrt/Captions`). Si el plano es claro o el texto no se
    lee, **degradé `black.png`** (1080 × 1920, `recursos/elementos/DEGRADADO PNG`) en V2 y V3, según cliente y plano.
@@ -36,7 +36,7 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    | 4 | el de 3 + una línea de ruptura en Apple Garamond Italic, alineada al borde derecho de la clave |
    | Rol | Fuente y tamaño (px sobre 1920) |
    | --- | --- |
-   | sub | SF Pro Display Regular, 50 a 60 |
+   | sub | SF Pro Display Regular, 60 (Ger usó 60 en Pablo R1, VHT 8 y la prensa; 72 le quedó "muy grande") |
    | clave | SF Pro Display Bold o Apple Garamond Italic, 110 a 126; hasta 179 si es corta |
    | ruptura (patrón 4) | Apple Garamond Italic, más grande que las subs y nunca más que la clave |
    - **Mayúsculas solo si el texto es irregular** (compactan el bloque). Ejemplo de Ger: "EN LA NOCHE" a 77.
@@ -45,7 +45,7 @@ Subtítulos legibles en el celular, que se entienden sin sonido y caen justo con
    - **Patrón de 1:** la clave sola, para énfasis y para el cierre. El de 4, muy de vez en cuando.
    - **Modo de fusión según el fondo** (`fusion`): Superposición en fondos claros, y ahí sin sombras; Diferencia
      en fondos oscuros; normal sobre la persona.
-   - **Salida corta:** solo la disolución del final (Ctrl+D), breve; la entrada es la animación.
+   - **Salida:** el preset **nuevo fade** de Ger en todos los textos (regla de Ger, 22/12), nunca `TR FADE OUT` ni una disolución suelta; la entrada es la animación.
    - Espaciado de texto en pantallas: −45.
    (fuente: formación que tomó Ger, Incubadora Edición del Instituto Código Negro; si choca con un tutorial de Ger, manda el de Ger).
    - `guardar_plan` revisa la cantidad de líneas, el orden y los tamaños. El borrador los dibuja con las fuentes
@@ -113,7 +113,7 @@ Los subtítulos comunes no llevan sombra dura ni corrida. Llevan una sombra negr
 - **Texto negro sobre pantalla blanca no lleva sombra.** En los textos con brillo, la sombra va solo en el texto principal.
 - Todos los textos llevan el preset **nuevo fade** de Ger.
 - Las líneas chicas de un patrón nunca quedan centradas ni flotando: van pegadas a la palabra grande, como en sus capturas. Antes de entregar se revisan los patrones uno por uno con captura.
-- Pendiente de que Ger confirme: si las chicas de los patrones van en 50 (lo que dictó) o en 60 (como quedaron en Pablo R1 dentro de Premiere).
+- Las chicas de los patrones van en 60, como las dejó Ger en Pablo R1, VHT 8 y la prensa (antes se dudaba entre 50 y 60).
 
 ## Altura de los subtítulos (regla de Ger, 13/12)
 
