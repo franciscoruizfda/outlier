@@ -111,3 +111,37 @@ Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-
 - Cuadro de cada patrón sin textos encimados; nada fuera de la zona segura; ninguna cara tapada.
 - -14 LUFS, pico < -1 dB (se arregla en el máster).
 - Hoja de capturas con cada borrador, y la ruta completa del archivo.
+
+## 9. Receta de pantallas (Ger, 22-12-2026; vale en todos los clientes)
+Fuentes: `Memoria de edicion\formacion\pantallas-investigar-el-concepto.md` y `formacion\ger\11-pantallas-medidor-y-prensa.md`. Ger: "que siempre busque esa receta y tenga en cuenta esas referencias que pase".
+
+**Dónde va una pantalla**
+- [regla] Recorrer la transcripción y marcar las oraciones con una **palabra clave fácil de representar**; recién ahí proponer ("si veo oraciones con palabras clave que puedo representar facilmente"). Sin palabra clave clara no hay pantalla: no forzar metáforas ("no me suena a palabra clave").
+- [regla] Si la palabra clave ya es un objeto, se muestra ese objeto y nada más, entero y centrado, a lo sumo con un acompañante del mismo tema desenfocado (comida chatarra: "no tiene sentido el cerebro ahi").
+- La propuesta lleva: segundo, frase, palabra clave, qué se ve y qué referencias se usaron.
+
+**Investigar el concepto antes de diseñar**
+- [regla] Qué dice de verdad la frase (idea de fondo y emoción); si es técnico, entenderlo en fuentes confiables.
+- [regla] Muchas referencias visuales variadas (~20 imágenes, ≥5 medios distintos, concepto/contrario/sensación, español e inglés, ≤3 del mismo sitio). En las búsquedas solo palabras del concepto, nunca nombres de clientes ni partes del guion.
+- 6 ideas por caminos distintos (objeto, persona, contraste, escala, proceso, prueba/dato); descartar lo literal, lo repetido, lo que no se entiende en un segundo y lo que no se anima PNG por PNG. Mostrar 3 a Ger en palabras, con una recomendada; se diseña recién con su elección.
+
+**Composición: las 15 que eligió Ger**
+- [regla] En toda pantalla, mirar antes las 15 de `D:\Outlier\Referencias pantallas`: **01, 02, 09, 11, 17, 18, 19, 41, 43, 46, 47, 48, 49, 60 y F4**, y decir cuáles se usaron. La receta se mantiene; cambian objeto, color y composición para que no salgan iguales.
+- Lectura del agente de las 15: manda el objeto (realista, grande, con volumen), muchas veces cortado por el borde; profundidad con una pieza nítida y otra borrosa y sombra larga; dos familias de fondo (clara con sombra de ventana o grilla, o negra con grano); **un solo color fuerte**; texto protagonista (clave grande y pesada, chica fina, a veces una itálica encimada); pocos detalles finos.
+- Modelos aprobados ("representan muy bien la receta"): el **medidor de presión** y la **prensa sobre el cerebro** (Pablo R1, `Trabajos\_zona de trabajo\Pablo - R1\pantallas estres`).
+
+**Personas**
+- [regla] Ilustradas, no reales ("no me gusta tanto que sean personas reales"): estilo noir en blanco y negro, luz lateral fuerte, gesto contenido, medio cuerpo, una figura por PNG transparente. Modelo: `D:\Outlier\Referencias pantallas\estilo que pidio Ger`. Figuras con presencia ("no farmea aura"), nunca stock sonriendo de frente.
+
+**Que se pueda animar PNG por PNG**
+- [regla] Piezas rígidas, cada una en su PNG completo, de 2 a 4 además de fondo y texto, separadas entre sí ("va a animar png por png"). Nada de humo, fuego, agua, telas, sogas, cadenas ni objetos apilados sobre la persona. Prueba: una línea por pieza diciendo qué se mueve y cómo.
+
+**Quién hace qué**
+- [regla] El diseñador entrega la pantalla quieta en PNG separados; Ger aprueba la imagen quieta antes de animar. El editor hace cambios a rojo, cambios del objeto, transiciones, curvas y sonido, **con dirección de Ger**: se le propone antes.
+
+**Cómo la animó Ger (medidor y prensa)**
+- Transición: `Zoom out clean Ger` en capa de ajuste arriba de todo (escala 130,9→105,7 en 52 cuadros, desenfoque 2→0, lente -45→0) más `RGB + NOISE` en la misma capa ("queda muy clean"). Ojo: agranda al principio, el primer texto arranca más abajo.
+- Textos: frase en bloques cortos alternando chico y grande, cada uno con su palabra y entradas opuestas (ej.: "y eso sabemos" 60 SLIDE RIGHT · "que genera" Bold 125,7 · "muchísimo" 60 SLIDE LEFT · "estrés" Garamond Italic 212). Una línea chica larga no va: patrón de 3 encajado. Regulares chicas ("muy grande los textos en regular" con 72). Sombra paralela también en fondo claro. Textos siempre editables, nunca PNG. (En VHT, Poppins en vez de SF Pro y Garamond.)
+- La palabra clave puede cambiar la imagen (capa roja 70 % con sacudón, objeto que se tiñe de rojo), **solo propuesto y con OK de Ger**.
+- Fondo y objeto: textura de papel al 20 % en fondo claro; el objeto también entra (Slide up CLEAN de 25 cuadros con desenfoque VR 50→0).
+- Sonido: uno por texto que entra (Hi-Tech 72 / 07_Whoosh) y un golpe cuando la imagen reacciona, con los niveles de la regla de decibeles.
