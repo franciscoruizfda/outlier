@@ -45,12 +45,13 @@ Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-
 
 ## 4. Zooms y animación
 - [regla] Zooms suaves como en VHT, leves. Formato entrevista: "poco que hacer", zooms leves, patrones de 2 líneas como V4 y sonido básico (17-12).
-- [regla] **Suavizar animaciones**: primera clave suavizar salida, última suavizar entrada con el bracito arrastrado a la izquierda en el gráfico de velocidad; dos claves por movimiento; movimientos largos (entradas ~19-20 cuadros). Lo mirado en V11: Transformar con obturación 360 en las entradas.
+- [regla] **Suavizar animaciones**: primera clave suavizar salida, última suavizar entrada con el bracito arrastrado a la izquierda en el gráfico de velocidad; dos claves por movimiento; movimientos largos (entradas ~19-20 cuadros). La última clave llega a **velocidad 0 con el bracito al 100 %** en Posición y Escala; en Rotación, a unas 0,07 veces la velocidad media (corrección de Ger del 23-12 en VH 24: con 0,244 los zooms frenaban de golpe). Lo mirado en V11: Transformar con obturación 360 en las entradas.
 - [regla] Borde negro: `_herramientas\bordes.py` con 0 tramos antes de cada previa.
 
 ## 5. Sonido (regla de decibeles, sin excepción, 22-12)
 - [regla] "Sonido moderado" = no llenar todo de sonidos, cada uno con su porqué; nunca más bajo. Clicks solo de vez en cuando.
 - [regla] Ganancia de clip: whoosh **-4** · slide **-4** · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (80 %) · literales **-7** · ambientes **-18** · UI/beeps/glitch **-5** · transiciones/zip **-4** · texturas **-4** · graves (bass drop, rumble, braams) **-8** · caja registradora **-7** · Apple Lock **-8** · white noise **-15** · impacto **-10 a -7** · riser **-8** · música -24 a -26. (Descartado: "whoosh 4 dB más bajo en las pausas".)
+- [regla] Whooshes **suaves de por sí**: si uno suena fuerte a -4, se cambia por otro más suave del pack; el número no se baja (VH 24, 23-12; a confirmar con Ger).
 - [regla] Whoosh en cada cambio de persona en entrevistas (V1).
 - [regla] Voz: si se pasa por Adobe Podcast, vuelve atrasada (V8: 47 ms): medir y corregir antes de acoplar; después Mejora Audio con solo Mastering en 20.
 - [regla] Si regenero el wav de voz de un proyecto ya armado, se desincroniza: guardarlo con otro nombre o reubicar los "in"; medir la sincronía contra el audio de cámara antes de la previa (V9 previa 2: hasta 7 cuadros).
@@ -71,7 +72,8 @@ Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-
 4. B-rolls: Stutter, exposición -1, ninguno repetido, sin toma debajo.
 5. Animaciones suavizadas; `bordes.py` = 0.
 6. `niveles-sfx.py` = 0; voz sincronizada; música recortada con fundido; -14 LUFS.
-7. Hoja de capturas con la previa, en disco E.
+7. **`black.png` x2** sobre los planos de la persona (no sobre B-roll). Es control obligatorio de `previa.ps1`: si falta, la previa no se muestra.
+8. Hoja de capturas con la previa, en disco E.
 
 ## 8. Reglas de edición del agente (valen en todos los clientes; parte del todo)
 **Cómo trabajo con Ger**

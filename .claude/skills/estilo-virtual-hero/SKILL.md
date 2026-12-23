@@ -52,7 +52,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 
 ## 4. Zooms, animación y transiciones
 - [regla] Zooms leves 100→120 y 120→100, con curvas, nunca de golpe. El zoom out arranca donde terminó el zoom in. Presets `Zoom In Ger smooth` (1,67 s) / `Zoom out Ger smooth` (1,71 s).
-- [regla] **Suavizar animaciones** (22-12): "en el ultimo keyframe ponerle suavizar entrada y en el primero suavizar salida, despues desplegas la palomita de los keyframes y arrastras el brasito a la izquierda". Dos claves por movimiento (o dos por etapa si tiene varias; nunca borrar etapas de un vaivén). En archivo: primera `5,0,0,0.1667,0,0.3333`; en la última, la velocidad de llegada no es un número fijo: es más o menos 0,244 veces la velocidad media del movimiento (cambio de valor dividido por la duración), como en el preset Zoom In de Ger. Los 1,4 a 3,6 que se midieron eran zooms de Escala hacia arriba; en una Escala que baja va con signo negativo, y en Posición (unidades de 0 a 1) un 1,4 fijo se pasaría de largo. Medido en el proyecto "suavisado" que Ger armó a mano (23-12): en **Posición** la última clave llega con el bracito al 100 % y velocidad 0; en **Rotación** llega a unas 0,07 veces la velocidad media (frena más que el zoom). "No me sirve que le pongas curva": se controla mirando el movimiento.
+- [regla] **Suavizar animaciones** (22-12): "en el ultimo keyframe ponerle suavizar entrada y en el primero suavizar salida, despues desplegas la palomita de los keyframes y arrastras el brasito a la izquierda". Dos claves por movimiento (o dos por etapa si tiene varias; nunca borrar etapas de un vaivén). En archivo: primera `5,0,0,0.1667,0,0.3333`; en la última, **velocidad de llegada 0 con el bracito al 100 %** (influencia de entrada 100 %) en Posición y en Escala (zooms y fichas), igual que las posiciones del proyecto "suavisado" que Ger armó a mano (23-12). En **Rotación** llega a unas 0,07 veces la velocidad media. ~~Escala a 0,244 veces la velocidad media~~: corregido el 23-12 en VH 24, porque así los zooms y fichas llegaban con velocidad y frenaban de golpe, y Ger dijo que no estaban suavizados "como te enseñé". "No me sirve que le pongas curva": se controla mirando el movimiento.
 - [regla] Movimientos largos, no de 6-10 cuadros: lo que corrigió Ger en VHT 17: puerta 8→32 cuadros, llamador 8→36, paraguas 11→15, casa 8→18. Entradas de piezas ~19-20 cuadros, zooms 21-60.
 - [regla] Una o dos transiciones por video, bien repartidas (cambio de idea, entrada a pantalla, antes del CTA), de los presets de Ger en capa de ajuste (quemado / destello / wipe flash / Ger flash 1-2 / Zoom out clean Ger), con sonido.
 - [regla] Borde negro: antes de cada previa `_herramientas\bordes.py video.mp4` con 0 tramos (en VHT 21 un zoom dejaba la toma en 0.504:0.504).
@@ -62,6 +62,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 ## 5. Sonido (regla de decibeles, sin excepción, 22-12)
 - [regla] "Sonido moderado" = **no llenar todo de sonidos**, cada uno con su porqué; NUNCA más bajo.
 - [regla] Ganancia de clip: whoosh **-4** · slide **-4** (lleva whoosh) · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (vel. 80 %) · literales **-7** (golpe de puerta incluido) · ambientes **-18** · UI/beeps/glitch **-5** · transiciones/zip **-4** · texturas **-4** · graves (bass drop, rumble, braams) **-8** · caja registradora **-7** · Apple Lock **-8** · white noise **-15** · impacto **-10 a -7** · riser **-8** · música -24 a -26.
+- [regla] Whooshes **suaves de por sí**: si uno suena fuerte a -4, se cambia por otro más suave del pack; el número no se baja (VH 24, 23-12: Ger bajó a mano a -11 unos que sonaban fuertes y se cambiaron por suaves a -4; a confirmar con Ger en la previa 4).
 - [regla] Whoosh en cada zoom leve y un sonido propio en cada objeto que se mueve en una pantalla (VHT 17: "los movimientos de los objetos en las animaciones no tienen sonido").
 - [regla] Pack Animation Sounds. Reverb Gran salón solo en efectos, nunca en voz ni música (VHT 3, VHT 6). Pop de fichas: Synthetic Pop 06.
 - [regla] Voz con preset Mejora Audio de Ger. Entrega a -14 LUFS, pico < -1 dB; si se pasa, se arregla en el máster, no bajando efectos.
@@ -82,7 +83,8 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 4. Animaciones con 2 claves suavizadas y duraciones largas; movimiento mirado en el video.
 5. `niveles-sfx.py` = 0 fuera de regla; voz, música y SFX presentes en la línea de tiempo.
 6. `bordes.py` = 0 tramos; -14 LUFS, pico < -1.
-7. Hoja de capturas con la previa, en disco E.
+7. **`black.png` x2** debajo de los subtítulos en todos los planos de la persona (no sobre B-roll). Es control obligatorio de `previa.ps1`: si falta, la previa no se muestra (VH 24, 23-12: las dos pistas habían quedado vacías).
+8. Hoja de capturas con la previa, en disco E.
 
 ## 8. Reglas de edición del agente (valen en todos los clientes; parte del todo)
 **Cómo trabajo con Ger**

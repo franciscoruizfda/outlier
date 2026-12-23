@@ -61,3 +61,4 @@ Casi todas estas reglas ya estaban escritas en otros pasos y se mostraron borrad
 9. **Números y textos de pantallas** completos y dentro de los márgenes.
 10. **Volumen:** -14 LUFS, picos por debajo de -1 dB, sin cuadros negros.
 11. **Bordes:** los cuatro bordes del cuadro medidos en todo el video, buscando filas o columnas negras. Ger vio "un mini borde ahi a la izquierda" en VHT 21. Un zoom, su capa de ajuste o un reencuadre nunca puede dejar la imagen más chica o más corrida que el cuadro. Se corrige en el origen, no tapándolo.
+12. **Degradé `black.png` x2** debajo de los subtítulos en los planos de la persona (VH y Dariana; nunca sobre B-roll). `previa.ps1` lo controla y, si falta, no se muestra (VH 24, 23-12).
