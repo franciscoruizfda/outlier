@@ -1,0 +1,74 @@
+---
+name: estilo-dariana
+description: Estilo de edición de Ger para la clienta Dariana (vendedora digital; verticales 1080x1920 de historias, entrevistas y eventos, con B-rolls). Usar antes de editar, corregir o revisar cualquier video de Dariana y antes de cada previa. No mezclar con el estilo de Virtual Hero ni de otros clientes.
+---
+
+# Estilo Dariana
+
+Armado el 23-12-2026 desde la memoria de edición y el hilo de trabajo. Ger lo revisó y aprobó el 23-12 ("esta todo bien").
+
+Este estilo es parte de un todo (Ger, 23-12): se aplica **junto con las reglas generales de edición**, nunca solo. Antes de editar se leen `outlier-edicion-vertical` (con sus pasos `outlier-edicion-01-referencia` a `outlier-edicion-13-entrega-y-correcciones`), `outlier-memoria-edicion` y, en la PC de Ger, `D:\Outlier\Memoria de edicion\lecciones\clientes\reglas-para-todos-los-clientes.md`. Este archivo suma lo propio del cliente; lo general (cortes, audio, decibeles, suavizado, bordes, control antes de mostrar, licencias, disco E) sigue valiendo igual.
+
+Marcas: **[regla]** dicha o confirmada por Ger · **[video]** vale para ese video · **[propuesta]** del agente, sin OK de Ger (no aplicar sin preguntar).
+Fuentes: `Memoria de edicion\lecciones\clientes\dariana.md`, `reglas-para-todos-los-clientes.md`, `lecciones\vertical\dariana-v4-cierre.md`, `correcciones-de-ger-diciembre-2026.md`.
+
+## 0. Quién es y antes de tocar nada
+- Dariana es vendedora digital: trabaja por comisión y gana muy bien; sus videos muestran esa vida y reclutan mujeres. Nunca presentar a mujeres de stock o de Virtual Hero como ganadoras reales.
+- [regla] Paso a paso, consultando antes. Copia "- efectos", nunca el original. Una secuencia OUTLIER por trabajo. Si Ger guardó su versión, rearmo sobre ella (comparo antes).
+- Proyectos: `E:\CLIENTES\DARIANA\00_NOMBRE DE TU PROYECTO\02. PROYECTOS\PREMIERE PRO\` (V9-V11 en `V9, V10, V11\`). Previas en `…\03. RENDERS\VERTICAL\` (disco E).
+
+## 1. Cortes
+- [regla] Ninguna palabra comida: cada corte entra un cuadro antes de la voz y sale después de que la voz baja al ruido de fondo; nunca al ras. Medir el nivel en cada entrada y salida (ventanas de 40 ms), no solo leer Whisper. Ger (V11): "en el segundo 00:00:34:16 quiere decir resultados y se le corta la palabra a la mitad extendelo 0,50 segundos [...] el agente no esta respetando las reglas de corte". V8: "500 millones en el 2027" se cortaba, +0,3 s. No cerrar pegado a la última palabra.
+- [regla] En eventos con público, cruzar el nivel con la transcripción (aplausos, otras voces).
+- [regla] El nombre es **Johana**, con h (Whisper pone "Joana": corregir siempre).
+
+## 2. Textos
+- [regla] Tipografía: principal **SF Pro Display Regular o Medium**, y después **Apple Garamond en Italic** (17-12: "recorda tipografia principal sf pro display en regular o medium y despues apple garamond"; "esta bien que este asi en italic").
+- [regla] Patrón de Ger: línea chica SF Pro con `SLIDE LEFT` (pista 7), palabra grande Garamond con `SLIDE RIGHT` (pista 8), los dos con su **`nuevo fade`**. Nunca `TR - Fade Out` (la plantilla de V2 lo traía: revisar los presets al copiar textos de otro proyecto).
+- [regla] Nunca un texto encima de otro y nunca aparecen juntos: primero una palabra y después la otra, **con entradas opuestas** (V11: "nunca tiene que aver un texto super puesto arriba de otro y los patrones de texto nunca tienen que aparecer juntos siempre es primerio una palabra y despues otra siempre en animaciones opuesta").
+- [regla] Lo que corrigió Ger en V11 (22-12): si la palabra grande tiene dos palabras, va en dos clips (pista 8 y 9, ~10 cuadros de diferencia: "generando"→"ingresos", "clientes"→"calificados"), nunca partida en dos renglones sobre la chica. La grande entra 6 a 20 cuadros después de la chica; a veces la chica termina justo cuando entra la grande. Achicar con Movimiento del vector, no con Transformar.
+- [regla] Cada frase dicha lleva su texto (Ger agregó los que faltaban en V11).
+- [regla] Entrevistas con gente sentada y parada: subtítulos y patrones a la altura del pecho de cada persona, con aire bajo la barbilla, ajustados por toma; ni tapando caras ni muy abajo (V1: "estan muy abajos pero que no les lleguen a tocar la cara"; V9: nunca abajo).
+- [regla] Los subtítulos van a la misma altura que los patrones del video, nunca más abajo (V9: "los subtitulos estan muy abajo en todo el video"; estaban al 73 % del alto con los patrones al 60-65 %).
+- [regla] Textos sobre B-roll: siempre centrados en el cuadro (0,5/0,5) ("deja como regla que los textos en los broll siempre esten centrados", V2).
+- [regla] Sin comas ni puntos; bloques ≤20 caracteres, ≤2,5 s, siguiendo el habla. `TR - Drop Shadow` sobre sus subtítulos; `black.png` x2 solo sobre la persona. Sin Black Pro Mist ni RGB + Noise (V4).
+- [regla] Pantallas: textos editables clonados del patrón de Ger (V10), nunca PNG; solo las fotos son imagen. Color del texto en los 3 últimos bytes del dato del Texto (crema de Ger F4E7A7). Script `DARIANA - V10/scripts/pantalla-textos.py`.
+- [regla] Pantallas con la estética de Dariana (V10: "recorda manteniendo la estetica de dariana"). Ger aprueba la imagen quieta antes de animar; números y textos completos dentro de los márgenes. Si las diseña el diseñador de pantallas (Freepik/Magnific), al cliente se le entrega solo el video renderizado.
+
+## 3. B-roll
+- [regla] **MotionPulse - Stutter Impact** en sus B-rolls (no el Slow Shutter: "slutter impact era, mala mia"). Como lo dejó Ger en V2: Ajuste alfa; Desenfoque direccional (ángulo 90, cantidad 35, aberración cromática 80, borde 2); Ruido 20; Transformar con escala 110→100 y obturación 360. Lumetri aparte.
+- [regla] Exposición **-1** en sus B-rolls (solo Dariana). [video] V8: en 0, porque eran tomas de noche.
+- [regla] **Nunca repetir un B-roll** (la jeep salía 3 veces en V4). Contar las tomas antes de armar; si no alcanzan, pedirlas al principio.
+- [regla] Con Stutter, no dejar la toma debajo del B-roll: se transparenta en los bordes (V8).
+- [regla] Crudos de Virtual Hero: se pueden usar porque trabajan asociadas ("Mientras se vean las chicas, ya está"), **solo en el video en que Ger lo pida** (V11 sí, V10 no). Prefiere tomas de charla casual, no "hablando a cámara".
+- [propuesta] Stutter sobre video real: Sombras y Negros en 0. Si algo importante del B-roll queda detrás del texto, agrandarlo y correrlo.
+
+## 4. Zooms y animación
+- [regla] Zooms suaves como en VHT, leves. Formato entrevista: "poco que hacer", zooms leves, patrones de 2 líneas como V4 y sonido básico (17-12).
+- [regla] **Suavizar animaciones**: primera clave suavizar salida, última suavizar entrada con el bracito arrastrado a la izquierda en el gráfico de velocidad; dos claves por movimiento; movimientos largos (entradas ~19-20 cuadros). Lo mirado en V11: Transformar con obturación 360 en las entradas.
+- [regla] Borde negro: `_herramientas\bordes.py` con 0 tramos antes de cada previa.
+
+## 5. Sonido (regla de decibeles, sin excepción, 22-12)
+- [regla] "Sonido moderado" = no llenar todo de sonidos, cada uno con su porqué; nunca más bajo. Clicks solo de vez en cuando.
+- [regla] Ganancia de clip: whoosh **-4** · slide **-4** · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (80 %) · literales y ambientes **-7** · impacto **-10 a -7** · riser **-8** · música -24 a -26. (Descartado: "whoosh 4 dB más bajo en las pausas".)
+- [regla] Whoosh en cada cambio de persona en entrevistas (V1).
+- [regla] Voz: si se pasa por Adobe Podcast, vuelve atrasada (V8: 47 ms): medir y corregir antes de acoplar; después Mejora Audio con solo Mastering en 20.
+- [regla] Si regenero el wav de voz de un proyecto ya armado, se desincroniza: guardarlo con otro nombre o reubicar los "in"; medir la sincronía contra el audio de cámara antes de la previa (V9 previa 2: hasta 7 cuadros).
+- [regla] Música: la pone o elige Ger. Si se acorta la secuencia, recortar la música al final de la imagen con fundido de 1,5 s. Usadas: Ever Changing (V2, elegida por Ger), G Eazy Type de Arulo (V8, Libres para ads). V1 sin música.
+- [regla] -14 LUFS, pico < -1; si se pasa, en el máster. `niveles-sfx.py` con 0 fuera de regla antes de cada previa.
+
+## 6. Videos hechos
+- [video] V1 (entrevistas, 1:37): plantilla de V4 con SF Pro Display Medium, 8 patrones de 2 líneas, whoosh por persona, click suave por patrón, sin música.
+- [video] V2 (Johana y su hija Victoria, 1:23): 6 B-rolls con Stutter y Lumetri -1, textos centrados, música de Ger.
+- [video] V4: TR - Drop Shadow, slides en patrones de 2 líneas, black png x2, Stutter, zooms suaves. Cerrado con "perfecto exportalo".
+- [video] V8 (gala de los 50 millones, 24 s): segunda toma + CTA "Comenta la palabra RETO"; fondo del salón bajado con Adobe Podcast.
+- [video] V9 (entrevistas), V10 (con pantalla), V11 (B-roll de VH; Ger corrigió fades, solapes y acortó las tomas de las chicas).
+
+## 7. Checklist antes de cada previa
+1. Cortes medidos (entrada y salida), Johana con h.
+2. Cada patrón: SF Pro + Garamond Italic, entradas opuestas, `nuevo fade`, ninguno encimado ni partido en dos renglones.
+3. Subtítulos al pecho en personas, a la altura de los patrones, centrados en B-roll.
+4. B-rolls: Stutter, exposición -1, ninguno repetido, sin toma debajo.
+5. Animaciones suavizadas; `bordes.py` = 0.
+6. `niveles-sfx.py` = 0; voz sincronizada; música recortada con fundido; -14 LUFS.
+7. Hoja de capturas con la previa, en disco E.

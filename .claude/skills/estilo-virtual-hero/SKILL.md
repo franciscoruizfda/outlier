@@ -1,0 +1,85 @@
+---
+name: estilo-virtual-hero
+description: Estilo de edición de Ger para el cliente Virtual Hero (TLPZ, videos VHT, verticales 1080x1920 de entrevistas, objeciones y rankings). Usar antes de editar, corregir o revisar cualquier video VHT o de Virtual Hero, y antes de cada previa. No mezclar con el estilo de Dariana ni de otros clientes.
+---
+
+# Estilo Virtual Hero (TLPZ · VHT)
+
+Armado el 23-12-2026 desde la memoria de edición y el hilo de trabajo. Ger lo revisó y aprobó el 23-12 ("esta todo bien").
+
+Este estilo es parte de un todo (Ger, 23-12): se aplica **junto con las reglas generales de edición**, nunca solo. Antes de editar se leen `outlier-edicion-vertical` (con sus pasos `outlier-edicion-01-referencia` a `outlier-edicion-13-entrega-y-correcciones`), `outlier-memoria-edicion` y, en la PC de Ger, `D:\Outlier\Memoria de edicion\lecciones\clientes\reglas-para-todos-los-clientes.md`. Este archivo suma lo propio del cliente; lo general (cortes, audio, decibeles, suavizado, bordes, control antes de mostrar, licencias, disco E) sigue valiendo igual.
+
+Marcas: **[regla]** dicha o confirmada por Ger · **[video]** vale para ese video · **[propuesta]** del agente, sin OK de Ger (no aplicar sin preguntar).
+Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-todos-los-clientes.md`, `lecciones\vertical\correcciones-de-ger-diciembre-2026.md`, `vht-v1-*.md`, `formacion\ger\12-modelo-de-textos-vht-v1.md`, `10-presets-de-movimiento-de-ger.md`.
+
+## 0. Antes de tocar nada
+- [regla] "Es un depende del enfoque": en cada video propongo el estilo (mapa de escenas) y Ger confirma.
+- [regla] Paso a paso, consultando antes. Trabajo en la copia "- efectos", nunca en el original de Ger. Una sola secuencia OUTLIER por trabajo.
+- [regla] Si Ger editó y guardó el proyecto, parto de su versión (comparo antes) y no toco lo que él corrigió.
+- [regla] Guardar: Archivo > Guardar, solo la copia de trabajo, con respaldo antes.
+- Proyectos: `E:\CLIENTES\TLPZ Agency\00_NOMBRE DE TU PROYECTO\02. PROYECTOS\PREMIERE PRO\`. Previas y exportes en `…\03. RENDERS\VERTICAL\<video>\previas\` (disco E).
+
+## 1. Cortes
+- [regla] Ninguna palabra comida. Cola de 5 a 9 cuadros, medida contra la toma entera (dónde cae la voz al piso de ruido), no contra lo que dice Whisper. Se mide sobre lo que quedó en la secuencia. Ger (VHT 18): "segundo 46 se corta "por llamada" y dice por llama extendelo 0,50 seg".
+- [regla] Afuera las pausas muertas del final de cada toma ("es como el después de cada toma", VHT 4), los "ok", risas, "gracias" y charla fuera de tema.
+- [regla] Entrevistas: sacar respuestas que no suman aunque sean graciosas ("En moto", "no miento miento", VHT 7). Ante la duda, preguntar.
+- Material a 59,94 fps (VHT 21): pedir entrada/salida = (cuadro+0,6)·1001/24000 para que caigan exactos.
+
+## 2. Textos (modelo: los textos que animó Ger en VHT V1)
+- [regla] **Poppins en todo**: Medium (o Regular) para el subtítulo común, **Bold con brillo** para la palabra clave. Nunca Garamond ni fuentes de otros clientes ("vht es poppins tanto en texto normal como en los destacados", 15-12).
+- [regla] Copiar los clips de Ger (`D:\Outlier\Trabajos\_panel\plantillas\modelo de textos de Ger - VHT V1.prproj`) y cambiar texto, posición y duración. No rehacer a mano.
+  - Blanco. Chica y línea sola: Poppins Regular escala 100. Clave: Poppins Bold escala 165 (baja si es larga: mín(165, 2050/letras)).
+  - Efectos por clip: 2 sombras paralelas (negra 80 %, 135°, dist. 5, suav. 102), 2 Transformar (entrada y salida, obturación 360), desenfoque de entrada (gaussiano 20→1 o VR 50→0 desde abajo), ruido 10 %, error cromático VR. La chica de abajo sin ruido ni cromático.
+  - Brillo de la clave: dos copias encima con Incrustación por luminancia (100/46) y desenfoque 20 y 489.
+  - Pistas: clave V12, brillos V13-V14, chica arriba V15, chica abajo V16 (números de VHT V1); en VHT 17/18/21: clave V11-V13, arriba V14, abajo V15.
+- [regla] Entradas con los presets de Ger: `SLIDE LEFT`, `SLIDE RIGHT`, `Slide up CLEAN`. **Salida siempre `nuevo fade`** ("y siempre usar MI PRESET DE NUEVO FADE"). **Nunca `TR - Fade Out`** ("ES MUY MALO").
+- [regla] Patrones: nunca un texto encima de otro, nunca aparecen juntos: primero una palabra y después la otra, cada una cuando se dice, **siempre con animaciones opuestas** (izquierda/derecha, arriba/abajo).
+- [regla] Patrón de dos líneas: regular arriba y más chica (60), bold abajo y más grande (75-80) (VHT 8: "Tres días" / "literal").
+- [regla] Línea chica pegada a la clave (VHT 18, default): su base a 12 px del tope de la clave (24 px si tiene colas p g y q j), alineada al borde izquierdo de la clave; centrada si mide ≥75 % del ancho. Medida de Ger: "a vender más de / 700 MIL DÓLARES". Herramienta `TLPZ - VHT 17\scripts\arriba-ger.py`; revisar cuadros con grilla de 10 px.
+- [regla] Sin comas ni puntos (quedan ¿? ¡! y la coma de miles: $1,000). Bloques de un renglón ≤20 caracteres, siguiendo el habla, ≤2,5 s.
+- [regla] Subtítulos con la persona: a la altura del pecho (VHT V1 ~54 % del alto), sin tapar boca ni barbilla; en entrevistas, revisar a cada persona y bajarlos lo necesario (VHT 7: 220 px). Captura a Ger antes de fijar.
+- [regla] Patrones en entrevistas: donde quede más cómodo, entre entrevistador y entrevistado, sin tapar caras, encajando con los íconos (VHT 8).
+- [regla] `black.png` dos veces debajo de los subtítulos, solo sobre la persona. `TR - Drop Shadow` x2. Fondo blanco: texto negro sin sombra.
+- [regla] Textos de pantallas: editables, clonados de un patrón de Ger con SLIDE + nuevo fade; nunca PNG.
+
+## 3. Colores e íconos
+- [regla] Azul y lima de la referencia "objeción esposa": lima **#D4ED5D** (clave, borde, tildes), azul etiqueta #2F3970, azul tarjeta #31305F-#363160, blanco. Logo `Logo verde principal.png` (#C8DA37) — en V1 Ger lo sacó.
+- [regla] Fichas: degradé azul, grilla (MotionPulse - Grid Overlay), borde y brillo lima, ícono lima. Íconos de Flaticon con esa estética (los Fluent 3D quedaron "demasiado sencillos"), con pop, rotación y fade suave.
+- [regla] Íconos de Flaticon: solo para ese video, anotando autor y link; nunca van al inventario del cliente.
+- [regla] Íconos en entrevistas: centrados arriba (x 540, y ~432), no a los costados ("quedan raros a los costados"). Nunca por encima de y 250. Si tapan a la persona van **detrás** (recorte de silueta, revisado cuadro por cuadro); si no entran bien detrás, **debajo de los textos con medio cm de separación** (VHT 17).
+- [regla] Una ficha termina con el tramo de la persona que la nombra.
+- [regla] Zona segura: todo gráfico con aire antes del borde, sin tapar caras. [propuesta] nada arriba de y 250 ni abajo de y 1540, 90 px a la izquierda y 120 a la derecha.
+
+## 4. Zooms, animación y transiciones
+- [regla] Zooms leves 100→120 y 120→100, con curvas, nunca de golpe. El zoom out arranca donde terminó el zoom in. Presets `Zoom In Ger smooth` (1,67 s) / `Zoom out Ger smooth` (1,71 s).
+- [regla] **Suavizar animaciones** (22-12): "en el ultimo keyframe ponerle suavizar entrada y en el primero suavizar salida, despues desplegas la palomita de los keyframes y arrastras el brasito a la izquierda". Dos claves por movimiento (o dos por etapa si tiene varias; nunca borrar etapas de un vaivén). En archivo: primera `5,0,0,0.1667,0,0.3333`, última `5,0,(1,4-3,6),1,0,0.1667`. "No me sirve que le pongas curva": se controla mirando el movimiento.
+- [regla] Movimientos largos, no de 6-10 cuadros: lo que corrigió Ger en VHT 17: puerta 8→32 cuadros, llamador 8→36, paraguas 11→15, casa 8→18. Entradas de piezas ~19-20 cuadros, zooms 21-60.
+- [regla] Una o dos transiciones por video, bien repartidas (cambio de idea, entrada a pantalla, antes del CTA), de los presets de Ger en capa de ajuste (quemado / destello / wipe flash / Ger flash 1-2 / Zoom out clean Ger), con sonido.
+- [regla] Borde negro: antes de cada previa `_herramientas\bordes.py video.mp4` con 0 tramos (en VHT 21 un zoom dejaba la toma en 0.504:0.504).
+- [regla] Pantallas ilustradas: las diseña el diseñador de pantallas (Freepik/Magnific) y Ger aprueba la imagen quieta antes de animar. Números y textos completos dentro de los márgenes (VHT 18: "el millon se escapa de los marguenes"); los objetos sí pueden salir cortados por el borde. Al cliente se le entrega solo el video renderizado, nunca un editable con esos recursos.
+- [regla] Pantallas con dibujo y texto: centrar todo el bloque en el cuadro (VHT V1). [video] VHT V1: máximo 3 pantallas.
+
+## 5. Sonido (regla de decibeles, sin excepción, 22-12)
+- [regla] "Sonido moderado" = **no llenar todo de sonidos**, cada uno con su porqué; NUNCA más bajo.
+- [regla] Ganancia de clip: whoosh **-4** · slide **-4** (lleva whoosh) · pop **-4** · campana **-5** · flash **-5** · click **-5,5** (vel. 80 %) · literales y ambientes **-7** (golpe de puerta incluido) · impacto **-10 a -7** · riser **-8** · música -24 a -26.
+- [regla] Whoosh en cada zoom leve y un sonido propio en cada objeto que se mueve en una pantalla (VHT 17: "los movimientos de los objetos en las animaciones no tienen sonido").
+- [regla] Pack Animation Sounds. Reverb Gran salón solo en efectos, nunca en voz ni música (VHT 3, VHT 6). Pop de fichas: Synthetic Pop 06.
+- [regla] Voz con preset Mejora Audio de Ger. Entrega a -14 LUFS, pico < -1 dB; si se pasa, se arregla en el máster, no bajando efectos.
+- [regla] Antes de cada previa: `_herramientas\niveles-sfx.py proyecto.prproj "secuencia"` con 0 fuera de regla.
+- Música: la elige Ger (proponer 2-3 de `recursos/musica/Libres para ads`). Usadas: After Dark instr. (V1), Over The Mountains (V5), Ever Changing (V6), Young Trizzy 02 (V8). Sin licencia solo si la elige él, avisando el riesgo. [video] VHT 17, 18 y 21 llevan música provisional (G Eazy Type, Need for speed, Young Trizzy 02) hasta que Ger la confirme.
+
+## 6. Formatos que ya hicimos
+- [video] **Batalla de objeciones** (VHT 2, 3, 4.2): cartel "Objection!" por detrás de las personas con rotoscopia, sin achicarlo (Ger lo llevó de 35 a 79 %). Recuadros dentro de la zona segura. Los tiempos de VHT 2 son conocimiento, no regla.
+- [video] **Ranking** (VHT 6): números 1-10 a la izquierda, el actual en lima con pulso; "Número X" destacado; objeción en recuadro que no tapa.
+- [video] **Entrevistas** (VHT 7, 8): formato simple, edición moderada, íconos "a lo sumo para que no quede tan plano"; VHT 8: arrancar sin silencio y riser hacia 0:04 "para generar tension"; Ger subió "vendí" y bajó el riser de -8 a -10.
+- [video] **Adivina quién es** (VHT 9, cancelado): "es como un broll, es solo el texto y los numeros, no hace falta meterle zoom".
+- [video] **VHT 17, 18, 21**: pantallas ilustradas (puerta, casa, paraguas, diana, regalo), fichas, 1-2 transiciones. Ger corrigió patrones y animaciones a mano: comparar su guardado antes de repetir.
+
+## 7. Checklist antes de cada previa
+1. Cortes medidos contra la toma (ninguna palabra comida).
+2. Cada patrón: un cuadro con todas sus líneas, sin encimarse, entradas opuestas, `nuevo fade`, ningún `TR - Fade Out`.
+3. Íconos/fichas dentro de la zona segura y sin tapar caras.
+4. Animaciones con 2 claves suavizadas y duraciones largas; movimiento mirado en el video.
+5. `niveles-sfx.py` = 0 fuera de regla; voz, música y SFX presentes en la línea de tiempo.
+6. `bordes.py` = 0 tramos; -14 LUFS, pico < -1.
+7. Hoja de capturas con la previa, en disco E.
