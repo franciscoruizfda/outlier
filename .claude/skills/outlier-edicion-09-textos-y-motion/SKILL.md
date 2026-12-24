@@ -172,6 +172,7 @@ Ger tuvo la idea y Fran la aprobó: el agente `disenador-de-pantallas` diseña c
 
 7. **Los números y textos van completos, dentro de los márgenes** (corrección de Ger, VHT 18, 22/12: "el millon se escapa de los marguenes"). Los objetos sí pueden salir cortados por el borde.
 8. **Los textos de la pantalla son texto editable** con los presets de Ger, no imágenes (Dariana V10, 22/12).
+9. **Los textos van siempre centrados** (regla de Ger, 23/12: "que los textos el los tiene que tener centrados siempre"). El Diseñador reserva el lugar del bloque de textos con el centro en x 540 y el mismo aire a los dos lados, en la pantalla de muestra, en `00-lugar-de-textos` y en las medidas de `ficha.md`. El texto no tapa el objeto. Va escrito en cada pedido, y si una entrega llega corrida se devuelve antes de animar.
 
 Primera pantalla animada en Premiere: Dariana V10, 22/12. Si a la ficha le falta algo, se anota acá.
 
