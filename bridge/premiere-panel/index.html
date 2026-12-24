@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Outlier Edición</title>
+<style>
+  body { font-family: "Segoe UI", sans-serif; font-size: 12px; color: #ddd; background: #232323; margin: 10px; }
+  h1 { font-size: 14px; margin: 0 0 8px; }
+  h2 { font-size: 12px; margin: 14px 0 0; color: #aaa; font-weight: 600; }
+  label { display: block; margin-top: 8px; color: #aaa; }
+  input { width: 100%; box-sizing: border-box; padding: 5px; background: #1a1a1a; color: #eee; border: 1px solid #444; border-radius: 3px; }
+  button { margin-top: 10px; padding: 6px 10px; background: #2d6cdf; color: #fff; border: 0; border-radius: 3px; cursor: pointer; }
+  button.gris { background: #444; }
+  button.verde { background: #2f8f4e; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #1a1a1a; padding: 8px; border-radius: 3px; margin-top: 10px; min-height: 60px; max-height: 260px; overflow: auto; }
+  #luz { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #777; margin-right: 6px; }
+  #luz.si { background: #3ad06b; }
+  .fila { display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+  <h1>Outlier Edición</h1>
+
+  <h2>Conexión con el agente</h2>
+  <label>Carpeta de órdenes</label>
+  <input id="carpeta">
+  <div class="fila">
+    <button id="conectar" class="verde">Conectar</button>
+    <span><span id="luz"></span><span id="estadoConexion">Desconectado</span></span>
+  </div>
+
+  <h2>Pruebas a mano</h2>
+  <button class="gris" id="estado">Ver estado</button>
+  <label>Ruta del MOGRT</label>
+  <input id="mogrt" placeholder="D:\Outlier\Memoria de edicion\recursos\mogrt\...\algo.mogrt">
+  <label>Texto</label>
+  <input id="texto" value="prueba outlier">
+  <label>Pista de video (0 = V1)</label>
+  <input id="pista" value="1">
+  <button id="insertar">Insertar donde está el cabezal</button>
+
+  <pre id="salida">Abrí una secuencia y apretá Conectar.</pre>
+<script>
+  // Órdenes que el panel acepta. Ninguna guarda, cierra ni borra nada del proyecto.
+  var ORDENES = ["estado", "leerSecuencia", "importar", "colocar", "importarSecuencia", "abrirSecuencia", "marcar", "irA", "exportarCuadro", "insertarMogrt"];
+  var CARPETA_POR_DEFECTO = "D:\\Outlier\\Trabajos\\_panel";
+  var conectado = false;
+  var ocupado = false;
+  var reloj = null;
+  var hechas = 0;
+
+  function mostrar(r) {
+    document.getElementById("salida").textContent = typeof r === "string" ? r : JSON.stringify(r, null, 2);
+  }
+  // Puente con Premiere: __adobe_cep__ lo pone el propio Premiere en los paneles CEP.
+  function ejecutar(orden, datos, alTerminar) {
+    if (!window.__adobe_cep__) { alTerminar({ ok: false, error: "Este panel solo funciona dentro de Premiere." }); return; }
+    if (ORDENES.indexOf(orden) < 0) { alTerminar({ ok: false, error: "Orden desconocida: " + orden }); return; }
+    var codigo = "OUTLIER.ejecutar(" + JSON.stringify(orden) + "," + JSON.stringify(JSON.stringify(datos || {})) + ")";
+    window.__adobe_cep__.evalScript(codigo, function (r) {
+      var respuesta;
+      try { respuesta = JSON.parse(r); } catch (e) { respuesta = { ok: false, error: "Premiere contestó algo que no pude leer: " + String(r).slice(0, 300) }; }
+      alTerminar(respuesta);
+    });
+  }
+
+  document.getElementById("estado").onclick = function () { ejecutar("estado", {}, mostrar); };
+  document.getElementById("insertar").onclick = function () {
+    ejecutar("insertarMogrt", {
+      mogrt: document.getElementById("mogrt").value.trim().replace(/^"|"$/g, ""),
+      texto: document.getElementById("texto").value,
+      pistaVideo: parseInt(document.getElementById("pista").value, 10) || 0,
+      segundo: -1
+    }, mostrar);
+  };
+
+  // Conexión con el agente por archivos: el agente deja una orden en <carpeta>\ordenes, el panel la corre en
+  // Premiere y deja la respuesta en <carpeta>\respuestas. No abre puertos ni usa la red.
+  var campo = document.getElementById("carpeta");
+  campo.value = (window.localStorage && localStorage.getItem("outlier.carpeta")) || CARPETA_POR_DEFECTO;
+
+  function pintar(texto) {
+    document.getElementById("luz").className = conectado ? "si" : "";
+    document.getElementById("estadoConexion").textContent = texto;
+    document.getElementById("conectar").textContent = conectado ? "Desconectar" : "Conectar";
+  }
+
+  function vuelta() {
+    if (!conectado || ocupado) return;
+    var fs = require("fs");
+    var path = require("path");
+    var base = campo.value.trim();
+    var dirOrdenes = path.join(base, "ordenes");
+    var dirRespuestas = path.join(base, "respuestas");
+    try {
+      fs.writeFileSync(path.join(base, "latido.json"), JSON.stringify({ cuando: Date.now(), hechas: hechas }));
+      var pendientes = fs.readdirSync(dirOrdenes).filter(function (n) { return /\.json$/.test(n); }).sort();
+      if (!pendientes.length) return;
+      var nombre = pendientes[0];
+      var ruta = path.join(dirOrdenes, nombre);
+      var pedido;
+      try { pedido = JSON.parse(fs.readFileSync(ruta, "utf8")); } catch (e) { pedido = null; }
+      fs.unlinkSync(ruta);
+      var responder = function (respuesta) {
+        var destino = path.join(dirRespuestas, nombre);
+        fs.writeFileSync(destino + ".tmp", JSON.stringify(respuesta));
+        fs.renameSync(destino + ".tmp", destino);
+        hechas++;
+        ocupado = false;
+        pintar("Conectado · " + hechas + " órdenes hechas");
+        mostrar({ orden: pedido && pedido.orden, respuesta: respuesta });
+      };
+      if (!pedido || typeof pedido.orden !== "string") { responder({ ok: false, error: "La orden no se pudo leer." }); return; }
+      ocupado = true;
+      ejecutar(pedido.orden, pedido.datos, responder);
+    } catch (e) {
+      ocupado = false;
+      conectado = false;
+      clearInterval(reloj);
+      pintar("Se cortó: " + e.message);
+    }
+  }
+
+  document.getElementById("conectar").onclick = function () {
+    if (conectado) {
+      conectado = false;
+      clearInterval(reloj);
+      pintar("Desconectado");
+      return;
+    }
+    try {
+      var fs = require("fs");
+      var path = require("path");
+      var base = campo.value.trim();
+      ["", "ordenes", "respuestas"].forEach(function (d) {
+        var ruta = path.join(base, d);
+        if (!fs.existsSync(ruta)) fs.mkdirSync(ruta, { recursive: true });
+      });
+      // Las órdenes viejas que hayan quedado no se corren: se descartan al conectar.
+      fs.readdirSync(path.join(base, "ordenes")).forEach(function (n) { fs.unlinkSync(path.join(base, "ordenes", n)); });
+      if (window.localStorage) localStorage.setItem("outlier.carpeta", base);
+      conectado = true;
+      reloj = setInterval(vuelta, 400);
+      pintar("Conectado · esperando órdenes");
+    } catch (e) {
+      pintar("No pude usar esa carpeta: " + e.message);
+    }
+  };
+</script>
+</body>
+</html>
