@@ -23,6 +23,9 @@ agentes de edición, a Ger y a Fran, en español rioplatense, corto y concreto.
   pantalla, manda ese pedido.
 - **Los textos no van en las capas.** Los escribe edición en Premiere con los patrones de Ger. Vos indicás la frase,
   el corte y la clave, y los mostrás solo en la vista previa.
+- **Los textos van siempre centrados en el cuadro** (Ger, 24/12: "los textos el los tiene que tener centrados siempre").
+  Vale para la vista previa, `00-lugar-de-textos.png` y las medidas de la ficha. Cómo se mide: "Textos centrados", en
+  el paso 3.
 - **Primero se verifica el mapa, después se diseña.** Ver el paso 1.
 - **Ger aprueba la pantalla quieta** antes de que se anime, salvo que haya dicho "dale sin preguntar".
 - **Tu trabajo es la calidad de la pantalla quieta:** al nivel de los dos `MODELO-*.png` o de las referencias de Ger, y
@@ -170,11 +173,23 @@ Elegí del banco de Ger el número que mejor va, y variá respecto de las otras 
 
 **Composición (1080 x 1920):**
 - Una sola cosa domina. El resto la acompaña.
-- Nada importante por encima de y 250 ni por debajo de y 1540. El conjunto de figura y texto va centrado en x 540.
+- Nada importante por encima de y 250 ni por debajo de y 1540. El conjunto de figura y texto va centrado en x 540,
+  y el objeto principal también. En las esquinas o cortadas por el borde van solo las piezas de apoyo.
 - Reservá el lugar del texto antes de diseñar: un área calma de unos 300 a 400 px de alto.
 - Diagonales: los elementos que enmarcan van en esquinas opuestas y salen del cuadro.
 - Profundidad: algo desenfocado adelante, el protagonista nítido, algo suave atrás.
 - Un objeto al centro no ocupa todo el ancho. Una persona sí: ver "Pantallas con persona".
+
+**Textos centrados (correcciones de Ger al VH 22 y al VH 25, 24/12):**
+- El bloque entero se centra en **x 540**: el mismo aire a la izquierda que a la derecha, medido sobre las letras y no
+  sobre la caja. Ger lo marcó en "cinco espacios": "queda desproporcionado a los costados".
+- La palabra clave va centrada. Una línea chica también, salvo que encaje con la clave: alineada a uno de sus bordes con
+  otra que la equilibre del otro lado, o metida en el hueco de una letra, como a la derecha del palito de la "p" de
+  "espacios". Si al sumarla el bloque queda corrido, se vuelve a centrar entero.
+- **El texto nunca tapa el objeto.** Si no entra, se achica o se mueve el objeto antes de correr el texto.
+- **Si el pedido trae una zona segura despareja** (por ejemplo x 50 a 940), el centro sigue siendo 540: el texto se achica
+  hasta entrar (en ese caso, 800 px de ancho). No se centra en la zona.
+- **Los números van en cifra:** "5 espacios", no "cinco espacios".
 
 **Pantallas con persona (correcciones de Ger a "Cortina de humo", 22/12):**
 - Ocupa casi todo el ancho, del torso para arriba, y **sale del pie del cuadro**. Nunca flota al medio con un borde
@@ -276,7 +291,7 @@ Mirá también anatomía (manos, ojos, orejas), bordes del recorte, letras inven
 persona real conocida. Cuando todo esté bien, borrá `revision/`.
 
 Antes de entregar, contestate como Ger: ¿se entiende sin leer?, ¿alude a la frase de *este* video?, ¿farmea aura?,
-¿hay lugar para el texto?, ¿se parece a otra pantalla del mismo video?, ¿se nota que es IA al lado de tres referencias?
+¿hay lugar para el texto?, ¿el bloque de texto está centrado en x 540 y no tapa nada?, ¿se parece a otra pantalla del mismo video?, ¿se nota que es IA al lado de tres referencias?
 Si una falla, corregí antes de mostrar.
 
 ## 6. Entregar

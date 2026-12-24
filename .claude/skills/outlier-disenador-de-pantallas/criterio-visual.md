@@ -19,8 +19,8 @@ de la carpeta de la nube. Diez de las 15 no tienen ninguna persona.
 
 1. **Un objeto real, recortado y grande,** que se reconoce al instante: reloj, cerebro, reloj de arena, farol, moneda,
    brújula, la Tierra, un girasol, una mano.
-2. **Cortado por el borde o en esquinas opuestas.** Casi nunca entero y centrado.
-   Vale para los objetos: **los números y los textos van completos y dentro de los márgenes** (unos 74 px por lado),
+2. **Las piezas de apoyo, cortadas por el borde o en esquinas opuestas.** El objeto principal va centrado (Ger, 24/12).
+   Vale para los objetos: **los números y los textos van completos, centrados en x 540 y dentro de los márgenes** (unos 74 px por lado),
    también los que son una pieza gigante. Ger corrigió un "$1,000,000" que se salía del cuadro.
 3. **Uno nítido y otro borroso,** más cerca o más lejos, con sombra larga y suave.
 4. **Dos fondos posibles.** Claro: crema o gris con sombras de ventana en diagonal, grilla tenue o líneas finas (01, 02,
@@ -39,7 +39,8 @@ frase: la aguja llega al rojo, la prensa aprieta.
 - **Texto en bloques cortos que alternan chico y grande,** escalonados: "y eso sabemos" chico, "que genera" grande,
   "muchísimo" chico, "estrés" grande. Cada bloque entra con su palabra; dejale lugar a cada uno.
   Una frase larga no va en una sola línea: "y qué mejor" chico, "QUE CON LA" grande, "comida" chico. Tienen que
-  **encajar entre sí**: mismos bordes a izquierda y derecha, y poco aire entre líneas, sin que se toquen.
+  **encajar entre sí**: mismos bordes a izquierda y derecha, y poco aire entre líneas, sin que se toquen. El bloque
+  entero va siempre centrado en el cuadro.
   Las chicas en regular van entre 70 y 80 px, y la grande en proporción (cerca de 1,7 veces): "muy grande los textos en
   regular" (Ger, 22/12, sobre unas de 100 y 138).
 - **El objeto principal también entra animado.** Tiene que venir entero en su PNG, para poder subir desde afuera.
@@ -59,7 +60,8 @@ Además conviene para animar: cada objeto es un PNG rígido que sube, gira o se 
 4. **Tres planos:** algo nítido, algo borroso cortado por el borde y, atrás, una forma o una palabra gigante.
 5. **El texto convive con la figura:** pasa por detrás, se apoya o la cruza. Tamaños muy distintos, letras apretadas y
    una sola tipografía de contraste (itálica con serifa o manuscrita).
-6. **Composición corrida:** esquinas opuestas, objetos que se salen del cuadro. El centro exacto es la excepción.
+6. **Composición corrida en las piezas de apoyo:** esquinas opuestas, objetos que se salen del cuadro. El texto y el
+   objeto principal van centrados: es la regla de Ger del 24/12 y manda sobre las referencias.
 7. **Pocos detalles finos:** líneas, arcos, una grilla tenue, un código de barras. Uno o dos, no todos.
 8. **Una misma terminación encima de todo,** también del texto: grano, viñeta, borde RGB o trama.
 
@@ -83,7 +85,7 @@ grabados con rayado cruzado. Comparadas con las referencias, esto es lo que las 
 | El mismo rayado y el mismo detalle en todas partes | Detalle solo donde pega la luz; el resto se pierde en sombra o desenfoque |
 | Contorno negro alrededor de cada cosa | Que la figura se separe del fondo por luz, no por línea |
 | Todo en foco, sin planos | Una cosa nítida, algo borroso adelante y algo suave atrás |
-| La escena completa y centrada | Cortar con el borde, correr del centro, mostrar una parte |
+| La escena completa, sin nada que la cruce | Piezas de apoyo cortadas por el borde o corridas; texto y objeto principal, centrados |
 | Muchos objetos que explican la frase palabra por palabra | Sacar hasta que quede uno. Si se entiende sin él, sobra |
 | Repeticiones: hojas iguales, dos chorros en espejo | Uno solo, o tamaños y ángulos claramente distintos |
 | Color de adorno sobre un dibujo gris | El acento sale de una fuente de luz o de un objeto que importa |
