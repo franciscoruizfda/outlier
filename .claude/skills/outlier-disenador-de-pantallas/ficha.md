@@ -18,16 +18,18 @@ ancho en el diseño / ancho del PNG.
     ## Texto (lo escribe edición)
     | Línea | Texto | Tipo | Dónde |
     | --- | --- | --- | --- |
-    | 1 | volví | chica | y 330 |
-    | 2 | renovado | clave, serif itálica | y 345 a 630 |
+    | 1 | volví | chica | centrada en x 540, y 330 |
+    | 2 | renovado | clave, serif itálica | centrada en x 540, y 345 a 630 |
+
+    Bloque completo: de x <izquierda> a x <derecha>, centrado en 540.
 
     ## Capas, de abajo hacia arriba
     | # | Archivo | Qué es | Modo | Pieza entera: centro y escala |
     | --- | --- | --- | --- | --- |
 
     ## Movimiento propuesto
-    Orden de entrada, desde dónde viene cada pieza y qué la justifica. Una sola entrada general para la pantalla.
-    Los tiempos finos y los presets los decide edición.
+    Dos o tres líneas: orden de entrada y desde dónde viene cada pieza. Es una sugerencia.
+    Tiempos, cambios de color, transiciones y presets los decide edición con la dirección de Ger.
 
     ## Lo que falta en las capas
     Viñeta, grano, desenfoque de bordes: lo que en la vista previa está y edición pone con capas de ajuste.
