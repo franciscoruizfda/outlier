@@ -65,3 +65,10 @@ Casi todas estas reglas ya estaban escritas en otros pasos y se mostraron borrad
 
 - **Virtual Hero (VH 24), solo este cliente. Hueco de los patrones (Ger, VH 24, 23-12-2026: "esta perfecto, dejalo como regla esas correcciones"):** 12 px (9 a 14) entre el pie de la línea chica y las letras que tiene justo debajo, colas incluidas, no la letra más alta de la clave. Se mide en el cuadro exportado, como en VHT 18. Un patrón a más de 4 px de los 12 frena la previa.
 - **Virtual Hero (VH 24), solo este cliente. Corte a 1 cuadro (Ger, VH 24, 23-12-2026: "esta perfecto, dejalo como regla esas correcciones"):** el clip entra 1 cuadro antes de que arranque la voz y sale 1 cuadro después de que termina, medido en la onda de la toma entera, nunca con los tiempos de Whisper. En Virtual Hero reemplaza las colas de 2 a 9 cuadros.
+
+## Virtual Hero (VHT 22 y 25), solo este cliente: pantallas y montos (Ger, 23-12-2026)
+- [regla] **Control de montos:** `previa.ps1` corre `_herramientas\montos.py` y se frena si a un monto le falta su sonido de dinero a 3 cuadros o menos. Eso confirma que el sonido está; que se escuche se mide aparte, en el exportado.
+- [regla] En cada pantalla, medir en el último cuadro que el objeto y el bloque de textos estén centrados en x 540 y que ningún texto tape al objeto.
+
+## Virtual Hero, solo este cliente: control de encaje (Ger, 23-12-2026)
+- [regla] **Control de encaje:** `previa.ps1` corre `_herramientas\encaje.py`, que mide cada patrón, se frena si el hueco está mal y arma una hoja "- encaje.jpg" con todos. Los que marca MIRAR se comparan uno por uno con `encaje-de-textos-aprobado.jpg` antes de mostrar la previa, y los que no siguen la regla se corrigen o se le avisan a Ger. En las pantallas el hueco se mira a ojo en esa hoja.

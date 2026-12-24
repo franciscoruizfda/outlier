@@ -65,6 +65,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 - [regla] Whooshes **suaves de por sí**: si uno suena fuerte a -4, se cambia por otro más suave del pack; el número no se baja (VH 24, 23-12: Ger bajó a mano a -11 unos que sonaban fuertes y se cambiaron por suaves a -4; a confirmar con Ger en la previa 4).
 - [regla] Whoosh en cada zoom leve y un sonido propio en cada objeto que se mueve en una pantalla (VHT 17: "los movimientos de los objetos en las animaciones no tienen sonido").
 - [regla] Whoosh suaves de origen (VH 24: "muy fuertes los sonidos que elegiste para los wooshes"): elegir de `Animation Sounds\Transition` archivos de rms -14 a -21, variados y sin repetir seguido, a -4. Nada de Quick, Flyby ni Quick Deep (rms -5 a -8). Lo que Ger baja a mano se respeta aunque quede fuera de tabla, y se le informa.
+- [regla] **Montos con sonido de dinero (Ger, previa 2 de VHT 25, 23-12-2026: "si le pusiste sonido de dinero a los montos no se llegan a escuchar, cuando dice 4500 o 5000 no se escucha nada"):** cada monto en pantalla lleva caja registradora (-7) o moneda (-4) que entra con el número, variando entre montos seguidos. Se eligen archivos con pegada de origen; nunca Coin Drop Clink (casi no se oye) ni un pop. Si no se escucha se cambia el archivo, no el número. Se mide en el video exportado que sobresalga de la voz. Los pone `_herramientas\dinero.mjs`.
 - [regla] Pack Animation Sounds. Reverb Gran salón solo en efectos, nunca en voz ni música (VHT 3, VHT 6). Pop de fichas: Synthetic Pop 06.
 - [regla] Voz con preset Mejora Audio de Ger. Entrega a -14 LUFS, pico < -1 dB; si se pasa, se arregla en el máster, no bajando efectos.
 - [regla] Antes de cada previa: `_herramientas\niveles-sfx.py proyecto.prproj "secuencia"` con 0 fuera de regla.
@@ -163,3 +164,21 @@ Fuentes: `Memoria de edicion\formacion\pantallas-investigar-el-concepto.md` y `f
 
 ## 10. Cerrado con VH 24
 - [regla] **Subtítulos bajo pantallas (Ger, VH 24, 23-12-2026: "esta perfecto, dejalo como regla esas correcciones"):** si se escucha una pregunta mientras hay una pantalla, esa pregunta también lleva subtítulo.
+
+## 11. Cerrado con VHT 22 y VHT 25
+Ger cerró VHT 22 y VHT 25 el 23-12-2026: "lo vi perfecto, exportalo nomas" y "perfecto guarda estos cambios y anotalos como regla".
+- [regla] **Pantallas centradas (Ger, previa 1 de VHT 22 y 25, 23-12-2026: "centralo bien en pantalla", "hay que centrar al medio porque queda desproporcionado a los costados", "hay que centrar los textos sin que tapen los objetos"):** el objeto y el bloque de textos van en el medio exacto del cuadro (x 540), medidos por lo que se ve (la tinta) en el último cuadro, y el texto nunca tapa al objeto. Vale también para las preguntas y para las fotos. Las fichas del diseñador traen el centro en 495: correr todo +45 px (`_herramientas\centrar-pantallas.py`).
+- [regla] **Número en cifra y calce al lado del palito (Ger, VHT 22, 23-12-2026: "en vez de cinco pone 5 y vas a ver que va a encajar mejor despues del palito de la P a la derecha"):** en la línea chica de abajo el número va en cifra ("para 5 personas", "o 5 líderes"). Si la clave tiene una cola (p, g, q, j), la línea arranca justo a su derecha, a 12 px de las letras, y después se vuelve a centrar el bloque entero. En ese video el "cinco" de la línea de arriba quedó en letras y Ger lo aprobó así.
+- [regla] Los textos y preguntas de pantalla llevan los mismos 12 px de hueco y el mismo centrado que el resto.
+- [regla] **Control de montos:** `previa.ps1` corre `_herramientas\montos.py` y se frena si a un monto le falta su sonido de dinero a 3 cuadros o menos. Eso confirma que el sonido está; que se escuche se mide aparte, en el exportado.
+- [video] Exportación final usada en VHT 22, 24 y 25: Match Source - High bitrate, 1080x1920, 23,976, audio a -14 LUFS con pico menor a -1, comparada con la previa aprobada. Va en la carpeta del video, no en `previas`.
+
+## 12. Encaje de textos (Ger, 23-12-2026)
+Ger pidió que sea regla ubicar los textos para que encajen bien entre sí, porque "eso veo que cuesta mucho todavia" (23-12-2026). Las medidas salen de los patrones que Ger aprobó o corrigió a mano (VHT 18, 22, 24 y 25), en cuadro de 1080x1920.
+- [regla] **Antes de ubicar cualquier texto, mirar la hoja `Memoria de edicion\lecciones\clientes\virtual-hero\encaje-de-textos-aprobado.jpg`** y elegir a cuál de sus casos se parece.
+- [regla] **Hueco:** 12 px (9 a 14) contra las letras que la línea chica tiene justo debajo o arriba, no contra la letra más alta de la clave. Una tilde que queda al costado no cuenta ("700 MIL DÓLARES").
+- [regla] **Línea chica arriba:** arranca con el borde izquierdo de la clave (hasta 20 px de diferencia). Si mide el 75 % del ancho de la clave o más, va centrada sobre ella.
+- [regla] **Línea chica abajo:** si la clave tiene un palito (p, g, q, j), entra en el hueco a su derecha ("para 5 personas" al lado de la P de "espacios"). Si no tiene, va corrida a la derecha ("que tienes acá"), con el borde izquierdo de la clave ("en comisiones") o centrada si es ancha. No se sale del ancho de la clave, salvo que sea más ancha y vaya centrada.
+- [regla] **El bloque entero** se centra al final: en pantallas, en x 540 exacto; con la persona, cerca del medio (en lo aprobado, de 520 a 575). Nunca tapa caras ni objetos.
+- [regla] **Si no encaja,** se cambia el texto (número en cifra, línea más corta), no el hueco.
+- [regla] **Control de encaje:** `previa.ps1` corre `_herramientas\encaje.py`, que mide cada patrón, se frena si el hueco está mal y arma una hoja "- encaje.jpg" con todos. Los que marca MIRAR se comparan uno por uno con `encaje-de-textos-aprobado.jpg` antes de mostrar la previa, y los que no siguen la regla se corrigen o se le avisan a Ger. En las pantallas el hueco se mira a ojo en esa hoja.

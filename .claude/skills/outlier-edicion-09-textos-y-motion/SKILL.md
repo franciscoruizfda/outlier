@@ -211,3 +211,17 @@ Pasar las claves a "bezier" sin esa forma no cuenta como suavizado. En VHT 17 y 
 **Control:** se abre el gráfico de velocidad de cada movimiento y se compara con la forma del punto 5, y después se mira el movimiento en el video.
 
 - **Virtual Hero (VH 24), solo este cliente. Hueco de los patrones (Ger, VH 24, 23-12-2026: "esta perfecto, dejalo como regla esas correcciones"):** 12 px (9 a 14) entre el pie de la línea chica y las letras que tiene justo debajo, colas incluidas, no la letra más alta de la clave. Se mide en el cuadro exportado, como en VHT 18.
+
+## Virtual Hero (VHT 22 y 25), solo este cliente: pantallas centradas (Ger, 23-12-2026)
+- [regla] **Pantallas centradas (Ger, previa 1 de VHT 22 y 25, 23-12-2026: "centralo bien en pantalla", "hay que centrar al medio porque queda desproporcionado a los costados", "hay que centrar los textos sin que tapen los objetos"):** el objeto y el bloque de textos van en el medio exacto del cuadro (x 540), medidos por lo que se ve (la tinta) en el último cuadro, y el texto nunca tapa al objeto. Vale también para las preguntas y para las fotos. Las fichas del diseñador traen el centro en 495: correr todo +45 px (`_herramientas\centrar-pantallas.py`).
+- [regla] **Número en cifra y calce al lado del palito (Ger, VHT 22, 23-12-2026: "en vez de cinco pone 5 y vas a ver que va a encajar mejor despues del palito de la P a la derecha"):** en la línea chica de abajo el número va en cifra ("para 5 personas", "o 5 líderes"). Si la clave tiene una cola (p, g, q, j), la línea arranca justo a su derecha, a 12 px de las letras, y después se vuelve a centrar el bloque entero. En ese video el "cinco" de la línea de arriba quedó en letras y Ger lo aprobó así.
+- Los textos y preguntas de pantalla llevan los mismos 12 px de hueco.
+
+## Virtual Hero, solo este cliente: encaje de textos (Ger, 23-12-2026)
+Ger pidió que sea regla ubicar los textos para que encajen bien entre sí, porque "eso veo que cuesta mucho todavia" (23-12-2026). Las medidas salen de los patrones que Ger aprobó o corrigió a mano (VHT 18, 22, 24 y 25), en cuadro de 1080x1920.
+- [regla] **Antes de ubicar cualquier texto, mirar la hoja `Memoria de edicion\lecciones\clientes\virtual-hero\encaje-de-textos-aprobado.jpg`** y elegir a cuál de sus casos se parece.
+- [regla] **Hueco:** 12 px (9 a 14) contra las letras que la línea chica tiene justo debajo o arriba, no contra la letra más alta de la clave. Una tilde que queda al costado no cuenta ("700 MIL DÓLARES").
+- [regla] **Línea chica arriba:** arranca con el borde izquierdo de la clave (hasta 20 px de diferencia). Si mide el 75 % del ancho de la clave o más, va centrada sobre ella.
+- [regla] **Línea chica abajo:** si la clave tiene un palito (p, g, q, j), entra en el hueco a su derecha ("para 5 personas" al lado de la P de "espacios"). Si no tiene, va corrida a la derecha ("que tienes acá"), con el borde izquierdo de la clave ("en comisiones") o centrada si es ancha. No se sale del ancho de la clave, salvo que sea más ancha y vaya centrada.
+- [regla] **El bloque entero** se centra al final: en pantallas, en x 540 exacto; con la persona, cerca del medio (en lo aprobado, de 520 a 575). Nunca tapa caras ni objetos.
+- [regla] **Si no encaja,** se cambia el texto (número en cifra, línea más corta), no el hueco.
