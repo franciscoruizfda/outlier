@@ -1,0 +1,787 @@
+{
+ "fps": "24000/1001",
+ "resolucion": "1080x1920",
+ "total_cuadros": 1283,
+ "segmentos": [
+  {
+   "clip": "hook.mp4",
+   "entrada_s": 10.47,
+   "duracion_cuadros": 58,
+   "inicio_timeline_cuadro": 0,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y si rejuvenecer"
+      },
+      {
+       "tipo": "S",
+       "texto": "te hace perder"
+      },
+      {
+       "tipo": "K",
+       "texto": "tu expresión"
+      }
+     ],
+     "aparece_cuadro": 1
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1,
+    "0-0-1": 1,
+    "0-0-2": 7,
+    "0-1-0": 26,
+    "0-1-1": 30,
+    "0-1-2": 35,
+    "0-2-0": 43,
+    "0-2-1": 47
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 24.0,
+   "duracion_cuadros": 144,
+   "inicio_timeline_cuadro": 58,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": {
+    "boceto": "b1",
+    "desde_cuadro": 113,
+    "hasta_cuadro": 202
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "es uno de los miedos"
+      },
+      {
+       "tipo": "S",
+       "texto": "que más escucho"
+      },
+      {
+       "tipo": "K",
+       "texto": "en consulta"
+      }
+     ],
+     "aparece_cuadro": 59
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "doctor quiero rejuvenecer"
+      },
+      {
+       "tipo": "S",
+       "texto": "pero no quiero que"
+      },
+      {
+       "tipo": "K",
+       "texto": "se note"
+      },
+      {
+       "tipo": "C",
+       "texto": "QUE ME OPERÉ"
+      }
+     ],
+     "aparece_cuadro": 115
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 59,
+    "0-0-1": 61,
+    "0-0-2": 67,
+    "0-0-3": 69,
+    "0-0-4": 72,
+    "0-1-0": 80,
+    "0-1-1": 84,
+    "0-1-2": 88,
+    "0-2-0": 97,
+    "0-2-1": 99,
+    "1-0-0": 115,
+    "1-0-1": 128,
+    "1-0-2": 134,
+    "1-1-0": 155,
+    "1-1-1": 159,
+    "1-1-2": 161,
+    "1-1-3": 166,
+    "1-2-0": 172,
+    "1-2-1": 176,
+    "1-3-0": 184,
+    "1-3-1": 186,
+    "1-3-2": 189
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 35.48,
+   "duracion_cuadros": 43,
+   "inicio_timeline_cuadro": 202,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y es completamente"
+      },
+      {
+       "tipo": "K",
+       "texto": "entendible"
+      }
+     ],
+     "aparece_cuadro": 203
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 203,
+    "0-0-1": 207,
+    "0-0-2": 213,
+    "0-1-0": 228
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 49.65,
+   "duracion_cuadros": 84,
+   "inicio_timeline_cuadro": 245,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": {
+    "boceto": "b2",
+    "desde_cuadro": 245,
+    "hasta_cuadro": 329
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "nadie quiere mirarse"
+      },
+      {
+       "tipo": "S",
+       "texto": "al espejo después"
+      },
+      {
+       "tipo": "K",
+       "texto": "de una cirugía"
+      }
+     ],
+     "aparece_cuadro": 246
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y sentir que tiene"
+      },
+      {
+       "tipo": "K",
+       "texto": "otra cara"
+      }
+     ],
+     "aparece_cuadro": 305
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 246,
+    "0-0-1": 250,
+    "0-0-2": 256,
+    "0-1-0": 265,
+    "0-1-1": 269,
+    "0-1-2": 282,
+    "0-2-0": 288,
+    "0-2-1": 292,
+    "0-2-2": 294,
+    "1-0-0": 305,
+    "1-0-1": 307,
+    "1-0-2": 313,
+    "1-0-3": 317,
+    "1-1-0": 323,
+    "1-1-1": 328
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 82.22,
+   "duracion_cuadros": 50,
+   "inicio_timeline_cuadro": 329,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "el temor no es solo"
+      },
+      {
+       "tipo": "K",
+       "texto": "al procedimiento"
+      }
+     ],
+     "aparece_cuadro": 330
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 330,
+    "0-0-1": 334,
+    "0-0-2": 343,
+    "0-0-3": 347,
+    "0-0-4": 351,
+    "0-1-0": 357,
+    "0-1-1": 363
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 86.86,
+   "duracion_cuadros": 81,
+   "inicio_timeline_cuadro": 379,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": {
+    "boceto": "b3",
+    "desde_cuadro": 379,
+    "hasta_cuadro": 460
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "es a perder los rasgos"
+      },
+      {
+       "tipo": "S",
+       "texto": "que hacen que"
+      },
+      {
+       "tipo": "K",
+       "texto": "tu rostro"
+      },
+      {
+       "tipo": "C",
+       "texto": "SEA TUYO"
+      }
+     ],
+     "aparece_cuadro": 382
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 382,
+    "0-0-1": 385,
+    "0-0-2": 386,
+    "0-0-3": 391,
+    "0-0-4": 395,
+    "0-1-0": 413,
+    "0-1-1": 416,
+    "0-1-2": 419,
+    "0-2-0": 418,
+    "0-2-1": 422,
+    "0-3-0": 436,
+    "0-3-1": 445
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 10.35,
+   "duracion_cuadros": 84,
+   "inicio_timeline_cuadro": 460,
+   "escala_base": 1.2,
+   "centrado": true,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "la naturalidad no depende"
+      },
+      {
+       "tipo": "S",
+       "texto": "de estirar"
+      },
+      {
+       "tipo": "K",
+       "texto": "más o menos piel"
+      }
+     ],
+     "aparece_cuadro": 463
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 463,
+    "0-0-1": 471,
+    "0-0-2": 490,
+    "0-0-3": 494,
+    "0-1-0": 504,
+    "0-1-1": 507,
+    "0-2-0": 521,
+    "0-2-1": 525,
+    "0-2-2": 530,
+    "0-2-3": 538
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 38.03,
+   "duracion_cuadros": 88,
+   "inicio_timeline_cuadro": 544,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": {
+    "boceto": "b4",
+    "desde_cuadro": 544,
+    "hasta_cuadro": 632
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "depende de entender"
+      },
+      {
+       "tipo": "K",
+       "texto": "la anatomía"
+      }
+     ],
+     "aparece_cuadro": 545
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y respetar la"
+      },
+      {
+       "tipo": "K",
+       "texto": "armonía"
+      },
+      {
+       "tipo": "C",
+       "texto": "DEL ROSTRO"
+      }
+     ],
+     "aparece_cuadro": 587
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 545,
+    "0-0-1": 556,
+    "0-0-2": 560,
+    "0-1-0": 568,
+    "0-1-1": 572,
+    "1-0-0": 587,
+    "1-0-1": 591,
+    "1-0-2": 603,
+    "1-1-0": 606,
+    "1-2-0": 620,
+    "1-2-1": 624
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 95.58,
+   "duracion_cuadros": 121,
+   "inicio_timeline_cuadro": 632,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": {
+    "boceto": "b5",
+    "desde_cuadro": 632,
+    "hasta_cuadro": 753
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "es como ajustar"
+      },
+      {
+       "tipo": "K",
+       "texto": "un vestido a medida"
+      }
+     ],
+     "aparece_cuadro": 637
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "no alcanza con"
+      },
+      {
+       "tipo": "K",
+       "texto": "tirar de la tela"
+      }
+     ],
+     "aparece_cuadro": 677
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "hay que trabajar con"
+      },
+      {
+       "tipo": "S",
+       "texto": "las proporciones de"
+      },
+      {
+       "tipo": "K",
+       "texto": "cada persona"
+      }
+     ],
+     "aparece_cuadro": 710
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 637,
+    "0-0-1": 641,
+    "0-0-2": 645,
+    "0-1-0": 656,
+    "0-1-1": 658,
+    "0-1-2": 668,
+    "0-1-3": 670,
+    "1-0-0": 677,
+    "1-0-1": 681,
+    "1-0-2": 689,
+    "1-1-0": 693,
+    "1-1-1": 696,
+    "1-1-2": 700,
+    "1-1-3": 702,
+    "2-0-0": 710,
+    "2-0-1": 714,
+    "2-0-2": 716,
+    "2-0-3": 721,
+    "2-1-0": 725,
+    "2-1-1": 727,
+    "2-1-2": 739,
+    "2-2-0": 743,
+    "2-2-1": 750
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 133.48,
+   "duracion_cuadros": 90,
+   "inicio_timeline_cuadro": 753,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "por eso la planificación"
+      },
+      {
+       "tipo": "S",
+       "texto": "y la técnica deben"
+      },
+      {
+       "tipo": "K",
+       "texto": "adaptarse a ti"
+      }
+     ],
+     "aparece_cuadro": 754
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y no"
+      },
+      {
+       "tipo": "K",
+       "texto": "al revés"
+      }
+     ],
+     "aparece_cuadro": 823
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 754,
+    "0-0-1": 756,
+    "0-0-2": 762,
+    "0-0-3": 765,
+    "0-1-0": 779,
+    "0-1-1": 783,
+    "0-1-2": 785,
+    "0-1-3": 794,
+    "0-2-0": 802,
+    "0-2-1": 815,
+    "0-2-2": 817,
+    "1-0-0": 823,
+    "1-0-1": 827,
+    "1-1-0": 831,
+    "1-1-1": 835
+   }
+  },
+  {
+   "clip": "prueba.mp4",
+   "entrada_s": 49.51,
+   "duracion_cuadros": 105,
+   "inicio_timeline_cuadro": 843,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": {
+    "boceto": "b6",
+    "desde_cuadro": 908,
+    "hasta_cuadro": 948
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "en mi práctica cuido"
+      },
+      {
+       "tipo": "K",
+       "texto": "detalles técnicos"
+      }
+     ],
+     "aparece_cuadro": 846
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "como la fijación del"
+      },
+      {
+       "tipo": "K",
+       "texto": "lóbulo"
+      },
+      {
+       "tipo": "C",
+       "texto": "DE LA OREJA"
+      }
+     ],
+     "aparece_cuadro": 902
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 846,
+    "0-0-1": 852,
+    "0-0-2": 855,
+    "0-0-3": 869,
+    "0-1-0": 880,
+    "0-1-1": 890,
+    "1-0-0": 902,
+    "1-0-1": 905,
+    "1-0-2": 909,
+    "1-0-3": 919,
+    "1-1-0": 922,
+    "1-2-0": 938,
+    "1-2-1": 940,
+    "1-2-2": 944
+   }
+  },
+  {
+   "clip": "prueba.mp4",
+   "entrada_s": 99.69,
+   "duracion_cuadros": 100,
+   "inicio_timeline_cuadro": 948,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "justamente para evitar"
+      },
+      {
+       "tipo": "S",
+       "texto": "que quede estirado y"
+      },
+      {
+       "tipo": "K",
+       "texto": "delate una apariencia"
+      },
+      {
+       "tipo": "C",
+       "texto": "ARTIFICIAL"
+      }
+     ],
+     "aparece_cuadro": 949
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 949,
+    "0-0-1": 964,
+    "0-0-2": 968,
+    "0-1-0": 978,
+    "0-1-1": 982,
+    "0-1-2": 989,
+    "0-1-3": 1001,
+    "0-2-0": 1005,
+    "0-2-1": 1018,
+    "0-2-2": 1022,
+    "0-3-0": 1035
+   }
+  },
+  {
+   "clip": "prueba.mp4",
+   "entrada_s": 113.4,
+   "duracion_cuadros": 97,
+   "inicio_timeline_cuadro": 1048,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "también te explico"
+      },
+      {
+       "tipo": "S",
+       "texto": "qué resultado es"
+      },
+      {
+       "tipo": "K",
+       "texto": "razonable esperar"
+      }
+     ],
+     "aparece_cuadro": 1051
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "en cada"
+      },
+      {
+       "tipo": "K",
+       "texto": "caso"
+      }
+     ],
+     "aparece_cuadro": 1130
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1051,
+    "0-0-1": 1064,
+    "0-0-2": 1068,
+    "0-1-0": 1082,
+    "0-1-1": 1087,
+    "0-1-2": 1099,
+    "0-2-0": 1101,
+    "0-2-1": 1116,
+    "1-0-0": 1130,
+    "1-0-1": 1135,
+    "1-1-0": 1141
+   }
+  },
+  {
+   "clip": "cta.mp4",
+   "entrada_s": 49.45,
+   "duracion_cuadros": 46,
+   "inicio_timeline_cuadro": 1145,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "escríbeme"
+      },
+      {
+       "tipo": "E",
+       "texto": "NATURAL"
+      }
+     ],
+     "aparece_cuadro": 1146
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y te comparto"
+      },
+      {
+       "tipo": "K",
+       "texto": "una guía"
+      }
+     ],
+     "aparece_cuadro": 1169
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1146,
+    "0-1-0": 1159,
+    "1-0-0": 1169,
+    "1-0-1": 1171,
+    "1-0-2": 1173,
+    "1-1-0": 1180,
+    "1-1-1": 1186
+   }
+  },
+  {
+   "clip": "cta.mp4",
+   "entrada_s": 61.28,
+   "duracion_cuadros": 92,
+   "inicio_timeline_cuadro": 1191,
+   "escala_base": 1.2,
+   "centrado": false,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "para entender qué conviene"
+      },
+      {
+       "tipo": "S",
+       "texto": "evaluar si buscas un"
+      },
+      {
+       "tipo": "K",
+       "texto": "rejuvenecimiento"
+      },
+      {
+       "tipo": "C",
+       "texto": "FACIAL NATURAL"
+      }
+     ],
+     "aparece_cuadro": 1192
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1192,
+    "0-0-1": 1196,
+    "0-0-2": 1205,
+    "0-0-3": 1209,
+    "0-1-0": 1219,
+    "0-1-1": 1230,
+    "0-1-2": 1234,
+    "0-1-3": 1244,
+    "0-2-0": 1246,
+    "0-3-0": 1265,
+    "0-3-1": 1276
+   }
+  }
+ ]
+}
