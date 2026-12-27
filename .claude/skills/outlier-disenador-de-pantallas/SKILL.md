@@ -244,7 +244,7 @@ conector de Freepik; el prefijo cambia según dónde corras.
      and white noir digital painting, broad flat brush shapes of shadow, most of the figure lost in near-black, thin cold
      rim light", con las figuras de Ger como referencia. Evitá "engraving", "cross-hatching", "highly detailed" y
      "surreal".
-2. **Piezas:** cada una por separado, 2k, con el boceto elegido como referencia (`references`, tipo `image`) y
+2. **Piezas:** cada una por separado, **siempre en 1k** (`resolution: "1k"`), con el boceto elegido como referencia (`references`, tipo `image`) y
    `extraSettings: {"transparentBackground": true}`. Describí qué va y qué no va ("only the bust, no circle, no
    fragments, no shadow"). Pedila **entera, con margen en los cuatro lados**, aunque en la pantalla quede cortada.
    - Si con transparencia inventa una marca de agua, pedila sobre un color liso que no esté en la pieza y recortala con
@@ -255,6 +255,8 @@ conector de Freepik; el prefijo cambia según dónde corras.
    - **Lo que cambia durante la animación** va completo abajo: la cara entera del hombre debajo del humo.
    - **Un modelo real** (celular, reloj, moneda, planta) puede salir mejor de `stock_search`. Con `stock_get` anotá el
      ID, el autor y la licencia. Recorte: `images_remove_background` (3 créditos).
+   - **Después, cada pieza se reescala x2 con Upscayl** (regla de Ger, 27/12/2026; ver abajo). La que se entrega y la que va
+     al diseño es la reescalada. No generes en 2k ni uses el reescalado de Magnific, salvo que Ger lo pida.
 3. **Composición:** `designs_create` de 1080x1920. Página 1, "00 Pantalla completa", con todas las capas en orden y
    con nombre, más los textos y la viñeta (en el nombre: "solo vista previa"). Mirala con `preview: true` y ajustá.
 4. **Una página por capa:** `type: page` y después `duplicate` de cada bloque a su página. Después,
@@ -265,12 +267,28 @@ conector de Freepik; el prefijo cambia según dónde corras.
    enteras se bajan de su propia creación con `creations_get` (`url`), después de `creations_register_download`. Las que
    salen de un `crop`, con `designs_export` y `blockId`: devuelve una creación nueva y se baja igual.
 
+**Reescalar con Upscayl:** primero limpiá los restos de la transparencia y recortá al objeto con unos 30 px de margen;
+después reescalá. Si una pieza se parte en capas (tapa y olla, jaula y puerta), reescalá las imágenes antes de cortarlas.
+
+    upscayl-bin -i pieza.png -o pieza-x2.png -m <carpeta models> -n high-fidelity-4x -s 2
+
+- **Modelo `high-fidelity-4x`:** en la prueba del 27/12 fue el que mejor cuidó el color y la textura. `upscayl-lite-4x`,
+  `upscayl-standard-4x` y `digital-art-4x` alisan la superficie y suben el contraste: se nota más la IA. `upscayl-lite-4x`
+  sirve solo para piezas que van borrosas.
+- La transparencia se conserva. Mirá la pieza al 100 % al lado de la de 1k: mismo color, sin textura inventada ni halo.
+- **En una PC con Upscayl instalado,** `upscayl-bin` y `models` están dentro de la carpeta `resources` del programa.
+- **En la nube:** bajá el ZIP de Linux de https://github.com/upscayl/upscayl/releases (probado con la 2.15.0), sacá
+  `resources/bin` y `resources/models`, e instalá `mesa-vulkan-drivers` y `libvulkan1`. Sin placa de video es lento: un
+  recorte de 300x300 px tarda un minuto y medio, así que una pieza grande puede pasar los 15. Corré en segundo plano y
+  recortá bien antes.
+- En la ficha, el origen dice "generado en 1k y reescalado x2 con Upscayl (high-fidelity-4x)".
+
 **Objetos que giran o se deforman** (la estrella 3D, el cerebro que rota): tienen que llegar ya animados. Primero
 aprobá la imagen quieta y después `video_generate` sobre fondo liso. Cuesta mucho más: avisá el precio con
 `simulate_cost` y esperá el OK.
 
-**Créditos:** un boceto cuesta unos 50 y una pieza 2k unos 65 (medido el 22/12/2026). Una pantalla completa anda entre
-300 y 450. Si vas a pasar de 600 en una pantalla, preguntá antes.
+**Créditos:** cada imagen en 1k, boceto o pieza, cuesta unos 50 (medido el 24/12/2026) y Upscayl no gasta créditos. Una
+pantalla completa anda entre 200 y 400. Si vas a pasar de 600 en una pantalla, preguntá antes.
 
 ## 5. Controlar
 Corré el control con la carpeta de la pantalla:

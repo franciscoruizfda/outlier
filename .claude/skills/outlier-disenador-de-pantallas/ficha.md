@@ -37,7 +37,7 @@ ancho en el diseño / ancho del PNG.
     ## Origen y licencia
     | Pieza | Origen | Licencia |
     | --- | --- | --- |
-    Generada (modelo y fecha), dibujada en el diseño o stock (ID, autor, tipo de licencia).
+    Generada (modelo, fecha y reescalado con Upscayl), dibujada en el diseño o stock (ID, autor, tipo de licencia).
 
     ## Para que decida Ger
     Solo si hay algo abierto.
