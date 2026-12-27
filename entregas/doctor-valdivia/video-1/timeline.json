@@ -1,0 +1,801 @@
+{
+ "fps": "24000/1001",
+ "resolucion": "1080x1920",
+ "total_cuadros": 1262,
+ "segmentos": [
+  {
+   "clip": "hook.mp4",
+   "entrada_s": 15.52,
+   "duracion_cuadros": 96,
+   "inicio_timeline_cuadro": 0,
+   "escala_base": 1.2,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "No siempre necesitas"
+      },
+      {
+       "tipo": "K",
+       "texto": "verte más joven"
+      }
+     ],
+     "aparece_cuadro": 1
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "necesitas"
+      },
+      {
+       "tipo": "K",
+       "texto": "verte como eres"
+      }
+     ],
+     "aparece_cuadro": 51
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1,
+    "0-0-1": 5,
+    "0-0-2": 12,
+    "0-1-0": 26,
+    "0-1-1": 34,
+    "0-1-2": 37,
+    "1-0-0": 51,
+    "1-1-0": 70,
+    "1-1-1": 83,
+    "1-1-2": 89
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 34.96,
+   "duracion_cuadros": 126,
+   "inicio_timeline_cuadro": 96,
+   "escala_base": 1.2,
+   "broll": {
+    "boceto": "b1",
+    "desde_cuadro": 128,
+    "hasta_cuadro": 170
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "hay una diferencia entre"
+      },
+      {
+       "tipo": "S",
+       "texto": "querer parecer a"
+      },
+      {
+       "tipo": "K",
+       "texto": "otra persona"
+      }
+     ],
+     "aparece_cuadro": 97
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y que tu imagen"
+      },
+      {
+       "tipo": "K",
+       "texto": "acompañe"
+      },
+      {
+       "tipo": "C",
+       "texto": "TU FORMA DE SER"
+      }
+     ],
+     "aparece_cuadro": 168
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 97,
+    "0-0-1": 103,
+    "0-0-2": 107,
+    "0-0-3": 122,
+    "0-1-0": 130,
+    "0-1-1": 141,
+    "0-1-2": 151,
+    "0-2-0": 153,
+    "0-2-1": 160,
+    "1-0-0": 168,
+    "1-0-1": 172,
+    "1-0-2": 176,
+    "1-0-3": 179,
+    "1-1-0": 189,
+    "1-2-0": 202,
+    "1-2-1": 208,
+    "1-2-2": 214,
+    "1-2-3": 222
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 64.78,
+   "duracion_cuadros": 76,
+   "inicio_timeline_cuadro": 222,
+   "escala_base": 1.2,
+   "broll": {
+    "boceto": "b2",
+    "desde_cuadro": 222,
+    "hasta_cuadro": 298
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "quizás te sientes"
+      },
+      {
+       "tipo": "S",
+       "texto": "activa alegre y"
+      },
+      {
+       "tipo": "K",
+       "texto": "llena de proyectos"
+      }
+     ],
+     "aparece_cuadro": 223
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 223,
+    "0-0-1": 231,
+    "0-0-2": 234,
+    "0-1-0": 244,
+    "0-1-1": 256,
+    "0-1-2": 267,
+    "0-2-0": 271,
+    "0-2-1": 281,
+    "0-2-2": 284
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 89.09,
+   "duracion_cuadros": 108,
+   "inicio_timeline_cuadro": 298,
+   "escala_base": 1.0,
+   "broll": {
+    "boceto": "b3",
+    "desde_cuadro": 315,
+    "hasta_cuadro": 406
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "pero la caída de"
+      },
+      {
+       "tipo": "S",
+       "texto": "las cejas los párpados"
+      },
+      {
+       "tipo": "K",
+       "texto": "y la flacidez"
+      }
+     ],
+     "aparece_cuadro": 299
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "hacen que tu rostro"
+      },
+      {
+       "tipo": "K",
+       "texto": "se vea"
+      },
+      {
+       "tipo": "C",
+       "texto": "MÁS CANSADO"
+      }
+     ],
+     "aparece_cuadro": 364
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 299,
+    "0-0-1": 301,
+    "0-0-2": 305,
+    "0-0-3": 314,
+    "0-1-0": 316,
+    "0-1-1": 320,
+    "0-1-2": 330,
+    "0-1-3": 332,
+    "0-2-0": 343,
+    "0-2-1": 345,
+    "0-2-2": 347,
+    "1-0-0": 364,
+    "1-0-1": 370,
+    "1-0-2": 374,
+    "1-0-3": 378,
+    "1-1-0": 385,
+    "1-1-1": 387,
+    "1-2-0": 393,
+    "1-2-1": 399
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 138.03,
+   "duracion_cuadros": 76,
+   "inicio_timeline_cuadro": 406,
+   "escala_base": 1.2,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y cuando piensas"
+      },
+      {
+       "tipo": "S",
+       "texto": "en operarte aparece"
+      },
+      {
+       "tipo": "K",
+       "texto": "otra preocupación"
+      }
+     ],
+     "aparece_cuadro": 407
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 407,
+    "0-0-1": 407,
+    "0-0-2": 413,
+    "0-1-0": 422,
+    "0-1-1": 428,
+    "0-1-2": 443,
+    "0-2-0": 457,
+    "0-2-1": 465
+   }
+  },
+  {
+   "clip": "problema.mp4",
+   "entrada_s": 141.54,
+   "duracion_cuadros": 48,
+   "inicio_timeline_cuadro": 482,
+   "escala_base": 1.2,
+   "broll": {
+    "boceto": "b4",
+    "desde_cuadro": 482,
+    "hasta_cuadro": 530
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y si termino"
+      },
+      {
+       "tipo": "S",
+       "texto": "con una cara"
+      },
+      {
+       "tipo": "K",
+       "texto": "que no es"
+      },
+      {
+       "tipo": "C",
+       "texto": "LA MÍA"
+      }
+     ],
+     "aparece_cuadro": 483
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 483,
+    "0-0-1": 485,
+    "0-0-2": 489,
+    "0-1-0": 498,
+    "0-1-1": 504,
+    "0-1-2": 508,
+    "0-2-0": 514,
+    "0-2-1": 516,
+    "0-2-2": 519,
+    "0-3-0": 521,
+    "0-3-1": 527
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 20.2,
+   "duracion_cuadros": 101,
+   "inicio_timeline_cuadro": 530,
+   "escala_base": 1.2,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "por eso el objetivo"
+      },
+      {
+       "tipo": "S",
+       "texto": "no es conseguir"
+      },
+      {
+       "tipo": "K",
+       "texto": "una cara perfecta"
+      }
+     ],
+     "aparece_cuadro": 531
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "ni copiar el resultado"
+      },
+      {
+       "tipo": "K",
+       "texto": "de otra paciente"
+      }
+     ],
+     "aparece_cuadro": 585
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 531,
+    "0-0-1": 531,
+    "0-0-2": 537,
+    "0-0-3": 541,
+    "0-1-0": 550,
+    "0-1-1": 552,
+    "0-1-2": 556,
+    "0-2-0": 565,
+    "0-2-1": 569,
+    "0-2-2": 575,
+    "1-0-0": 585,
+    "1-0-1": 589,
+    "1-0-2": 598,
+    "1-0-3": 602,
+    "1-1-0": 612,
+    "1-1-1": 615,
+    "1-1-2": 625
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 51.86,
+   "duracion_cuadros": 84,
+   "inicio_timeline_cuadro": 631,
+   "escala_base": 1.2,
+   "broll": {
+    "boceto": "b5",
+    "desde_cuadro": 631,
+    "hasta_cuadro": 715
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "cada rostro tiene"
+      },
+      {
+       "tipo": "K",
+       "texto": "proporciones"
+      }
+     ],
+     "aparece_cuadro": 632
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "movimientos y"
+      },
+      {
+       "tipo": "K",
+       "texto": "características"
+      },
+      {
+       "tipo": "C",
+       "texto": "PROPIAS"
+      }
+     ],
+     "aparece_cuadro": 668
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 632,
+    "0-0-1": 636,
+    "0-0-2": 647,
+    "0-1-0": 653,
+    "1-0-0": 668,
+    "1-0-1": 682,
+    "1-1-0": 684,
+    "1-2-0": 705
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 84.0,
+   "duracion_cuadros": 47,
+   "inicio_timeline_cuadro": 715,
+   "escala_base": 1.0,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "no se trata de"
+      },
+      {
+       "tipo": "S",
+       "texto": "estirar todo"
+      },
+      {
+       "tipo": "K",
+       "texto": "por igual"
+      }
+     ],
+     "aparece_cuadro": 716
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 716,
+    "0-0-1": 718,
+    "0-0-2": 722,
+    "0-0-3": 729,
+    "0-1-0": 733,
+    "0-1-1": 743,
+    "0-2-0": 749,
+    "0-2-1": 754
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 129.47,
+   "duracion_cuadros": 90,
+   "inicio_timeline_cuadro": 762,
+   "escala_base": 1.2,
+   "broll": {
+    "boceto": "b6",
+    "desde_cuadro": 762,
+    "hasta_cuadro": 852
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "sino de analizar"
+      },
+      {
+       "tipo": "S",
+       "texto": "qué zonas necesitan"
+      },
+      {
+       "tipo": "K",
+       "texto": "tratamiento"
+      }
+     ],
+     "aparece_cuadro": 763
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "para recuperar"
+      },
+      {
+       "tipo": "K",
+       "texto": "el equilibrio"
+      }
+     ],
+     "aparece_cuadro": 821
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 763,
+    "0-0-1": 771,
+    "0-0-2": 774,
+    "0-1-0": 786,
+    "0-1-1": 790,
+    "0-1-2": 797,
+    "0-2-0": 809,
+    "1-0-0": 821,
+    "1-0-1": 824,
+    "1-1-0": 836,
+    "1-1-1": 840
+   }
+  },
+  {
+   "clip": "solucion.mp4",
+   "entrada_s": 140.17,
+   "duracion_cuadros": 50,
+   "inicio_timeline_cuadro": 852,
+   "escala_base": 1.2,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y conservar tus"
+      },
+      {
+       "tipo": "K",
+       "texto": "expresiones"
+      },
+      {
+       "tipo": "C",
+       "texto": "NATURALES"
+      }
+     ],
+     "aparece_cuadro": 853
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 853,
+    "0-0-1": 855,
+    "0-0-2": 870,
+    "0-1-0": 876,
+    "0-2-0": 889
+   }
+  },
+  {
+   "clip": "prueba.mp4",
+   "entrada_s": 15.07,
+   "duracion_cuadros": 88,
+   "inicio_timeline_cuadro": 902,
+   "escala_base": 1.2,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "yo mismo evalúo"
+      },
+      {
+       "tipo": "S",
+       "texto": "opero y acompaño"
+      },
+      {
+       "tipo": "K",
+       "texto": "a mis pacientes"
+      }
+     ],
+     "aparece_cuadro": 903
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "en el"
+      },
+      {
+       "tipo": "K",
+       "texto": "posoperatorio"
+      }
+     ],
+     "aparece_cuadro": 966
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 903,
+    "0-0-1": 909,
+    "0-0-2": 916,
+    "0-1-0": 932,
+    "0-1-1": 941,
+    "0-1-2": 943,
+    "0-2-0": 955,
+    "0-2-1": 957,
+    "0-2-2": 959,
+    "1-0-0": 966,
+    "1-0-1": 968,
+    "1-1-0": 972
+   }
+  },
+  {
+   "clip": "prueba.mp4",
+   "entrada_s": 34.93,
+   "duracion_cuadros": 78,
+   "inicio_timeline_cuadro": 990,
+   "escala_base": 1.0,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "también explico"
+      },
+      {
+       "tipo": "S",
+       "texto": "los riesgos y"
+      },
+      {
+       "tipo": "K",
+       "texto": "las alternativas"
+      }
+     ],
+     "aparece_cuadro": 991
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "antes de"
+      },
+      {
+       "tipo": "K",
+       "texto": "decidir"
+      }
+     ],
+     "aparece_cuadro": 1047
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 991,
+    "0-0-1": 997,
+    "0-1-0": 1010,
+    "0-1-1": 1014,
+    "0-1-2": 1022,
+    "0-2-0": 1025,
+    "0-2-1": 1029,
+    "1-0-0": 1047,
+    "1-0-1": 1052,
+    "1-1-0": 1058
+   }
+  },
+  {
+   "clip": "prueba.mp4",
+   "entrada_s": 61.66,
+   "duracion_cuadros": 65,
+   "inicio_timeline_cuadro": 1068,
+   "escala_base": 1.2,
+   "broll": {
+    "boceto": "b7",
+    "desde_cuadro": 1068,
+    "hasta_cuadro": 1133
+   },
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "para mí la confianza"
+      },
+      {
+       "tipo": "S",
+       "texto": "empieza mucho"
+      },
+      {
+       "tipo": "K",
+       "texto": "antes del quirófano"
+      }
+     ],
+     "aparece_cuadro": 1069
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y continúa"
+      },
+      {
+       "tipo": "K",
+       "texto": "después"
+      }
+     ],
+     "aparece_cuadro": 1115
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1069,
+    "0-0-1": 1069,
+    "0-0-2": 1073,
+    "0-0-3": 1077,
+    "0-1-0": 1084,
+    "0-1-1": 1092,
+    "0-2-0": 1096,
+    "0-2-1": 1099,
+    "0-2-2": 1102,
+    "1-0-0": 1115,
+    "1-0-1": 1117,
+    "1-1-0": 1128
+   }
+  },
+  {
+   "clip": "cta.mp4",
+   "entrada_s": 18.45,
+   "duracion_cuadros": 129,
+   "inicio_timeline_cuadro": 1133,
+   "escala_base": 1.2,
+   "broll": null,
+   "bloques": [
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "si te identificas"
+      },
+      {
+       "tipo": "K",
+       "texto": "con esto"
+      }
+     ],
+     "aparece_cuadro": 1134
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "escríbeme"
+      },
+      {
+       "tipo": "E",
+       "texto": "AQUÍ ABAJO"
+      }
+     ],
+     "aparece_cuadro": 1165
+    },
+    {
+     "lineas": [
+      {
+       "tipo": "S",
+       "texto": "y te cuento cómo"
+      },
+      {
+       "tipo": "S",
+       "texto": "evaluamos tu caso"
+      },
+      {
+       "tipo": "K",
+       "texto": "de manera"
+      },
+      {
+       "tipo": "C",
+       "texto": "PERSONALIZADA"
+      }
+     ],
+     "aparece_cuadro": 1192
+    }
+   ],
+   "palabras_cuadro": {
+    "0-0-0": 1134,
+    "0-0-1": 1136,
+    "0-0-2": 1140,
+    "0-1-0": 1155,
+    "0-1-1": 1159,
+    "1-0-0": 1165,
+    "1-1-0": 1180,
+    "1-1-1": 1184,
+    "2-0-0": 1192,
+    "2-0-1": 1193,
+    "2-0-2": 1197,
+    "2-0-3": 1203,
+    "2-1-0": 1209,
+    "2-1-1": 1224,
+    "2-1-2": 1228,
+    "2-2-0": 1234,
+    "2-2-1": 1239,
+    "2-3-0": 1249
+   }
+  }
+ ]
+}
