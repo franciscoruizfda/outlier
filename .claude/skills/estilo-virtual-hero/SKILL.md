@@ -132,6 +132,7 @@ Fuentes: `Memoria de edicion\lecciones\clientes\virtual-hero.md`, `reglas-para-t
 Fuentes: `Memoria de edicion\formacion\pantallas-investigar-el-concepto.md` y `formacion\ger\11-pantallas-medidor-y-prensa.md`. Ger: "que siempre busque esa receta y tenga en cuenta esas referencias que pase".
 
 **Dónde va una pantalla**
+- [regla] **En entrevistas, pantallas solo donde no hablen los entrevistados (Ger, 28-12-2026: "en los proximos videos si es una entrevista hay que poner nomas en donde no esten hablando los entrevistados").** Mientras el entrevistado habla se lo ve a él, con zooms suaves y subtítulos que destacan solo lo importante. En el mapa de escenas se marca quién habla en cada tramo antes de proponer pantallas. Contexto: Ger hizo sacar las pantallas de VHT 24 y las dos de VHT 25 (tarjeta $4,500 y cerebro en la jaula).
 - [regla] Recorrer la transcripción y marcar las oraciones con una **palabra clave fácil de representar**; recién ahí proponer ("si veo oraciones con palabras clave que puedo representar facilmente"). Sin palabra clave clara no hay pantalla: no forzar metáforas ("no me suena a palabra clave").
 - [regla] Si la palabra clave ya es un objeto, se muestra ese objeto y nada más, entero y centrado, a lo sumo con un acompañante del mismo tema desenfocado (comida chatarra: "no tiene sentido el cerebro ahi").
 - La propuesta lleva: segundo, frase, palabra clave, qué se ve y qué referencias se usaron.

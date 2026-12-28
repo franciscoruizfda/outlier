@@ -160,6 +160,8 @@ Se repite: un solo acento de color como mucho, objetos en diagonal, clave grande
 
 ## Pantallas del Diseñador (22/12, aprobado por Fran)
 
+- [regla] **En entrevistas, pantallas solo donde no hablen los entrevistados (Ger, 28-12-2026: "en los proximos videos si es una entrevista hay que poner nomas en donde no esten hablando los entrevistados").** Mientras el entrevistado habla se lo ve a él, con zooms suaves y subtítulos que destacan solo lo importante. En el mapa de escenas se marca quién habla en cada tramo antes de proponer pantallas. Contexto: Ger hizo sacar las pantallas de VHT 24 y las dos de VHT 25 (tarjeta $4,500 y cerebro en la jaula).
+
 Ger tuvo la idea y Fran la aprobó: el agente `disenador-de-pantallas` diseña con Freepik/Magnific y edición solo anima. Si el agente no está instalado en esta PC, avisale a Ger.
 
 1. **Pedido:** transcripción con tiempos, cliente, objetivo del video, frases que llevan pantalla y las otras pantallas del video.
