@@ -64,6 +64,7 @@ export default async function EntregaPagina({ params, searchParams }: PageProps<
                   e.estado === "corriendo" && e.ejecutor === "cola" ? (a.estado === "externo" ? "externo-cola" : "en-cola") : e.estado
                 }
               />
+              {cliente.modo === "agencia" && a.responsable && <Pildora>Lo lleva {a.responsable}</Pildora>}
               {e.decididaPor && (
                 <Pildora>
                   {e.estado === "aprobada" ? "Aprobó" : "Devolvió"} {e.decididaPor}
