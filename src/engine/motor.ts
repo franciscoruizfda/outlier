@@ -124,6 +124,7 @@ export async function armarEntrada(clienteId: string, def: AgentDef, indicacione
       descripcion: cliente.descripcion,
       canales: cliente.canales,
     },
+    responsable: cliente.modo === "agencia" ? def.responsable : undefined,
     fichaDelEstratega: def.id === "estratega" ? undefined : ficha,
     fichaAnterior: def.id === "estratega" ? ficha : undefined,
     insumosAprobados: insumos,

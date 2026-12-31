@@ -72,6 +72,7 @@ export const contacto: AgentDef<typeof SalidaContacto> = {
   nombre: "Contacto y seguimiento",
   area: "comercial",
   subarea: "Para los dos modos",
+  responsable: "Ger",
   resumen:
     "Redacta respuestas y seguimientos para los interesados que llegan por comunidad o formularios. Siempre envía una persona.",
   modos: ["agencia", "usuario"],
@@ -158,6 +159,7 @@ export const prospeccion: AgentDef<typeof SalidaProspeccion> = {
   nombre: "Prospección",
   area: "comercial",
   subarea: "Solo agencia",
+  responsable: "Ger",
   resumen: "Encuentra creadores o marcas con potencial y números flojos, y los califica.",
   modos: ["agencia"],
   estado: "listo",
@@ -191,6 +193,7 @@ export const diagnostico: AgentDef<typeof SalidaDiagnostico> = {
   nombre: "Diagnóstico gratuito",
   area: "comercial",
   subarea: "Solo agencia",
+  responsable: "Ger",
   resumen:
     "Mini-auditoría del prospecto con los agentes de Inteligencia en versión liviana, para abrir la conversación.",
   modos: ["agencia"],
@@ -230,6 +233,7 @@ export const propuesta: AgentDef<typeof SalidaPropuesta> = {
   nombre: "Propuestas y cotización",
   area: "comercial",
   subarea: "Solo agencia",
+  responsable: "Ger",
   resumen: "Diagnóstico, plan, servicios, precio y plazos.",
   modos: ["agencia"],
   estado: "listo",
@@ -243,7 +247,7 @@ Método:
 1. Partí del diagnóstico: el punto de partida y lo que frena.
 2. Objetivo medible con plazo, coherente con el foco que quiere el cliente (ventas o comunidad).
 3. Plan por etapas con entregables concretos, y servicios que incluye (qué agentes de Outlier trabajan en cada uno).
-4. Inversión: usá la lista de precios de la agencia cargada como material comercial. No inventes precios: si no hay lista, dejá el precio "a definir por Ger o Fran". Ofrecé 2 o 3 opciones si tiene sentido.
+4. Inversión: usá la lista de precios de la agencia cargada como material comercial. No inventes precios: si no hay lista, dejá el precio "a definir por Ger". Ofrecé 2 o 3 opciones si tiene sentido.
 5. Por qué nosotros: argumentos con respaldo (casos de clientes anteriores con números, o el propio diagnóstico).
 6. Un siguiente paso claro.`,
   salida: SalidaPropuesta,

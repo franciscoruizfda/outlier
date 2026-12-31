@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { Miembro } from "./sesion";
 
 /** Modo de uso de la app: la agencia (Ger y Fran trabajando para clientes) o un usuario final. */
 export type Modo = "agencia" | "usuario";
@@ -29,6 +30,8 @@ export interface AgentDef<Out extends z.ZodType = z.ZodType> {
   subarea?: string;
   /** Una línea: qué hace (sale del Figma, Versión 2). */
   resumen: string;
+  /** Quién de la agencia lleva este trabajo. No cambia quién puede aprobar: siguen siendo Ger y Fran. */
+  responsable?: Miembro;
   /** En qué modos existe el agente. */
   modos: Modo[];
   estado: EstadoAgente;
